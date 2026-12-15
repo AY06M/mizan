@@ -1,0 +1,224 @@
+# Mizan — agent d'analyse des comptes des sociétés cotées marocaines
+
+> *Mizan* (ميزان) signifie « balance » en arabe : celle du bilan, et celle de l'auditeur qui pèse les chiffres.
+
+Mizan lit les rapports financiers annuels publiés par les sociétés cotées à la Bourse de Casablanca, en extrait les chiffres clés, **vérifie leur cohérence comme le ferait un auditeur**, puis signale les variations qui méritent une question. Chaque chiffre renvoie à la page du rapport d'où il vient, et un humain valide toujours la note finale.
+
+**Statut :** projet personnel en cours (décembre 2026). Version 0.1 : extraction des totaux du bilan et du résultat net, contrôles comptables, tests automatiques.
+
+## Démarrage rapide
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows (macOS / Linux : source .venv/bin/activate)
+pip install -e ".[dev]"
+pytest                            # lance les tests automatiques
+mizan analyse data/raw --csv eval/resultats.csv --json eval/resultats.json
+```
+
+Les rapports PDF se téléchargent sur le site de l'AMMC (voir `data/sources.csv`) et se placent dans `data/raw/`.
+
+---
+
+## 1. Le problème
+
+Les sociétés cotées publient chaque année un rapport financier annuel sur le site de l'AMMC. Ce sont des PDF de 80 à 170 pages qui mêlent le rapport de gestion, le rapport ESG, les états financiers sociaux et consolidés, et les rapports des commissaires aux comptes.
+
+Les chiffres sont publics, mais enfermés dans ces PDF :
+- un analyste ou un auditeur doit retrouver les bonnes pages et recopier les montants à la main ;
+- les mises en page changent d'une société à l'autre, et parfois d'une année à l'autre ;
+- les bases de données structurées sur les entreprises marocaines existent, mais elles sont payantes.
+
+## 2. Ce que fait Mizan
+
+```mermaid
+flowchart TD
+    A["Rapport annuel PDF (site de l'AMMC)"] --> B["Localiser les pages du bilan et du CPC"]
+    B --> C["Extraire les chiffres clés"]
+    C --> D{"Contrôles comptables réussis ?"}
+    D -- "non" --> E["Autre méthode d'extraction, puis lecture de l'image de la page"]
+    E --> C
+    D -- "oui" --> F["Ratios, variations atypiques, contrôle ESG"]
+    F --> G["Note pour l'auditeur, avec renvoi aux pages"]
+    G --> H["Validation humaine"]
+```
+
+Ce qui en fait un **agent** plutôt qu'un simple script : les égalités comptables servent de juge. Si une extraction ne les respecte pas, l'agent décide lui-même de relire la page, de changer de méthode ou de marquer le chiffre « à vérifier ».
+
+## 3. Ce qui existe déjà, et l'angle de Mizan
+
+| Outil | Ce qu'il fait | Différence avec Mizan |
+|---|---|---|
+| [DataSnipper](https://www.g2.com/products/datasnipper) | Complément Excel utilisé par les Big Four pour extraire des données de PDF et les relier à leur source | Commercial, générique, centré sur Excel |
+| [MindBridge](https://mindbridge.ai/products/ai-auditor) | Détection d'anomalies sur les écritures comptables d'une entreprise | Travaille sur la comptabilité interne, pas sur les rapports publiés |
+| Deloitte Omnia | Plateforme d'audit de Deloitte, avec des agents IA | Outil interne |
+| [Inforisk](https://lematin.ma/economie/data-ia-inforisk-tiers-de-confiance-de-la-decision-economique/350657) | Base commerciale de bilans d'entreprises marocaines | Données payantes, sans contrôles visibles |
+| [Docling](https://research.ibm.com/blog/docling-generative-AI) (IBM, licence MIT) | Conversion de documents complexes en données exploitables | Brique de lecture, utilisée par Mizan |
+| Recherche ([Infinity-Parser2](https://arxiv.org/pdf/2607.07836), [documents budgétaires indiens](https://arxiv.org/abs/2511.10659)) | Extraction d'états financiers par LLM avec validation par les totaux | Approche dont Mizan s'inspire |
+
+**L'angle de Mizan :**
+1. **Les comptes marocains.** Format CGNC, rapports en français, deux façons d'écrire les nombres, actif et passif parfois côte à côte, PDF parfois compressés à la source.
+2. **Des contrôles comptables explicites**, qui rendent chaque extraction vérifiable.
+3. **Une évaluation chiffrée et reproductible**, avec trois approches comparées sur les mêmes rapports.
+4. **Les règles locales :** le rapport ESG exigé par l'AMMC (circulaire n° 03/19) et le quota de femmes administratrices.
+5. **Un jeu de données ouvert** de chiffres extraits et vérifiés, publié avec le code.
+
+## 4. Les données
+
+- **Source :** [liste des états financiers des émetteurs](https://www.ammc.ma/fr/liste-etats-financiers-emetteurs) sur le site de l'AMMC. Ce sont des documents publics.
+- **Périmètre de départ :** les **comptes sociaux** (format CGNC) de **sociétés non financières**. Les banques, assurances et sociétés de financement sont exclues : leur plan comptable est différent.
+- **Les PDF ne sont pas redistribués** dans ce dépôt. Le fichier `data/sources.csv` donne, pour chaque rapport, la société, l'année et le lien vers la page de l'AMMC.
+- **Échantillon initial (10 rapports) :** CTM 2024 et 2025, Jet Contractors 2024 et 2025, Cosumar 2025, Label'Vie 2025, LafargeHolcim Maroc 2025, Lesieur Cristal 2025, Marsa Maroc 2025, Sothema 2025.
+- **Extension prévue :** 25 sociétés, deux exercices chacune.
+
+## 5. Test de faisabilité (décembre 2026)
+
+Un premier script, sans aucune saisie manuelle, a cherché le bilan et le CPC des comptes sociaux dans chaque rapport, puis a appliqué deux contrôles.
+
+| Rapport | Pages | Bilan social | Total du bilan (actif = passif) | Résultat net : bilan = CPC |
+|---|---|---|---|---|
+| CTM 2024 | 91 | p. 59-60 | ✅ 1 047 882 072,55 DH | ✅ 69 887 786,57 |
+| CTM 2025 | 80 | p. 52 | ✅ 938 308 672,73 DH | ✅ 70 171 925,75 |
+| Cosumar 2025 | 161 | p. 137 | ✅ 8 672 271 679,55 DH | ✅ 694 683 454,26 |
+| Jet Contractors 2024 | 72 | p. 38 | ✅ 3 921 073 795,93 DH | ✅ 76 817 079,29 |
+| Jet Contractors 2025 | 88 | p. 50 | ✅ 5 646 901 866,67 DH | ❌ texte du CPC abîmé |
+| Label'Vie 2025 | 91 | p. 67-68 | ✅ 12 983 162 971,90 DH | ✅ 182 722 106,44 |
+| LafargeHolcim Maroc 2025 | 100 | p. 61-62 | ✅ 16 426 195 969,31 DH | ✅ 1 940 785 515,45 |
+| Lesieur Cristal 2025 | 92 | p. 70 | ✅ 3 999 556 818,97 DH | ✅ −50 266 102,93 |
+| Marsa Maroc 2025 | 170 | p. 135-136 | ✅ 5 876 223 646,82 DH | ✅ 1 393 703 488,45 |
+| Sothema 2025 | 91 | p. 55 | ✅ 3 763 620 172,16 DH | ✅ 325 360 568,66 |
+
+**Résultats du premier test :**
+- les 10 rapports ont une couche de texte exploitable ;
+- le contrôle actif = passif réussit sur **10 rapports sur 10** ;
+- le contrôle du résultat net réussit sur **9 sur 10**. L'échec vient du PDF de Jet Contractors 2025, compressé tel qu'il est publié : la page est lisible à l'œil, mais son texte caché, lu avec l'outil `pdftotext`, est abîmé ;
+- la comparaison sur deux ans fonctionne : pour CTM et Jet Contractors, la colonne « exercice précédent » du rapport 2025 est identique aux chiffres du rapport 2024.
+
+**Résultats de la version 0.1** (module Python, `mizan analyse data/raw`, environ 5 secondes pour les 10 rapports) :
+
+| Contrôle | Résultat |
+|---|---|
+| Actif = passif | 10 / 10 |
+| Résultat net : bilan = CPC | 10 / 10 |
+| Continuité entre deux années (CTM, Jet Contractors) | 4 / 4 |
+| Colonnes du CPC, (1) + (2) = (3) | 3 / 3 vérifiables |
+
+- Jet Contractors 2025 passe désormais : la bibliothèque pypdfium2 lit correctement le texte que `pdftotext` abîmait.
+- Lesieur Cristal 2025 échoue à la première lecture, puis réussit à la deuxième tentative, qui relit les pages en respectant la mise en page (pdfplumber). C'est la première brique de la boucle de l'agent.
+- Chaque chiffre est enregistré avec sa page et sa ligne d'origine (`eval/resultats.json`).
+
+**Difficultés repérées, à traiter dans l'extracteur :**
+- les nombres s'écrivent avec des espaces (`938 308 672,73`) ou des points (`5.876.223.646,82`) comme séparateurs de milliers ;
+- les montants sont en dirhams dans les états financiers, mais en milliers de dirhams (KMAD) dans les résumés du rapport de gestion ;
+- l'actif et le passif sont parfois sur la même page, côte à côte, et leurs colonnes se mélangent dans le texte extrait ;
+- un même PDF peut contenir deux pages du rapport côte à côte ;
+- les libellés varient : `TOTAL GÉNÉRAL I+II+III` ou `TOTAL ACTIF (I + II + III)` ;
+- chaque rapport contient plusieurs bilans (sociaux, consolidés, tableaux de synthèse) : il faut reconnaître le bon.
+
+## 6. Les contrôles comptables
+
+| Contrôle | Ce qu'il vérifie |
+|---|---|
+| Actif = passif | Le total général de l'actif net égale celui du passif |
+| Résultat net | Le résultat du CPC égale celui inscrit au passif du bilan |
+| Brut − amortissements = net | Pour chaque ligne et chaque total de l'actif |
+| Colonnes du CPC | Opérations de l'exercice + exercices précédents = total de l'exercice |
+| Continuité entre années | La colonne « exercice précédent » du rapport N égale les chiffres du rapport N−1 |
+| Sous-totaux | La somme des lignes égale chaque sous-total (I, II, III…) |
+
+## 7. Chiffres extraits
+
+- **Bilan :** total du bilan, immobilisations nettes, stocks, clients et comptes rattachés, trésorerie actif, capitaux propres, dettes de financement, fournisseurs et comptes rattachés, résultat net.
+- **CPC :** chiffre d'affaires, résultat d'exploitation, résultat financier, résultat non courant, impôt sur les résultats, résultat net.
+
+## 8. Analyse
+
+- **Ratios :** marge nette, marge d'exploitation, endettement (dettes de financement / capitaux propres), délai de paiement des clients, délai de paiement des fournisseurs.
+- **Variations atypiques :** règles simples (par exemple, des créances clients qui augmentent bien plus vite que le chiffre d'affaires), puis Isolation Forest sur l'ensemble des sociétés.
+- **ESG :** vérifier dans le rapport ESG la part de femmes au conseil d'administration, par rapport au [quota de 30 % fixé par la loi sur les SA](https://fnh.ma/article/actualite-financiere-maroc/pratiques-esg).
+
+Mizan **signale**, il ne conclut pas. Une variation atypique est une question à poser, jamais une accusation.
+
+## 9. Évaluation
+
+**Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.
+
+**Jeu de test mis de côté :** une partie des sociétés n'est jamais regardée pendant le développement. Elle sert une seule fois, pour l'évaluation finale.
+
+**Trois approches comparées sur les mêmes rapports :**
+
+| Approche | Description |
+|---|---|
+| A. Règles | Docling ou pdfplumber, puis expressions régulières |
+| B. LLM seul | La page est envoyée au LLM, qui renvoie directement les chiffres en JSON |
+| C. Mizan | Localisation des pages, extraction, contrôles comptables, nouvelles tentatives, lecture de l'image en secours |
+
+**Métriques :**
+- justesse par champ (au dirham près) ;
+- part des rapports qui passent tous les contrôles comptables ;
+- justesse de la localisation des pages ;
+- temps et coût de traitement par rapport.
+
+Le tableau de résultats sera publié ici.
+
+## 10. Architecture technique
+
+- **Langage :** Python
+- **Lecture des PDF :** Docling, pdfplumber, PyMuPDF
+- **LLM :** modèle local avec Ollama (les données ne sortent pas de la machine), modèle via API en option pour comparaison
+- **Agent :** LangGraph
+- **Validation des données :** Pydantic
+- **Stockage :** DuckDB
+- **API et déploiement :** FastAPI, Docker
+- **Démo :** Streamlit
+
+```
+mizan/
+├── data/
+│   ├── raw/               # rapports PDF (non versionnés)
+│   └── sources.csv        # société, année, fichier, lien AMMC
+├── src/mizan/
+│   ├── amounts.py         # lecture des montants (espaces, points, négatifs)
+│   ├── pdftext.py         # lecture du texte des PDF (pypdfium2, pdfplumber)
+│   ├── locate.py          # repérage des pages du bilan et du CPC
+│   ├── extract.py         # extraction des totaux et du résultat net
+│   ├── checks.py          # contrôles comptables
+│   ├── pipeline.py        # analyse d'un rapport, avec nouvelle tentative
+│   └── cli.py             # ligne de commande « mizan »
+├── tests/                 # tests automatiques (pytest)
+├── eval/                  # résultats d'analyse
+├── pyproject.toml
+└── README.md
+```
+
+À venir : `agent.py` (orchestration avec LangGraph), `analysis/` (ratios, variations, ESG), `api.py` (FastAPI), `app/` (démo Streamlit), `Dockerfile`.
+
+## 11. Feuille de route
+
+- [x] **Semaine 0 :** test de faisabilité sur 10 rapports
+- [x] **Semaine 1, partie 1 :** extraction des totaux du bilan et du résultat net, contrôles comptables, tests automatiques (v0.1)
+- [ ] **Semaine 1, partie 2 :** autres chiffres clés (chiffre d'affaires, résultat d'exploitation, capitaux propres, créances clients…) et sous-totaux
+- [ ] **Semaine 2 :** agent (localisation, nouvelles tentatives, lecture de l'image en secours), extension à 25 sociétés
+- [ ] **Semaine 3 :** ratios, variations atypiques, contrôle ESG
+- [ ] **Semaine 4 :** vérité terrain, comparaison des trois approches, publication du jeu de données
+- [ ] **Semaine 5 :** API, Docker, démo, vidéo de présentation
+
+## 12. Limites connues
+
+- Seuls les comptes sociaux au format CGNC sont traités. Les comptes consolidés, souvent en normes IFRS, viendront ensuite.
+- Les banques, assurances et sociétés de financement sont exclues.
+- Les pages scannées demandent une lecture par l'image, plus lente et moins sûre.
+- Mizan est un outil d'aide à l'analyse. Ce n'est ni un avis d'audit ni un conseil en investissement.
+
+## 13. Principes
+
+- **Traçabilité :** chaque chiffre renvoie à sa page dans le rapport source.
+- **Humain dans la boucle :** aucune conclusion sans validation humaine.
+- **Honnêteté des résultats :** les échecs sont mesurés et publiés, pas cachés.
+- **Données publiques uniquement.**
+
+---
+
+**Auteur :** Aymen Ibnelhabib, élève ingénieur en IA et science des données (EMSI Casablanca), [LinkedIn](https://linkedin.com/in/aymenibnelhabib)
+
+**Licence :** MIT pour le code. Les rapports restent la propriété de leurs émetteurs.

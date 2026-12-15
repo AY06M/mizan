@@ -1,0 +1,120 @@
+"""Ligne de commande.
+
+Exemple :
+    mizan analyse data/raw
+    mizan analyse data/raw --csv eval/resultats.csv --json eval/resultats.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+from .checks import ECHEC, OK, check_continuite
+from .pipeline import ReportResult, analyse_report, company_key
+
+_ICON = {OK: "OK", ECHEC: "ÉCHEC"}
+
+
+def _fmt(x: float | None) -> str:
+    return "—" if x is None else f"{x:,.2f}".replace(",", " ")
+
+
+def _add_continuity(results: list[ReportResult]) -> None:
+    """Ajoute le contrôle de continuité quand on a deux années d'une même société."""
+    by_key = {(company_key(r.societe), r.annee): r for r in results if r.annee}
+    for r in results:
+        if not r.annee:
+            continue
+        previous = by_key.get((company_key(r.societe), r.annee - 1))
+        if previous:
+            r.checks.extend(check_continuite(r.figures, previous.figures))
+
+
+def _row(r: ReportResult) -> dict:
+    f = r.figures
+    row = {
+        "fichier": r.file,
+        "societe": r.societe,
+        "annee": r.annee,
+        "nb_pages": r.nb_pages,
+        "methode": r.methode,
+    }
+    for name, value in [
+        ("total_actif", f.total_actif),
+        ("total_passif", f.total_passif),
+        ("resultat_net_bilan", f.resultat_net_bilan),
+        ("resultat_net_cpc", f.resultat_net_cpc),
+    ]:
+        row[f"page_{name}"] = value.page if value else None
+        row[f"{name}_n"] = value.n if value else None
+        row[f"{name}_n1"] = value.n1 if value else None
+    for c in r.checks:
+        row[f"controle: {c.name}"] = c.status
+    return row
+
+
+def _print_table(results: list[ReportResult]) -> None:
+    print()
+    for r in results:
+        f = r.figures
+        page = f.total_actif.page if f.total_actif else "—"
+        print(f"{r.file}  ({r.nb_pages} p., bilan p. {page}, méthode : {r.methode})")
+        print(f"   total actif {_fmt(f.total_actif.n if f.total_actif else None)}"
+              f" | résultat net {_fmt(f.resultat_net_bilan.n if f.resultat_net_bilan else None)}")
+        for c in r.checks:
+            print(f"   [{_ICON.get(c.status, 'NON VÉRIFIABLE')}] {c.name} : {c.detail}")
+    total = len(results)
+    for name in ("actif = passif", "résultat net bilan = CPC"):
+        n_ok = sum(any(c.name == name and c.status == OK for c in r.checks) for r in results)
+        print(f"\n{name} : {n_ok}/{total} rapports")
+
+
+def cmd_analyse(args: argparse.Namespace) -> int:
+    folder = Path(args.dossier)
+    pdfs = sorted(folder.glob("*.pdf"))
+    if not pdfs:
+        print(f"Aucun PDF dans {folder}", file=sys.stderr)
+        return 1
+    results = []
+    for pdf in pdfs:
+        print(f"Analyse de {pdf.name}…", flush=True)
+        results.append(analyse_report(pdf))
+    _add_continuity(results)
+    _print_table(results)
+
+    if args.csv:
+        rows = [_row(r) for r in results]
+        columns = list(dict.fromkeys(k for row in rows for k in row))
+        Path(args.csv).parent.mkdir(parents=True, exist_ok=True)
+        with open(args.csv, "w", newline="", encoding="utf-8-sig") as fh:
+            writer = csv.DictWriter(fh, fieldnames=columns, delimiter=";")
+            writer.writeheader()
+            writer.writerows(rows)
+        print(f"\nRésultats enregistrés dans {args.csv}")
+    if args.json:
+        Path(args.json).parent.mkdir(parents=True, exist_ok=True)
+        with open(args.json, "w", encoding="utf-8") as fh:
+            json.dump([asdict(r) for r in results], fh, ensure_ascii=False, indent=1)
+        print(f"Détails (avec les lignes sources) enregistrés dans {args.json}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="mizan", description="Analyse des rapports annuels AMMC")
+    sub = parser.add_subparsers(dest="commande", required=True)
+    p = sub.add_parser("analyse", help="analyser tous les PDF d'un dossier")
+    p.add_argument("dossier", help="dossier contenant les rapports PDF")
+    p.add_argument("--csv", help="fichier CSV de sortie (séparateur ;)")
+    p.add_argument("--json", help="fichier JSON détaillé de sortie")
+    p.set_defaults(func=cmd_analyse)
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,17 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Les rapports PDF ne sont pas versionnés : voir data/sources.csv
+data/raw/*.pdf
+
+# Sorties générées localement
+eval/*.json
+!eval/.gitkeep
+
+# Éditeur et système
+.DS_Store
+Thumbs.db
