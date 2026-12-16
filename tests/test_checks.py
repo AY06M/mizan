@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from mizan.checks import ECHEC, NON_VERIFIABLE, OK, check_continuite, run_checks
 from mizan.extract import Figures, Value
 from mizan.pipeline import company_key, parse_filename
@@ -28,6 +30,19 @@ def test_rounding_tolerance_of_one_dirham():
 
 def test_missing_figure_is_not_verifiable():
     assert run_checks(Figures())[0].status == NON_VERIFIABLE
+
+
+@pytest.mark.parametrize(
+    "fig, result_index",
+    [
+        (Figures(total_actif=_v(None), total_passif=_v(100.0)), 0),
+        (Figures(total_actif=_v(100.0), total_passif=_v(None)), 0),
+        (Figures(resultat_net_bilan=_v(None), resultat_net_cpc=_v(10.0)), 1),
+        (Figures(resultat_net_bilan=_v(10.0), resultat_net_cpc=_v(None)), 1),
+    ],
+)
+def test_missing_numeric_amount_is_not_verifiable(fig, result_index):
+    assert run_checks(fig)[result_index].status == NON_VERIFIABLE
 
 
 def test_continuity_between_two_years():

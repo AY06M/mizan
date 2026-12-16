@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .checks import OK, CheckResult, run_checks
+from .checks import ECHEC, OK, CheckResult, run_checks
 from .extract import Figures, extract_figures
 from .locate import StatementPages, find_statement_pages, normalize
 from .pdftext import read_page_layout, read_pages
@@ -49,6 +49,13 @@ def _score(checks: list[CheckResult]) -> int:
     return sum(c.status == OK for c in checks)
 
 
+def needs_retry(checks: list[CheckResult]) -> bool:
+    """Relit les pages si un contrôle principal échoue ou si un contrôle est en échec."""
+    return any(c.status != OK for c in checks[:2]) or any(
+        c.status == ECHEC for c in checks
+    )
+
+
 def analyse_report(path: str | Path, kind: str = "sociaux") -> ReportResult:
     path = Path(path)
     societe, annee = parse_filename(path)
@@ -60,9 +67,9 @@ def analyse_report(path: str | Path, kind: str = "sociaux") -> ReportResult:
     checks = run_checks(figures)
     methode = "pypdfium2"
 
-    # Tentative 2 : si un contrôle principal échoue, on relit les pages utiles
-    # en respectant la mise en page.
-    if any(c.status != OK for c in checks[:2]):
+    # Tentative 2 : si un contrôle principal échoue ou si un contrôle est en échec,
+    # on relit les pages utiles en respectant la mise en page.
+    if needs_retry(checks):
         reread = list(pages)
         useful = [
             p for p in sorted(set(where.bilan + where.cpc))

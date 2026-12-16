@@ -35,7 +35,12 @@ def _fmt(x: float | None) -> str:
 def check_actif_passif(fig: Figures) -> CheckResult:
     """Le total de l'actif net doit égaler le total du passif."""
     name = "actif = passif"
-    if fig.total_actif is None or fig.total_passif is None or fig.total_actif.n is None:
+    if (
+        fig.total_actif is None
+        or fig.total_passif is None
+        or fig.total_actif.n is None
+        or fig.total_passif.n is None
+    ):
         return CheckResult(name, NON_VERIFIABLE, "total de l'actif ou du passif introuvable")
     a, p = fig.total_actif.n, fig.total_passif.n
     status = OK if _equal(a, p) else ECHEC
@@ -45,7 +50,12 @@ def check_actif_passif(fig: Figures) -> CheckResult:
 def check_resultat_net(fig: Figures) -> CheckResult:
     """Le résultat net du CPC doit égaler celui inscrit au passif du bilan."""
     name = "résultat net bilan = CPC"
-    if fig.resultat_net_bilan is None or fig.resultat_net_cpc is None:
+    if (
+        fig.resultat_net_bilan is None
+        or fig.resultat_net_cpc is None
+        or fig.resultat_net_bilan.n is None
+        or fig.resultat_net_cpc.n is None
+    ):
         return CheckResult(name, NON_VERIFIABLE, "résultat net introuvable au bilan ou au CPC")
     b, c = fig.resultat_net_bilan.n, fig.resultat_net_cpc.n
     status = OK if _equal(b, c) else ECHEC

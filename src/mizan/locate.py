@@ -40,7 +40,9 @@ class StatementPages:
 def classify_page(text: str) -> tuple[str, bool, bool]:
     """Renvoie (type de comptes, est un bilan ?, est un CPC ?) pour une page."""
     norm = normalize(text)
-    kind = "consolides" if "CONSOLID" in norm else "sociaux"
+    title_lines = [line.strip() for line in text.splitlines() if line.strip()]
+    title = normalize("\n".join(title_lines[:10]))
+    kind = "consolides" if "CONSOLID" in title else "sociaux"
     excluded = bool(_EXCLUDED.search(norm))
     is_bilan = (not excluded) and "BILAN" in norm and ("ACTIF" in norm or "PASSIF" in norm)
     # Le CPC partage parfois sa page avec l'état des soldes de gestion :

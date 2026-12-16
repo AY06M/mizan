@@ -105,6 +105,11 @@ def cmd_analyse(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
     parser = argparse.ArgumentParser(prog="mizan", description="Analyse des rapports annuels AMMC")
     sub = parser.add_subparsers(dest="commande", required=True)
     p = sub.add_parser("analyse", help="analyser tous les PDF d'un dossier")

@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from .amounts import find_amounts
 from .locate import StatementPages
 
-# Montant minimal pour un total de bilan (en dirhams), pour ignorer les petits nombres parasites.
+# Le bilan d'une société cotée dépasse toujours largement 100 000 DH ; ce seuil écarte les nombres parasites.
 _MIN_TOTAL = 100_000
 # Tolérance d'arrondi, en dirhams.
 _TOL = 1.0
@@ -135,8 +135,7 @@ def extract_figures(pages: list[str], where: StatementPages) -> Figures:
             match = _NET_INCOME_CPC.search(line)
             if not match:
                 continue
-            # On garde les zéros (colonne « exercices précédents » souvent à 0,00).
-            values = [v for v in amounts_after(line, match.end()) if abs(v) >= 1000 or v == 0]
+            values = amounts_after(line, match.end())
             if len(values) < 2:
                 continue
             columns_ok = abs(values[0] + values[1] - values[2]) < _TOL if len(values) == 4 else None

@@ -67,6 +67,25 @@ def test_cpc_four_columns():
     assert fig.cpc_colonnes_ok is True
 
 
+def test_cpc_net_income_below_one_thousand():
+    page = (
+        "XIII RÉSULTAT NET (XI-XII) 499,20 32,90 532,10 1 000,00\n"
+    )
+    fig = extract_figures([page], StatementPages(cpc=[1]))
+    assert fig.resultat_net_cpc.n == pytest.approx(532.10)
+    assert fig.resultat_net_cpc.n1 == pytest.approx(1_000.00)
+    assert fig.cpc_colonnes_ok is True
+
+
+def test_social_balance_with_consolidated_reference_in_footer():
+    page = "BILAN ACTIF\n" + "\n".join(
+        f"Ligne {number}" for number in range(2, 11)
+    ) + "\nVoir comptes consolidés"
+    kind, is_bilan, _ = classify_page(page)
+    assert kind == "sociaux"
+    assert is_bilan is True
+
+
 def test_classify_excludes_soldes_de_gestion():
     kind, is_bilan, _ = classify_page("ÉTAT DES SOLDES DE GESTION ... BILAN ... ACTIF ... TOTAL GÉNÉRAL")
     assert kind == "sociaux" and is_bilan is False
