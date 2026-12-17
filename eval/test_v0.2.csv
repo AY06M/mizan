@@ -1,0 +1,16 @@
+﻿fichier;societe;annee;nb_pages;methode;page_total_actif;total_actif_n;total_actif_n1;page_total_passif;total_passif_n;total_passif_n1;page_resultat_net_bilan;resultat_net_bilan_n;resultat_net_bilan_n1;page_resultat_net_cpc;resultat_net_cpc_n;resultat_net_cpc_n1;controle: actif = passif;controle: résultat net bilan = CPC;controle: colonnes du CPC
+Akdital_RFA_2025.pdf;Akdital;2025;94;pypdfium2;61;5248938457.0;3040436931.0;61;5248938457.0;3040436931.0;61;3.650246732056244e+17;;62;363939611.0;1.0850623650246732e+24;ok;echec;non_verifiable
+AutoHall_RFA_2024.pdf;AutoHall;2024;61;pypdfium2;44;3971320170.93;4034736270.94;44;3971320170.93;4034736270.94;44;185155756.7;169650517.99;45;185155756.7;169650517.99;ok;ok;ok
+Dari_Couspate_RFA_2025.pdf;Dari Couspate;2025;49;pypdfium2;;;;;;;;;;;;;non_verifiable;non_verifiable;non_verifiable
+HPS_RFA_2024.pdf;HPS;2024;116;pypdfium2;;;;;;;;;;;;;non_verifiable;non_verifiable;non_verifiable
+Managem_RFA_2025.pdf;Managem;2025;121;pypdfium2;71;17992210739.6;15949919914.1;71;17992210739.6;15949919914.1;71;531853684.2;215924925.23;72;531853684.2;215924925.23;ok;ok;ok
+Maroc_Telecom_doc_enregistrement_universel_2020.pdf;Maroc_Telecom_doc_enregistrement_universel_2020;;248;pypdfium2 puis pdfplumber;200;39841922.0;41505461.0;201;39841922.0;41505461.0;201;6248419.0;3259293.0;202;6248419.0;6300721.0;ok;ok;non_verifiable
+Med_Paper_RFA_2024.pdf;Med Paper;2024;84;pypdfium2;37;353325568.2;345567827.11;38;353325568.2;345567827.11;38;7985231.64;5750865.13;40;7985231.64;5750865.13;ok;ok;ok
+SBM_RFA_2025_0.pdf;SBM;2025;83;pypdfium2;;;;;;;59;343357215357.0;;68;374704368.75;233128054.41;non_verifiable;echec;non_verifiable
+SGTM_RFA_2025.pdf;SGTM;2025;101;pypdfium2;62;13443086872.32;9881398441.47;62;13443086872.32;9881398441.47;62;1175317264.72;764091635.46;63;1175317264.72;764091635.46;ok;ok;non_verifiable
+SMI_RFA_2025.pdf;SMI;2025;67;pypdfium2;43;2124285899.79;1743538914.53;43;2124285899.79;1743538914.53;43;397108594.01;186719660.9;44;397108594.01;186719660.9;ok;ok;ok
+SNEP_RFA_2025.pdf;SNEP;2025;68;pypdfium2;34;1673543441.99;1797465465.1;35;1673543441.99;1797465465.1;35;-192455323.51;-74626716.17;35;-192455323.51;-74626716.17;ok;ok;ok
+Sonasid_RFA_2025.pdf;Sonasid;2025;100;pypdfium2;57;4408281533.1;4233078998.19;57;4408281533.1;4233078998.19;57;260501204.31;150864565.87;58;260501204.31;150864565.87;ok;ok;non_verifiable
+Stokvis_RFA_2025.pdf;Stokvis;2025;62;pypdfium2;;;;;;;;;;;;;non_verifiable;non_verifiable;non_verifiable
+TGCC_RFA_2024.pdf;TGCC;2024;100;pypdfium2;60;6658560361.81;5271172361.3;60;6658560361.81;5271172361.3;60;420690302.64;309343636.47;61;420690302.64;309343636.47;ok;ok;ok
+Total_RFA_2024_0.pdf;Total;2024;142;pypdfium2;3;7823328116.2;8785016442.2;4;7823328116.2;8785016442.2;4;844618182.5;58746379.71;5;844618182.5;58746379.71;ok;ok;non_verifiable

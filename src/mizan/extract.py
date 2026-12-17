@@ -12,6 +12,10 @@ Comment on reconnaît les lignes :
 - le résultat net du CPC : ligne « XIII RÉSULTAT NET (XI - XII) », avec jusqu'à
   quatre colonnes : (1) opérations de l'exercice, (2) concernant les exercices
   précédents, (3) = (1) + (2) total de l'exercice, (4) exercice précédent.
+
+Les montants sont lus dans l'unité de la page puis convertis en dirhams (voir
+units.py). Le résultat net du bilan n'est retenu que sur la page du total de
+l'actif ou la suivante : ailleurs, ce pourrait être un tableau de synthèse.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ from dataclasses import dataclass
 
 from .amounts import find_amounts
 from .locate import StatementPages
+from .units import A_CONFIRMER, FACTEURS, unit_of, units_announced
 
 # Le bilan d'une société cotée dépasse toujours largement 100 000 DH ; ce seuil écarte les nombres parasites.
 _MIN_TOTAL = 100_000
@@ -52,6 +57,8 @@ class Value:
     n1: float | None
     page: int
     line: str
+    unite: str = ""  # unité dans laquelle le chiffre était écrit (vide : non converti)
+    facteur: float = 1.0  # multiplicateur appliqué pour passer en dirhams
 
 
 @dataclass
@@ -63,6 +70,11 @@ class Figures:
     resultat_net_bilan: Value | None = None
     resultat_net_cpc: Value | None = None
     cpc_colonnes_ok: bool | None = None  # (1) + (2) = (3) sur la ligne du résultat net
+    unite: str | None = None  # unité des états, ou « mixte » si elle varie d'un chiffre à l'autre
+
+    def values(self) -> list[Value]:
+        return [v for v in (self.total_actif, self.total_passif,
+                            self.resultat_net_bilan, self.resultat_net_cpc) if v is not None]
 
 
 def amounts_after(line: str, end: int) -> list[float]:
@@ -94,6 +106,22 @@ def _closest(candidates: list[Value], anchor: int | None) -> Value | None:
     return min(pool, key=lambda c: abs(c.page - anchor))
 
 
+def _page_factor(text: str) -> float:
+    """Multiplicateur de l'unité annoncée sur la page (1 si rien ou si ambigu)."""
+    announced = units_announced(text)
+    return FACTEURS[announced.pop()] if len(announced) == 1 else 1.0
+
+
+def _to_dirhams(value: Value, pages: list[str]) -> None:
+    """Convertit un chiffre en dirhams selon l'unité de sa page, et la note."""
+    value.unite = unit_of(pages[value.page - 1], value.line)
+    value.facteur = FACTEURS[value.unite]
+    if value.n is not None:
+        value.n *= value.facteur
+    if value.n1 is not None:
+        value.n1 *= value.facteur
+
+
 def extract_figures(pages: list[str], where: StatementPages) -> Figures:
     """Extrait les totaux du bilan et le résultat net à partir des pages repérées."""
     figures = Figures()
@@ -102,9 +130,10 @@ def extract_figures(pages: list[str], where: StatementPages) -> Figures:
     net_bilan: list[Value] = []
 
     for page in where.bilan:
+        factor = _page_factor(pages[page - 1])
         for line in pages[page - 1].splitlines():
             for match in _TOTAL_LABEL.finditer(line):
-                values = [v for v in amounts_after(line, match.end()) if abs(v) >= _MIN_TOTAL]
+                values = [v for v in amounts_after(line, match.end()) if abs(v) * factor >= _MIN_TOTAL]
                 if not values:
                     continue
                 k = _is_actif(values)
@@ -127,7 +156,9 @@ def extract_figures(pages: list[str], where: StatementPages) -> Figures:
     figures.total_actif = actifs[0] if actifs else None
     anchor = figures.total_actif.page if figures.total_actif else None
     figures.total_passif = _closest(passifs, anchor)
-    figures.resultat_net_bilan = _closest(net_bilan, anchor)
+    # Ancrage : sans total de l'actif, le résultat du bilan n'est pas vérifiable.
+    anchored = [v for v in net_bilan if anchor is not None and v.page in (anchor, anchor + 1)]
+    figures.resultat_net_bilan = _closest(anchored, anchor)
 
     net_cpc: list[tuple[Value, bool | None]] = []
     for page in where.cpc:
@@ -144,4 +175,14 @@ def extract_figures(pages: list[str], where: StatementPages) -> Figures:
     if chosen is not None:
         figures.resultat_net_cpc = chosen
         figures.cpc_colonnes_ok = next(ok for v, ok in net_cpc if v is chosen)
+
+    for value in figures.values():
+        _to_dirhams(value, pages)
+    units = {v.unite for v in figures.values()}
+    if A_CONFIRMER in units:
+        figures.unite = A_CONFIRMER
+    elif len(units) == 1:
+        figures.unite = units.pop()
+    else:
+        figures.unite = "mixte" if units else None
     return figures

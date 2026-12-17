@@ -94,3 +94,20 @@ def test_classify_excludes_soldes_de_gestion():
 def test_classify_consolidated():
     kind, is_bilan, _ = classify_page("BILAN CONSOLIDÉ (ACTIF)")
     assert kind == "consolides" and is_bilan is True
+
+
+def test_net_income_of_bilan_anchored_on_total_actif_page():
+    """Un « résultat net de l'exercice » éloigné du total de l'actif (synthèse) est ignoré."""
+    synthese = "BILAN\nRésultat net de l'exercice 343 357 215 357\n"
+    actif = "BILAN ACTIF\nTOTAL GÉNÉRAL 1 000 000,00 400 000,00 600 000,00 500 000,00\n"
+    passif = "BILAN PASSIF\nRésultat net de l'exercice 70 171,75 69 887,57\nTOTAL GÉNÉRAL 600 000,00 500 000,00\n"
+    fig = extract_figures([synthese, "", actif, passif], StatementPages(bilan=[1, 3, 4]))
+    assert fig.resultat_net_bilan.page == 4
+    assert fig.resultat_net_bilan.n == pytest.approx(70_171.75)
+
+
+def test_net_income_of_bilan_not_verifiable_without_total_actif():
+    """SBM v0.2 : sans total de l'actif, le résultat du bilan n'est pas retenu."""
+    page = "BILAN PASSIF\nRésultat net de l'exercice 343 357 215 357\n"
+    fig = extract_figures([page], StatementPages(bilan=[1]))
+    assert fig.total_actif is None and fig.resultat_net_bilan is None

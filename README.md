@@ -121,6 +121,8 @@ Un premier script, sans aucune saisie manuelle, a cherché le bilan et le CPC de
 |---|---|
 | Actif = passif | Le total général de l'actif net égale celui du passif |
 | Résultat net | Le résultat du CPC égale celui inscrit au passif du bilan |
+| Actif N-1 = passif N-1 | La colonne « exercice précédent » du bilan est équilibrée elle aussi |
+| Résultat net N-1 | La colonne « exercice précédent » du CPC égale le résultat N-1 du bilan |
 | Brut − amortissements = net | Pour chaque ligne et chaque total de l'actif |
 | Colonnes du CPC | Opérations de l'exercice + exercices précédents = total de l'exercice |
 | Continuité entre années | La colonne « exercice précédent » du rapport N égale les chiffres du rapport N−1 |
@@ -175,13 +177,15 @@ Le tableau de résultats sera publié ici.
 ```
 mizan/
 ├── data/
-│   ├── raw/               # rapports PDF (non versionnés)
-│   └── sources.csv        # société, année, fichier, lien AMMC
+│   ├── raw/               # jeu de développement, PDF non versionnés
+│   ├── test/              # jeu de test scellé, PDF non versionnés
+│   └── sources.csv        # société, année, fichier, lien AMMC, jeu (dev ou test)
 ├── src/mizan/
 │   ├── amounts.py         # lecture des montants (espaces, points, négatifs)
 │   ├── pdftext.py         # lecture du texte des PDF (pypdfium2, pdfplumber)
 │   ├── locate.py          # repérage des pages du bilan et du CPC
 │   ├── extract.py         # extraction des totaux et du résultat net
+│   ├── units.py           # unité des états (dirhams, milliers, millions)
 │   ├── checks.py          # contrôles comptables
 │   ├── pipeline.py        # analyse d'un rapport, avec nouvelle tentative
 │   └── cli.py             # ligne de commande « mizan »

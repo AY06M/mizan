@@ -1,11 +1,32 @@
-societe,annee,fichier,type_comptes,url_ammc
-CTM,2024,CTM_RFA_2024.pdf,sociaux,
-CTM,2025,CTM_RFA_2025.pdf,sociaux,
-Cosumar,2025,Cosumar_RFA_2025.pdf,sociaux,
-Jet Contractors,2024,Jet_contractors_RFA_2024.pdf,sociaux,
-Jet Contractors,2025,Jet_Contractors_RFA_2025_compressed.pdf,sociaux,
-Label'Vie,2025,LabelVie_RFA_2025.pdf,sociaux,
-LafargeHolcim Maroc,2025,LafargeHolcim_RFA_2025.pdf,sociaux,
-Lesieur Cristal,2025,Lesieur_Cristal_RFA_2025.pdf,sociaux,
-Marsa Maroc,2025,Marsa_RFA_2025.pdf,sociaux,
-Sothema,2025,Sothema_RFA_2025.pdf,sociaux,
+societe,annee,fichier,type_comptes,url_ammc,jeu
+CTM,2024,CTM_RFA_2024.pdf,sociaux,,dev
+CTM,2025,CTM_RFA_2025.pdf,sociaux,,dev
+Cosumar,2025,Cosumar_RFA_2025.pdf,sociaux,,dev
+Jet Contractors,2024,Jet_contractors_RFA_2024.pdf,sociaux,,dev
+Jet Contractors,2025,Jet_Contractors_RFA_2025_compressed.pdf,sociaux,,dev
+Label'Vie,2025,LabelVie_RFA_2025.pdf,sociaux,,dev
+LafargeHolcim Maroc,2025,LafargeHolcim_RFA_2025.pdf,sociaux,,dev
+Lesieur Cristal,2025,Lesieur_Cristal_RFA_2025.pdf,sociaux,,dev
+Marsa Maroc,2025,Marsa_RFA_2025.pdf,sociaux,,dev
+Sothema,2025,Sothema_RFA_2025.pdf,sociaux,,dev
+Akdital,2025,Akdital_RFA_2025.pdf,sociaux,,dev
+Dari Couspate,2025,Dari_Couspate_RFA_2025.pdf,sociaux,,dev
+HPS,2024,HPS_RFA_2024.pdf,sociaux,,dev
+Maroc Telecom,2020,Maroc_Telecom_doc_enregistrement_universel_2020.pdf,sociaux,,dev
+SBM,2025,SBM_RFA_2025_0.pdf,sociaux,,dev
+Stokvis,2025,Stokvis_RFA_2025.pdf,sociaux,,dev
+AutoHall,2024,AutoHall_RFA_2024.pdf,,,test
+CMT,2025,CMT_RFA_2025.pdf,,,test
+Fenie Brossette,2025,Fenie_Brossette_RFA_2025_0.pdf,,,test
+Maghreb Steel,2025,Maghreb_Steel_RFA_2025.pdf,,,test
+Managem,2025,Managem_RFA_2025.pdf,,,test
+Med Paper,2024,Med_Paper_RFA_2024.pdf,,,test
+Microdata,2024,Microdata_RFA_2024.pdf,,,test
+Risma,2024,Risma_RFA_2024.pdf,,,test
+SGTM,2025,SGTM_RFA_2025.pdf,,,test
+SMI,2025,SMI_RFA_2025.pdf,,,test
+SNEP,2025,SNEP_RFA_2025.pdf,,,test
+Sonasid,2025,Sonasid_RFA_2025.pdf,,,test
+TGCC,2024,TGCC_RFA_2024.pdf,,,test
+Total,2024,Total_RFA_2024_0.pdf,,,test
+UNIMER,2024,UNIMER_RFA_2024.pdf,,,test

@@ -8,16 +8,27 @@ La lecture de l'image de la page viendra comme troisième tentative.
 
 from __future__ import annotations
 
+import csv
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
-from .checks import ECHEC, OK, CheckResult, run_checks
+from .checks import ECHEC, NON_VERIFIABLE, OK, CheckResult, run_checks
 from .extract import Figures, extract_figures
 from .locate import StatementPages, find_statement_pages, normalize
 from .pdftext import read_page_layout, read_pages
 
-_FILENAME = re.compile(r"^(?P<societe>.+?)_RFA_(?P<annee>\d{4})", re.IGNORECASE)
+_YEAR = re.compile(r"(?<!\d)20\d{2}(?!\d)")
+_RFA = re.compile(r"_RFA(?:_|$)", re.IGNORECASE)
+
+# Un PDF dont les pages ont en moyenne moins de 200 caractères de texte est une
+# suite d'images (scan) : sans lecture de l'image, rien n'est extractible.
+# Calibré sur le jeu de développement : 0 pour le scan, plus de 1 000 ailleurs.
+SEUIL_SCAN = 200
+
+ANALYSE = "analysé"
+SCAN = "document scanné : lecture par l'image nécessaire"
 
 
 @dataclass
@@ -30,14 +41,58 @@ class ReportResult:
     pages: StatementPages
     figures: Figures
     checks: list[CheckResult] = field(default_factory=list)
+    statut: str = ANALYSE
+    unite: str | None = None
 
 
 def parse_filename(path: Path) -> tuple[str, int | None]:
-    """« Jet_Contractors_RFA_2025_compressed.pdf » donne (« Jet Contractors », 2025)."""
-    match = _FILENAME.match(path.stem)
-    if not match:
-        return path.stem, None
-    return match.group("societe").replace("_", " "), int(match.group("annee"))
+    """Société et année d'après le nom du fichier.
+
+    L'année est le premier nombre 20xx ; la société est ce qui précède « _RFA »,
+    ou à défaut ce qui précède l'année.
+    « Jet_Contractors_RFA_2025_compressed.pdf » donne (« Jet Contractors », 2025).
+    """
+    stem = path.stem
+    year = _YEAR.search(stem)
+    rfa = _RFA.search(stem)
+    end = rfa.start() if rfa else (year.start() if year else len(stem))
+    societe = stem[:end].replace("_", " ").strip() or stem
+    return societe, int(year.group()) if year else None
+
+
+@lru_cache(maxsize=None)
+def _read_sources(csv_path: Path) -> dict[str, dict[str, str]]:
+    with open(csv_path, encoding="utf-8-sig", newline="") as fh:
+        return {row["fichier"]: row for row in csv.DictReader(fh) if row.get("fichier")}
+
+
+def find_source(path: Path) -> dict[str, str] | None:
+    """Ligne de data/sources.csv pour ce PDF (cherchée à côté du PDF puis un dossier au-dessus)."""
+    for folder in (path.parent, path.parent.parent):
+        csv_path = folder / "sources.csv"
+        if csv_path.is_file():
+            return _read_sources(csv_path.resolve()).get(path.name)
+    return None
+
+
+def identify(path: Path) -> tuple[str, int | None, str | None]:
+    """(société, année, type de comptes) : sources.csv d'abord, sinon le nom du fichier."""
+    societe, annee = parse_filename(path)
+    source = find_source(path)
+    if not source:
+        return societe, annee, None
+    if source.get("societe"):
+        societe = source["societe"].strip()
+    if (source.get("annee") or "").strip().isdigit():
+        annee = int(source["annee"])
+    return societe, annee, (source.get("type_comptes") or "").strip() or None
+
+
+def is_scanned(pages: list[str]) -> bool:
+    """Vrai si le texte moyen par page est sous le seuil (document scanné)."""
+    if not pages:
+        return True
+    return sum(len(p.strip()) for p in pages) / len(pages) < SEUIL_SCAN
 
 
 def company_key(name: str) -> str:
@@ -56,12 +111,20 @@ def needs_retry(checks: list[CheckResult]) -> bool:
     )
 
 
-def analyse_report(path: str | Path, kind: str = "sociaux") -> ReportResult:
+def analyse_report(path: str | Path, kind: str | None = None) -> ReportResult:
     path = Path(path)
-    societe, annee = parse_filename(path)
+    societe, annee, source_kind = identify(path)
+    kind = kind or source_kind or "sociaux"
 
     # Tentative 1 : lecture rapide de tout le document.
     pages = read_pages(path)
+    if is_scanned(pages):
+        checks = [CheckResult(c.name, NON_VERIFIABLE, SCAN) for c in run_checks(Figures())]
+        return ReportResult(
+            file=path.name, societe=societe, annee=annee, nb_pages=len(pages),
+            methode="pypdfium2", pages=StatementPages(), figures=Figures(),
+            checks=checks, statut=SCAN,
+        )
     where = find_statement_pages(pages)[kind]
     figures = extract_figures(pages, where)
     checks = run_checks(figures)
@@ -91,4 +154,5 @@ def analyse_report(path: str | Path, kind: str = "sociaux") -> ReportResult:
         pages=where,
         figures=figures,
         checks=checks,
+        unite=figures.unite,
     )

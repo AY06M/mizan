@@ -43,6 +43,8 @@ def _row(r: ReportResult) -> dict:
         "annee": r.annee,
         "nb_pages": r.nb_pages,
         "methode": r.methode,
+        "statut": r.statut,
+        "unite": r.unite,
     }
     for name, value in [
         ("total_actif", f.total_actif),
@@ -63,13 +65,17 @@ def _print_table(results: list[ReportResult]) -> None:
     for r in results:
         f = r.figures
         page = f.total_actif.page if f.total_actif else "—"
-        print(f"{r.file}  ({r.nb_pages} p., bilan p. {page}, méthode : {r.methode})")
+        print(f"{r.file}  ({r.nb_pages} p., bilan p. {page}, méthode : {r.methode}, "
+              f"unité : {r.unite or '—'})")
+        if r.statut != "analysé":
+            print(f"   statut : {r.statut}")
         print(f"   total actif {_fmt(f.total_actif.n if f.total_actif else None)}"
               f" | résultat net {_fmt(f.resultat_net_bilan.n if f.resultat_net_bilan else None)}")
         for c in r.checks:
             print(f"   [{_ICON.get(c.status, 'NON VÉRIFIABLE')}] {c.name} : {c.detail}")
     total = len(results)
-    for name in ("actif = passif", "résultat net bilan = CPC"):
+    for name in ("actif = passif", "résultat net bilan = CPC",
+                 "actif N-1 = passif N-1", "résultat net N-1 : bilan = CPC"):
         n_ok = sum(any(c.name == name and c.status == OK for c in r.checks) for r in results)
         print(f"\n{name} : {n_ok}/{total} rapports")
 
