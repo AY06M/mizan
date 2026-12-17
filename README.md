@@ -128,6 +128,8 @@ Un premier script, sans aucune saisie manuelle, a cherché le bilan et le CPC de
 | Continuité entre années | La colonne « exercice précédent » du rapport N égale les chiffres du rapport N−1 |
 | Sous-totaux | La somme des lignes égale chaque sous-total (I, II, III…) |
 
+Quand deux lectures d'un même chiffre sont possibles (texte rapide ou relecture par pdfplumber), les contrôles servent aussi à choisir entre elles, ce qui réduit un peu leur valeur de preuve. Le risque reste faible, car une égalité exacte au dirham près entre deux chiffres faux est très improbable. Pour chaque chiffre, la méthode de lecture et la règle appliquée sont enregistrées dans les résultats.
+
 ## 7. Chiffres extraits
 
 - **Bilan :** total du bilan, immobilisations nettes, stocks, clients et comptes rattachés, trésorerie actif, capitaux propres, dettes de financement, fournisseurs et comptes rattachés, résultat net.

@@ -29,6 +29,12 @@ import pdfplumber
 
 AMBIGU = "ambigu"
 
+# Noms des règles, enregistrés avec chaque chiffre pour la traçabilité.
+REGLE_POSITION = "séparation par position"
+REGLE_SANS_SEPARATEURS = "sans séparateurs"
+REGLE_DECIMALES_COLLEES = "décimales collées"
+REGLE_EN_TETE_DATE = "en-tête daté"
+
 _ALPHA_WORD = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 _DASH = {"-", "–", "—", "−"}
 _PIECE = re.compile(r"(?P<open>\()?(?P<sign>[-−])?(?P<int>\d+)(?:,(?P<dec>\d{1,2}))?(?P<close>\))?")
@@ -70,7 +76,7 @@ def _rows(words: list[dict], tolerance: float = 3.0) -> list[list[dict]]:
     return [sorted(r, key=lambda w: w["x0"]) for r in rows]
 
 
-def _pieces(zone: list[dict], two_decimals: bool) -> list[_Piece | None]:
+def _pieces(zone: list[dict], two_decimals: bool, rules: set[str]) -> list[_Piece | None]:
     """Mots de la zone des montants ; None marque un tiret (colonne vide)."""
     out: list[_Piece | None] = []
     for w in zone:
@@ -83,6 +89,7 @@ def _pieces(zone: list[dict], two_decimals: bool) -> list[_Piece | None]:
             head = f"{glued['head']},{glued['dec']}"
             width = (w["x1"] - w["x0"]) / len(text)
             cut = w["x0"] + width * len(head)
+            rules.add(REGLE_DECIMALES_COLLEES)
             out.append(_Piece(head, w["x0"], cut))
             out.append(_Piece(glued["tail"], cut, w["x1"]))
         else:
@@ -90,8 +97,12 @@ def _pieces(zone: list[dict], two_decimals: bool) -> list[_Piece | None]:
     return out
 
 
-def segment(zone: list[dict]) -> list[Amount] | str:
-    """Découpe les mots d'une zone de montants en montants, ou renvoie AMBIGU."""
+def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | str:
+    """Découpe les mots d'une zone de montants en montants, ou renvoie AMBIGU.
+
+    rules, s'il est fourni, reçoit le nom des règles qui ont servi.
+    """
+    rules = set() if rules is None else rules
     two_decimals = any(re.search(r",\d{2}\)?$", w["text"]) for w in zone)
     amounts: list[Amount] = []
     current: list[_Piece] = []
@@ -110,7 +121,7 @@ def segment(zone: list[dict]) -> list[Amount] | str:
         current.clear()
         return True
 
-    for piece in _pieces(zone, two_decimals):
+    for piece in _pieces(zone, two_decimals, rules):
         if piece is None:
             if not close():
                 return AMBIGU
@@ -118,6 +129,8 @@ def segment(zone: list[dict]) -> list[Amount] | str:
         m = _PIECE.fullmatch(piece.text)
         if not m:
             return AMBIGU
+        if len(m["int"]) > 3:
+            rules.add(REGLE_SANS_SEPARATEURS)
         if current:
             last = _PIECE.fullmatch(current[-1].text)
             # Des décimales ou une parenthèse fermante terminent forcément un montant.
@@ -136,6 +149,9 @@ def segment(zone: list[dict]) -> list[Amount] | str:
                 continue
             if not ended and gap <= _NEXT * width:
                 return AMBIGU
+            if not ended and can_continue:
+                # Le texte seul aurait fusionné les deux montants : c'est l'écart qui tranche.
+                rules.add(REGLE_POSITION)
             if not close():
                 return AMBIGU
         current.append(piece)
@@ -172,15 +188,17 @@ class PositionReader:
                 self._rows[page] = _rows(pdf.pages[page - 1].extract_words())
         return self._rows[page]
 
-    def amounts(self, page: int, label: re.Pattern, zone_digits: str) -> list[Amount] | str:
+    def amounts(self, page: int, label: re.Pattern, zone_digits: str,
+                rules: set[str] | None = None) -> list[Amount] | str:
         """Montants de la ligne de ce libellé dont les chiffres sont zone_digits.
 
         Renvoie AMBIGU si la ligne est introuvable ou si la séparation est incertaine.
         """
-        return read_line(self.rows(page), label, zone_digits)
+        return read_line(self.rows(page), label, zone_digits, rules)
 
 
-def read_line(rows: list[list[dict]], label: re.Pattern, zone_digits: str) -> list[Amount] | str:
+def read_line(rows: list[list[dict]], label: re.Pattern, zone_digits: str,
+              rules: set[str] | None = None) -> list[Amount] | str:
     for index, row in enumerate(rows):
         text, starts = "", []
         for w in row:
@@ -196,7 +214,7 @@ def read_line(rows: list[list[dict]], label: re.Pattern, zone_digits: str) -> li
                 zone.append(w)
             if not zone or digits("".join(w["text"] for w in zone)) != zone_digits:
                 continue
-            amounts = segment(zone)
+            amounts = segment(zone, rules)
             if amounts == AMBIGU:
                 return AMBIGU
             header = _header_above(rows, index)

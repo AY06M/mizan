@@ -172,7 +172,7 @@ def analyse_report(path: str | Path, kind: str | None = None) -> ReportResult:
         ]
         for p in useful:
             reread[p - 1] = read_page_layout(path, p)
-        figures2 = extract_figures(reread, where, reader)
+        figures2 = extract_figures(reread, where, reader, {p: "pdfplumber" for p in useful})
         checks2 = run_checks(figures2)
         merged = combine(figures, figures2)
         checks3 = run_checks(merged)

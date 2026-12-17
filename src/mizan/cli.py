@@ -55,6 +55,8 @@ def _row(r: ReportResult) -> dict:
         row[f"page_{name}"] = value.page if value else None
         row[f"{name}_n"] = value.n if value else None
         row[f"{name}_n1"] = value.n1 if value else None
+        row[f"{name}_lecture"] = value.lecture if value else None
+        row[f"{name}_regles"] = value.regles if value else None
     for c in r.checks:
         row[f"controle: {c.name}"] = c.status
     return row

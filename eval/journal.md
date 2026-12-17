@@ -120,3 +120,30 @@
   des états.
 - Le libellé « XIII- Résultat net XI – XII » (sans parenthèses, Maroc
   Telecom) n'est pas reconnu ; la ligne XVI suffit ici.
+
+## 2026-12-17 — Traçabilité des règles appliquées
+
+- Chaque chiffre extrait porte désormais, dans le JSON et le CSV
+  (`*_lecture`, `*_regles`) :
+  - la méthode de lecture : `pypdfium2` ou `pdfplumber` (texte mis en page
+    lors de la relecture, ou position des mots) ;
+  - la ou les règles de positions.py appliquées : « séparation par
+    position », « sans séparateurs », « décimales collées », « en-tête
+    daté », ainsi que « séparation ambiguë » quand le chiffre est laissé non
+    vérifiable.
+- Aucune règle d'extraction n'a changé : 0 écart sur `data/raw/`.
+
+### Règles à confirmer (vues chez une seule société)
+
+- **« en-tête daté »** : lecture de N et N-1 d'après l'alignement sur les
+  dates de clôture de l'en-tête. Vue seulement chez Maroc Telecom 2020.
+- **« décimales collées »** : « 507,992 877 » lu « 507,99 » puis « 2 877 ».
+  Vue seulement chez SBM 2025, et seulement dans le texte de pypdfium2.
+  Correction de l'entrée v0.3-B : la traçabilité montre que pdfplumber
+  sépare déjà « 507,99 » et « 2 » en deux mots. La règle n'est donc
+  appliquée à aucun chiffre du jeu de développement ; seul un test unitaire
+  la couvre.
+- Ces deux règles ne reposent sur aucun cas particulier par société, mais
+  elles n'ont pas encore été observées chez une deuxième société. Le champ
+  `*_regles` permet de repérer les chiffres qui en dépendent. À confirmer ou
+  à retirer selon le jeu de test et les prochains rapports.

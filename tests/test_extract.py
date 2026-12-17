@@ -187,7 +187,7 @@ def test_total_actif_without_cgnc_structure_is_not_a_passif():
 
 # B3 : sans relecture possible, une ligne ambiguë n'est pas lue.
 class _AmbiguousReader:
-    def amounts(self, page, label, zone_digits):
+    def amounts(self, page, label, zone_digits, rules=None):
         return "ambigu"
 
 
@@ -196,6 +196,8 @@ def test_ambiguous_net_income_is_not_verifiable():
     actif = "BILAN ACTIF\nTOTAL GÉNÉRAL 1 000 000,00 400 000,00 600 000,00 500 000,00\n"
     fig = extract_figures([actif, page], StatementPages(bilan=[1, 2]), _AmbiguousReader())
     assert fig.resultat_net_bilan is not None and fig.resultat_net_bilan.n is None
+    assert fig.resultat_net_bilan.lecture == "pdfplumber"
+    assert fig.resultat_net_bilan.regles == "séparation ambiguë"
 
 
 def test_clean_lines_are_not_reread():
@@ -218,3 +220,38 @@ def test_cgnc_cpc_second_page():
     assert fig.resultat_net_cpc.n == pytest.approx(18_030_296.39)
     assert fig.resultat_net_cpc.n1 == pytest.approx(-12_780_957.98)
     assert fig.cpc_colonnes_ok is None   # 3 valeurs : colonnes non traitées
+
+
+# Traçabilité : méthode de lecture et règle de lecture des montants, par chiffre.
+class _FakeReader:
+    """Rend les montants déjà découpés et déclare les règles appliquées."""
+
+    def __init__(self, amounts, rules):
+        self._amounts, self._rules = amounts, rules
+
+    def amounts(self, page, label, zone_digits, rules=None):
+        rules.update(self._rules)
+        return self._amounts
+
+
+def test_trace_of_clean_line_is_fast_text_without_rule():
+    fig = extract_figures([BILAN_CTM_2025, CPC_CTM_2025], StatementPages(bilan=[1], cpc=[2]))
+    assert {(v.lecture, v.regles) for v in fig.values()} == {("pypdfium2", "")}
+
+
+def test_trace_of_relayout_page():
+    fig = extract_figures([BILAN_CTM_2025, CPC_CTM_2025], StatementPages(bilan=[1], cpc=[2]),
+                          lecture={2: "pdfplumber"})
+    assert fig.total_actif.lecture == "pypdfium2"
+    assert fig.resultat_net_cpc.lecture == "pdfplumber"
+
+
+def test_trace_of_position_rules_and_dated_header():
+    from mizan.positions import Amount
+    amounts = [Amount(6_248_419, 0, 1, 2020), Amount(3_259_293, 2, 3, 2019), Amount(6_300_721, 4, 5, 2018)]
+    reader = _FakeReader(amounts, {"sans séparateurs"})
+    page = "XVI- RÉSULTAT NET (TOTAL DES PRODUITS-TOTAL DES CHARGES) 6 248 419 3259293 6 300 721\n"
+    fig = extract_figures([page], StatementPages(cpc=[1]), reader)
+    assert fig.resultat_net_cpc.n1 == pytest.approx(3_259_293)
+    assert fig.resultat_net_cpc.lecture == "pdfplumber"
+    assert fig.resultat_net_cpc.regles == "en-tête daté ; sans séparateurs"

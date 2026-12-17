@@ -25,7 +25,7 @@ from dataclasses import dataclass
 
 from .amounts import find_amounts, is_clean_zone
 from .locate import StatementPages
-from .positions import AMBIGU, PositionReader, digits
+from .positions import AMBIGU, REGLE_EN_TETE_DATE, PositionReader, digits
 from .units import A_CONFIRMER, FACTEURS, unit_of, units_announced
 
 # Le bilan d'une société cotée dépasse toujours largement 100 000 DH ; ce seuil écarte les nombres parasites.
@@ -64,6 +64,8 @@ class Value:
     line: str
     unite: str = ""  # unité dans laquelle le chiffre était écrit (vide : non converti)
     facteur: float = 1.0  # multiplicateur appliqué pour passer en dirhams
+    lecture: str = ""  # méthode de lecture du texte : « pypdfium2 » ou « pdfplumber »
+    regles: str = ""  # règles de lecture des montants appliquées (positions.py), séparées par « ; »
 
 
 @dataclass
@@ -94,19 +96,36 @@ def amounts_after(line: str, end: int) -> list[float]:
     return find_amounts(zone_after(line, end))
 
 
-def _read_zone(line: str, match: re.Match, page: int,
-               reader: PositionReader | None) -> tuple[list[float], list[int | None]] | None:
+@dataclass
+class _Trace:
+    """Comment une ligne a été lue : méthode et règles de lecture des montants."""
+
+    lecture: str
+    regles: set[str]
+
+    def value(self, n: float | None, n1: float | None, page: int, line: str,
+              *extra: str) -> Value:
+        rules = self.regles | set(extra)
+        return Value(n, n1, page, line.strip(), lecture=self.lecture,
+                     regles=" ; ".join(sorted(rules)))
+
+
+def _read_zone(line: str, match: re.Match, page: int, reader: PositionReader | None,
+               trace: _Trace) -> tuple[list[float], list[int | None]] | None:
     """Montants d'une ligne et, si l'en-tête les donne, l'année de chaque colonne.
 
     Une zone que le texte brut ne lit pas sans ambiguïté est relue d'après la
     position des mots ; si la séparation reste incertaine, renvoie None.
+    trace reçoit la méthode de lecture et les règles appliquées.
     """
     zone = zone_after(line, match.end())
     values = find_amounts(zone)
     if reader is None or not digits(zone) or is_clean_zone(zone):
         return values, [None] * len(values)
-    amounts = reader.amounts(page, match.re, digits(zone))
+    trace.lecture = "pdfplumber"
+    amounts = reader.amounts(page, match.re, digits(zone), trace.regles)
     if amounts == AMBIGU:
+        trace.regles.add("séparation ambiguë")
         return None
     return [a.value for a in amounts], [a.year for a in amounts]
 
@@ -157,12 +176,19 @@ def _to_dirhams(value: Value, pages: list[str]) -> None:
 
 
 def extract_figures(pages: list[str], where: StatementPages,
-                    reader: PositionReader | None = None) -> Figures:
+                    reader: PositionReader | None = None,
+                    lecture: dict[int, str] | None = None) -> Figures:
     """Extrait les totaux du bilan et le résultat net à partir des pages repérées.
 
     reader, s'il est fourni, sert à relire d'après la position des mots les
-    lignes dont les montants sont ambigus dans le texte brut.
+    lignes dont les montants sont ambigus dans le texte brut. lecture donne,
+    par page, la méthode qui a produit le texte (par défaut « pypdfium2 »).
     """
+    lecture = lecture or {}
+
+    def trace(page: int) -> _Trace:
+        return _Trace(lecture.get(page, "pypdfium2"), set())
+
     figures = Figures()
     actifs: list[Value] = []
     passifs: list[Value] = []
@@ -172,7 +198,8 @@ def extract_figures(pages: list[str], where: StatementPages,
         factor = _page_factor(pages[page - 1])
         for line in pages[page - 1].splitlines():
             for match in _TOTAL_LABEL.finditer(line):
-                read = _read_zone(line, match, page, reader)
+                t = trace(page)
+                read = _read_zone(line, match, page, reader, t)
                 if read is None:
                     continue
                 kept = [(v, y) for v, y in zip(*read) if abs(v) * factor >= _MIN_TOTAL]
@@ -183,24 +210,31 @@ def extract_figures(pages: list[str], where: StatementPages,
                 k = _is_actif(values) if side != "PASSIF" else None
                 if k is not None:
                     n1 = values[k + 3] if len(values) > k + 3 else None
-                    actifs.append(Value(values[k + 2], n1, page, line.strip()))
+                    actifs.append(t.value(values[k + 2], n1, page, line))
                     # Actif et passif parfois sur la même ligne, sans libellé entre les deux.
                     if len(values) >= k + 6:
-                        passifs.append(Value(values[k + 4], values[k + 5], page, line.strip()))
+                        passifs.append(t.value(values[k + 4], values[k + 5], page, line))
                 elif side != "ACTIF":
                     # Un « TOTAL ACTIF » sans la structure brut − amortissements = net
                     # du modèle CGNC n'est pas retenu, ni comme actif ni comme passif.
-                    n, n1 = _by_year(values, years) or (values[0], values[1] if len(values) > 1 else None)
-                    passifs.append(Value(n, n1, page, line.strip()))
+                    by_year = _by_year(values, years)
+                    if by_year is not None:
+                        passifs.append(t.value(*by_year, page, line, REGLE_EN_TETE_DATE))
+                    else:
+                        passifs.append(t.value(values[0], values[1] if len(values) > 1 else None, page, line))
             match = _NET_INCOME_BILAN.search(line)
             if match:
-                read = _read_zone(line, match, page, reader)
+                t = trace(page)
+                read = _read_zone(line, match, page, reader, t)
                 if read is None:
-                    net_bilan.append(Value(None, None, page, line.strip()))
+                    net_bilan.append(t.value(None, None, page, line))
                 elif read[0]:
                     values, years = read
-                    n, n1 = _by_year(values, years) or (values[0], values[1] if len(values) > 1 else None)
-                    net_bilan.append(Value(n, n1, page, line.strip()))
+                    by_year = _by_year(values, years)
+                    if by_year is not None:
+                        net_bilan.append(t.value(*by_year, page, line, REGLE_EN_TETE_DATE))
+                    else:
+                        net_bilan.append(t.value(values[0], values[1] if len(values) > 1 else None, page, line))
 
     figures.total_actif = actifs[0] if actifs else None
     anchor = figures.total_actif.page if figures.total_actif else None
@@ -215,9 +249,10 @@ def extract_figures(pages: list[str], where: StatementPages,
             match = _NET_INCOME_CPC.search(line)
             if not match:
                 continue
-            read = _read_zone(line, match, page, reader)
+            t = trace(page)
+            read = _read_zone(line, match, page, reader, t)
             if read is None:
-                net_cpc.append((Value(None, None, page, line.strip()), None))
+                net_cpc.append((t.value(None, None, page, line), None))
                 continue
             values, years = read
             if len(values) < 2:
@@ -225,10 +260,10 @@ def extract_figures(pages: list[str], where: StatementPages,
             by_year = _by_year(values, years)
             if by_year is not None:
                 # En-tête daté (Maroc Telecom : 2020, 2019, 2018) : on suit les colonnes.
-                net_cpc.append((Value(by_year[0], by_year[1], page, line.strip()), None))
+                net_cpc.append((t.value(*by_year, page, line, REGLE_EN_TETE_DATE), None))
                 continue
             columns_ok = abs(values[0] + values[1] - values[2]) < _TOL if len(values) == 4 else None
-            net_cpc.append((Value(values[-2], values[-1], page, line.strip()), columns_ok))
+            net_cpc.append((t.value(values[-2], values[-1], page, line), columns_ok))
     chosen = _closest([v for v, _ in net_cpc], anchor)
     if chosen is not None:
         figures.resultat_net_cpc = chosen

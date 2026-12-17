@@ -97,3 +97,17 @@ def test_same_year_twice_is_not_a_column_header():
     header = _row("01/01/2025@400-450 31/12/2025@480-530 01/01/2025@1000-1050 31/12/2025@1080-1131", top=50)
     amounts = read_line([header, AKDITAL_RN_BILAN], _NET_INCOME_BILAN, "365024673205624402")
     assert [a.year for a in amounts] == [None, None]
+
+
+def test_rules_are_reported():
+    rules = set()
+    read_line([AKDITAL_RN_BILAN], _NET_INCOME_BILAN, "365024673205624402", rules)
+    assert rules == {"séparation par position"}
+    rules = set()
+    read_line([MT_HEADER, MT_RN_CPC], _NET_INCOME_CPC, "624841932592936300721", rules)
+    assert rules == {"sans séparateurs"}   # l'en-tête daté est noté par l'extraction
+    rules = set()
+    row = _row("TOTAL@10-30 GÉNÉRAL@32-60 4@300-305 213@307-322 806@324-339 203,75@341-366 "
+               "2@600-605 995@607-622 223@624-639 507,992@641-676 877@678-693 896@695-710 279,50@712-737")
+    read_line([row], _TOTAL_LABEL, "4213806203752995223507992877896279" + "50", rules)
+    assert rules == {"décimales collées"}
