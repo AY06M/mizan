@@ -147,9 +147,20 @@ Mizan **signale**, il ne conclut pas. Une variation atypique est une question à
 
 ## 9. Évaluation
 
-**Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.
+Les règles sont écrites sur le jeu de développement. Le jeu de test est scellé : l'analyse n'y est lancée qu'une fois par version, sans correction. Un rapport de test examiné en détail passe en développement et est remplacé par un rapport neuf.
 
-**Jeu de test mis de côté :** une partie des sociétés n'est jamais regardée pendant le développement. Elle sert une seule fois, pour l'évaluation finale.
+| Version | Jeu | Rapports | Actif = passif | Résultat net bilan = CPC |
+|---|---|---|---|---|
+| v0.1 | développement | 10 | 10/10 | 10/10 |
+| v0.2 | test, 1er lot | 15 | 11/15 | 10/15 |
+| v0.3 | développement | 16 | 14/16 | 14/16 |
+| v0.3 | test, 9 rapports conservés | 9 | 9/9 | 9/9 |
+| v0.2 | test, 6 nouveaux rapports | 6 | 5/6 | 4/6 |
+| v0.3 | test, 6 nouveaux rapports | 6 | 5/6 | 4/6 |
+
+Les 9 rapports conservés avaient tous réussi en v0.2 : ils mesurent la non-régression, pas la généralisation, qui se lit sur les 6 nouveaux rapports. En v0.2, une erreur silencieuse avait été trouvée (Maroc Telecom : unité en KDH et colonne N-1) ; elle a motivé l'ajout de la détection d'unité et des contrôles N-1. Aucun faux « OK » constaté en v0.3 : unités et ordres de grandeur vérifiés, et la seule valeur douteuse (résultat net 2023 de TotalEnergies Marketing Maroc, en baisse de 88 %) est confirmée par une source externe.
+
+**Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.
 
 **Trois approches comparées sur les mêmes rapports :**
 
@@ -165,7 +176,6 @@ Mizan **signale**, il ne conclut pas. Une variation atypique est une question à
 - justesse de la localisation des pages ;
 - temps et coût de traitement par rapport.
 
-Le tableau de résultats sera publié ici.
 
 ## 10. Architecture technique
 

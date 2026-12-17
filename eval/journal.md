@@ -249,3 +249,44 @@ contrôles du résultat net).
   introuvable).
 - Comparaison avec la v0.2 : les scores ne sont pas directement comparables
   (jeu de test différent, voir l'entrée du 17/12 sur le redécoupage).
+
+## 2026-12-17 — Clôture de l'évaluation v0.3
+
+### Mesure de progression : v0.2 sur les 6 nouveaux rapports de test
+
+- Le code v0.2 (commit 780e9c2), extrait dans un `git worktree` temporaire,
+  a été lancé une fois sur une copie des 6 nouveaux rapports seulement.
+
+| Rapport | actif = passif (v0.2 → v0.3) | résultat net (v0.2 → v0.3) | colonnes CPC | N-1 (v0.3) |
+|---|---|---|---|---|
+| CMT 2025 | OK → OK | OK → OK | OK → OK | OK, OK |
+| Fenie Brossette 2025 | OK → OK | OK → OK | non vérif. → non vérif. | OK, OK |
+| Maghreb Steel 2025 | non vérif. → non vérif. | non vérif. → non vérif. | non vérif. → non vérif. | non vérif., non vérif. |
+| Microdata 2024 | OK → OK | **ÉCHEC → non vérif.** | ÉCHEC → ÉCHEC | OK, non vérif. |
+| Risma 2024 | OK → OK | OK → OK | OK → OK | OK, OK |
+| UNIMER 2024 | OK → OK | OK → OK | non vérif. → non vérif. | OK, OK |
+
+- Scores sur ces 6 rapports : v0.2 actif = passif 5/6, résultat net 4/6 ;
+  v0.3 5/6 et 4/6. **Aucun gain de généralisation sur les deux contrôles
+  principaux pour ce lot.**
+- Apports de la v0.3 sur ce lot :
+  - les contrôles N-1, OK sur 5 rapports pour l'actif et 4 pour le
+    résultat ;
+  - l'ancrage du résultat net : en v0.2, Microdata prenait au bilan un
+    chiffre de la p. 16 (1 166 619,37), hors des états, d'où un ÉCHEC. En
+    v0.3, le chiffre est écarté et le contrôle devient non vérifiable.
+- Microdata : les totaux sont identiques, mais lus p. 20-21 en v0.3 (états
+  repérés par les libellés CGNC) au lieu de p. 44-45 en v0.2 ; les états
+  figurent deux fois dans le rapport.
+
+### Application du protocole
+
+- Microdata 2024 et Maghreb Steel 2025, examinés en détail, passent de
+  `data/test/` à `data/raw/` (jeu de développement : 18 rapports).
+- Deux rapports neufs les remplacent dans le jeu de test, ajoutés à
+  `data/sources.csv` sans ouverture ni analyse : Cimar 2025, Disway 2024.
+  Le jeu de test compte toujours 15 rapports.
+- Total 2024 reste en test. Son résultat net 2023 (58 746 379,71 MAD) est
+  confirmé par l'avis d'assemblée générale de juin 2024, source externe,
+  sans ouverture du PDF.
+- README : section Évaluation mise à jour avec le tableau des versions.
