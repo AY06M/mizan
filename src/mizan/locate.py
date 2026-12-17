@@ -22,6 +22,39 @@ _EXCLUDED = re.compile(
     r"DEROGATIONS|TABLEAU DES IMMOBILISATIONS|ETAT DETAILLE DES STOCKS|ANALYSE DETAILLEE"
 )
 
+# Libellés des masses du modèle normal CGNC (texte normalisé : majuscules, sans
+# accents ; l'apostrophe typographique disparaît, d'où « D\W?\s* »). Ils
+# reconnaissent un état même quand le titre « BILAN » ou « PRODUITS ET CHARGES »
+# manque ou n'est pas lisible dans le texte du PDF (Stokvis, SBM).
+_CGNC_ACTIF = [
+    re.compile(r"IMMOBILISATIONS? EN NON[- ]?VALEURS?"),
+    re.compile(r"ACTIF CIRCULANT"),
+    re.compile(r"TRESORERIE\s*-?\s*ACTIF"),
+]
+_CGNC_CAPITAUX = re.compile(r"CAPITAUX PROPRES")
+_CGNC_DETTES = re.compile(r"DETTES DE FINANCEMENT|DETTES DU PASSIF CIRCULANT")
+_CGNC_PRODUITS = re.compile(r"PRODUITS D\W?\s*EXPLOITATION")
+_CGNC_CHARGES = re.compile(r"CHARGES D\W?\s*EXPLOITATION")
+# Deuxième page du CPC (le modèle normal tient souvent sur deux pages) : elle
+# porte le résultat non courant et l'impôt, mais plus les libellés d'exploitation.
+_CGNC_NON_COURANT = re.compile(r"RESULTAT NON COURANT")
+_CGNC_IMPOTS = re.compile(r"IMPOTS? SUR LES RESULTATS")
+
+
+def is_cgnc_bilan(norm: str) -> bool:
+    """Bilan actif (au moins deux masses de l'actif) ou passif (capitaux propres et dettes)."""
+    actif = sum(bool(p.search(norm)) for p in _CGNC_ACTIF) >= 2
+    passif = bool(_CGNC_CAPITAUX.search(norm) and _CGNC_DETTES.search(norm))
+    return actif or passif
+
+
+def is_cgnc_cpc(norm: str) -> bool:
+    """CPC : produits et charges d'exploitation, ou résultat non courant et impôts sur les résultats."""
+    return bool(
+        (_CGNC_PRODUITS.search(norm) and _CGNC_CHARGES.search(norm))
+        or (_CGNC_NON_COURANT.search(norm) and _CGNC_IMPOTS.search(norm))
+    )
+
 
 def normalize(text: str) -> str:
     """Majuscules, sans accents, espaces multiples réduites (pour chercher des mots-clés)."""
@@ -44,10 +77,15 @@ def classify_page(text: str) -> tuple[str, bool, bool]:
     title = normalize("\n".join(title_lines[:10]))
     kind = "consolides" if "CONSOLID" in title else "sociaux"
     excluded = bool(_EXCLUDED.search(norm))
-    is_bilan = (not excluded) and "BILAN" in norm and ("ACTIF" in norm or "PASSIF" in norm)
+    is_bilan = (not excluded) and (
+        ("BILAN" in norm and ("ACTIF" in norm or "PASSIF" in norm)) or is_cgnc_bilan(norm)
+    )
     # Le CPC partage parfois sa page avec l'état des soldes de gestion :
-    # on ne l'exclut donc pas.
-    is_cpc = "PRODUITS ET" in norm and "CHARGES" in norm
+    # on ne l'exclut donc pas quand son titre est présent. Repéré par ses seuls
+    # libellés, il doit en revanche ne pas être un tableau exclu.
+    is_cpc = ("PRODUITS ET" in norm and "CHARGES" in norm) or (
+        not excluded and is_cgnc_cpc(norm)
+    )
     return kind, is_bilan, is_cpc
 
 

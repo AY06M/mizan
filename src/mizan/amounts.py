@@ -9,10 +9,10 @@ La virgule sert toujours de séparateur décimal. Une perte peut s'écrire
 On ne reconnaît comme montant qu'un nombre qui a un séparateur de milliers
 ou une partie décimale. Ainsi « 2025 », « (2) » ou « 31/12/2025 » sont ignorés.
 
-Limite connue : deux montants entiers sans décimales, séparés par une seule
-espace (« 231 277 196 222 651 563,93 »), ne peuvent pas être distingués d'un
-seul grand nombre. C'est rare dans les états de synthèse, où les montants ont
-presque toujours deux décimales, et les contrôles comptables détectent l'erreur.
+Limite : deux montants entiers sans décimales, séparés par une seule espace
+(« 365 024 673 205 624 402 »), ne peuvent pas être distingués d'un seul grand
+nombre dans le texte brut. is_clean_zone repère ces zones ; elles sont alors
+relues d'après la position des mots (voir positions.py).
 """
 
 from __future__ import annotations
@@ -46,6 +46,21 @@ def parse_amount(text: str) -> float | None:
 def find_amounts(text: str) -> list[float]:
     """Renvoie, dans l'ordre, tous les montants présents dans un texte."""
     return [_to_float(m) for m in _AMOUNT.finditer(text)]
+
+
+def is_clean_zone(text: str) -> bool:
+    """Vrai si une zone de montants se lit sans ambiguïté dans le texte brut.
+
+    Il faut que chaque montant ait des décimales (sinon deux entiers séparés par
+    une espace se confondent) et que tous les chiffres appartiennent à un
+    montant reconnu (sinon un nombre sans séparateur, « 3259293 », ou des
+    décimales collées, « 507,992 877 », ont été mal lus).
+    """
+    matches = list(_AMOUNT.finditer(text))
+    if any(not re.search(r",\d{1,2}$", m.group("body")) for m in matches):
+        return False
+    covered = "".join(re.sub(r"\D", "", m.group(0)) for m in matches)
+    return covered == re.sub(r"\D", "", text)
 
 
 def _to_float(match: re.Match) -> float:

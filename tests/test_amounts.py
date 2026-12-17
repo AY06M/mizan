@@ -37,3 +37,19 @@ def test_find_amounts_on_a_total_line():
 def test_find_amounts_ignores_dates_and_years():
     line = "Exercice du 01/01/2025 au 31/12/2025 : 70 171 925,75"
     assert find_amounts(line) == pytest.approx([70_171_925.75])
+
+
+@pytest.mark.parametrize(
+    "zone, clean",
+    [
+        (" 938 308 672,73 1 047 882 072,55", True),
+        (" - - 70 171 925,75 69 887 786,57", True),
+        (" 365 024 673 205 624 402", False),          # Akdital : entiers collés
+        (" 6 248 419 3259293  6 300 721", False),     # Maroc Telecom : sans séparateur
+        (" 2 995 223 507,992 877 896 279,50", False),  # SBM : décimales collées
+        ("", True),
+    ],
+)
+def test_is_clean_zone(zone, clean):
+    from mizan.amounts import is_clean_zone
+    assert is_clean_zone(zone) is clean

@@ -186,6 +186,7 @@ mizan/
 │   ├── locate.py          # repérage des pages du bilan et du CPC
 │   ├── extract.py         # extraction des totaux et du résultat net
 │   ├── units.py           # unité des états (dirhams, milliers, millions)
+│   ├── positions.py       # relecture des montants d'après la position des mots
 │   ├── checks.py          # contrôles comptables
 │   ├── pipeline.py        # analyse d'un rapport, avec nouvelle tentative
 │   └── cli.py             # ligne de commande « mizan »

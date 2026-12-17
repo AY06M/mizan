@@ -65,3 +65,58 @@
 - Jeu de développement (16) : actif = passif 12/16 ; résultat net 11/16 ;
   actif N-1 = passif N-1 12/16 ; résultat net N-1 10/16.
   Résultats : `eval/resultats_v0.3A.csv`.
+
+## 2026-12-17 — v0.3-B : repérage CGNC, libellés, montants entiers
+
+- Repérage (locate.py) par les libellés du modèle normal CGNC, même sans le
+  mot « BILAN » ou « PRODUITS ET CHARGES » :
+  - bilan actif : au moins deux masses parmi immobilisations en non-valeurs,
+    actif circulant, trésorerie-actif ;
+  - bilan passif : capitaux propres et dettes de financement ou du passif
+    circulant ;
+  - CPC : produits et charges d'exploitation, ou, pour la deuxième page du
+    CPC, résultat non courant et impôts sur les résultats (Stokvis p. 13,
+    Akdital p. 62) ;
+  - les tableaux exclus (financement, synthèse des masses…) le restent.
+- Libellés des totaux : « TOTAL - ACTIF », « TOTAL ACTIF », « TOTAL PASSIF »
+  acceptés s'ils ne sont suivis d'aucun qualificatif. Un total d'actif sans la
+  structure brut − amortissements = net du CGNC n'est retenu ni comme actif
+  ni comme passif (SBM p. 59, tableau de synthèse en KDH).
+- Montants (positions.py) : les zones de montants que le texte brut ne lit
+  pas sans ambiguïté (entiers, nombre sans séparateur, décimales collées)
+  sont relues avec pdfplumber d'après la position des mots.
+  - Écart de moins d'un chiffre de large : même montant ; plus de deux
+    chiffres : montant suivant ; entre les deux : non vérifiable.
+  - « 3259293 » : un montant, mais seulement dans la zone de montants de la
+    ligne.
+  - « 507,992 877 » : « 507,99 » puis « 2 877 », seulement si les autres
+    montants de la ligne ont deux décimales.
+  - Quand l'en-tête donne une date de clôture par colonne (Maroc Telecom :
+    31/12/2020, 2019, 2018), N et N-1 suivent l'alignement des colonnes. Ce
+    n'est pas le contrôle des colonnes du CPC, qui reste non vérifiable avec 2
+    ou 3 valeurs.
+- Relecture : chaque paire de chiffres (actif/passif ; résultat bilan/CPC)
+  est prise dans la tentative où son contrôle passe (Stokvis : passif lu par
+  pdfplumber, résultat par pypdfium2).
+- Maroc Telecom 2020 : résultat net N-1 désormais OK (3 259 293 KDH des deux
+  côtés). L'échec signalé en v0.3-A venait d'une erreur d'extraction : la
+  ligne du CPC a trois colonnes (2020, 2019, 2018), et l'extraction prenait
+  les deux dernières.
+- Non-régression : les 10 rapports d'origine gardent exactement les mêmes
+  chiffres.
+- Jeu de développement (16) : actif = passif 14/16 ; résultat net 14/16 ;
+  actif N-1 = passif N-1 14/16 ; résultat net N-1 14/16. Restent Dari
+  Couspate (scan) et HPS (voir ci-dessous). Résultats :
+  `eval/resultats_v0.3B.csv`.
+
+### Améliorations futures
+
+- Scans partiels : la détection des scans repose sur une moyenne par
+  document. Un rapport dont seules les pages des états seraient scannées
+  n'est pas détecté. C'est le cas de HPS 2024 : 1 872 caractères par page en
+  moyenne, mais les pages 82 à 116, qui suivent les rapports des commissaires
+  aux comptes, n'ont qu'un en-tête de 67 caractères. À traiter avec la
+  lecture par l'image, par exemple par un seuil page par page sur les pages
+  des états.
+- Le libellé « XIII- Résultat net XI – XII » (sans parenthèses, Maroc
+  Telecom) n'est pas reconnu ; la ligne XVI suffit ici.

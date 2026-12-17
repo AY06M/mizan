@@ -15,9 +15,10 @@ from functools import lru_cache
 from pathlib import Path
 
 from .checks import ECHEC, NON_VERIFIABLE, OK, CheckResult, run_checks
-from .extract import Figures, extract_figures
+from .extract import Figures, extract_figures, report_unit
 from .locate import StatementPages, find_statement_pages, normalize
 from .pdftext import read_page_layout, read_pages
+from .positions import PositionReader
 
 _YEAR = re.compile(r"(?<!\d)20\d{2}(?!\d)")
 _RFA = re.compile(r"_RFA(?:_|$)", re.IGNORECASE)
@@ -104,6 +105,36 @@ def _score(checks: list[CheckResult]) -> int:
     return sum(c.status == OK for c in checks)
 
 
+def combine(first: Figures, second: Figures) -> Figures:
+    """Garde chaque paire de chiffres de la tentative où son contrôle passe.
+
+    Chaque contrôle principal porte sur sa propre paire (total de l'actif et du
+    passif ; résultat net du bilan et du CPC) : une paire vérifiée dans une
+    tentative reste juste, quelle que soit l'autre paire. À défaut, la première
+    tentative est gardée. Le résultat du bilan reste ancré sur le total de
+    l'actif retenu (même page ou suivante).
+    """
+    def ok(fig: Figures, index: int) -> bool:
+        return run_checks(fig)[index].status == OK
+
+    balance = second if (not ok(first, 0) and ok(second, 0)) else first
+    income = second if (not ok(first, 1) and ok(second, 1)) else first
+    merged = Figures(
+        total_actif=balance.total_actif,
+        total_passif=balance.total_passif,
+        resultat_net_bilan=income.resultat_net_bilan,
+        resultat_net_cpc=income.resultat_net_cpc,
+        cpc_colonnes_ok=income.cpc_colonnes_ok,
+    )
+    anchor = merged.total_actif.page if merged.total_actif else None
+    if merged.resultat_net_bilan is not None and (
+        anchor is None or merged.resultat_net_bilan.page not in (anchor, anchor + 1)
+    ):
+        merged.resultat_net_bilan = None
+    merged.unite = report_unit(merged)
+    return merged
+
+
 def needs_retry(checks: list[CheckResult]) -> bool:
     """Relit les pages si un contrôle principal échoue ou si un contrôle est en échec."""
     return any(c.status != OK for c in checks[:2]) or any(
@@ -126,7 +157,8 @@ def analyse_report(path: str | Path, kind: str | None = None) -> ReportResult:
             checks=checks, statut=SCAN,
         )
     where = find_statement_pages(pages)[kind]
-    figures = extract_figures(pages, where)
+    reader = PositionReader(path)
+    figures = extract_figures(pages, where, reader)
     checks = run_checks(figures)
     methode = "pypdfium2"
 
@@ -140,9 +172,13 @@ def analyse_report(path: str | Path, kind: str | None = None) -> ReportResult:
         ]
         for p in useful:
             reread[p - 1] = read_page_layout(path, p)
-        figures2 = extract_figures(reread, where)
+        figures2 = extract_figures(reread, where, reader)
         checks2 = run_checks(figures2)
-        if _score(checks2) > _score(checks):
+        merged = combine(figures, figures2)
+        checks3 = run_checks(merged)
+        if _score(checks3) > max(_score(checks), _score(checks2)):
+            figures, checks, methode = merged, checks3, "pypdfium2 et pdfplumber (combinés)"
+        elif _score(checks2) > _score(checks):
             figures, checks, methode = figures2, checks2, "pypdfium2 puis pdfplumber"
 
     return ReportResult(

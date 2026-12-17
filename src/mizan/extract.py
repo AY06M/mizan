@@ -23,8 +23,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .amounts import find_amounts
+from .amounts import find_amounts, is_clean_zone
 from .locate import StatementPages
+from .positions import AMBIGU, PositionReader, digits
 from .units import A_CONFIRMER, FACTEURS, unit_of, units_announced
 
 # Le bilan d'une société cotée dépasse toujours largement 100 000 DH ; ce seuil écarte les nombres parasites.
@@ -33,8 +34,12 @@ _MIN_TOTAL = 100_000
 _TOL = 1.0
 
 _ROMAN_SUM = r"\(?\s*I\s*\+\s*II\s*\+\s*III\s*\)?"
+# « TOTAL - ACTIF », « TOTAL ACTIF », « TOTAL PASSIF » ne sont des totaux du bilan
+# que s'ils ne sont suivis d'aucun qualificatif (« TOTAL ACTIF CIRCULANT » est
+# une masse, pas le total).
 _TOTAL_LABEL = re.compile(
-    rf"TOTAL\s*G[ÉE]N[ÉE]RAL\s*(?:{_ROMAN_SUM})?|TOTAL\s+(?:ACTIF|PASSIF)\s*{_ROMAN_SUM}",
+    rf"TOTAL\s*G[ÉE]N[ÉE]RAL\s*(?:{_ROMAN_SUM})?"
+    rf"|TOTAL\s*[-–]?\s*(?P<side>ACTIF|PASSIF)\s*(?:{_ROMAN_SUM})?(?!\s*[-–]?\s*[A-Za-zÀ-ÿ]{{2}})",
     re.IGNORECASE,
 )
 _NET_INCOME_BILAN = re.compile(
@@ -77,13 +82,42 @@ class Figures:
                             self.resultat_net_bilan, self.resultat_net_cpc) if v is not None]
 
 
-def amounts_after(line: str, end: int) -> list[float]:
-    """Montants situés après un libellé, jusqu'au prochain mot."""
+def zone_after(line: str, end: int) -> str:
+    """Zone des montants : après le libellé, jusqu'au prochain mot."""
     rest = line[end:]
     stop = _WORD.search(rest)
-    if stop:
-        rest = rest[: stop.start()]
-    return find_amounts(rest)
+    return rest[: stop.start()] if stop else rest
+
+
+def amounts_after(line: str, end: int) -> list[float]:
+    """Montants situés après un libellé, jusqu'au prochain mot."""
+    return find_amounts(zone_after(line, end))
+
+
+def _read_zone(line: str, match: re.Match, page: int,
+               reader: PositionReader | None) -> tuple[list[float], list[int | None]] | None:
+    """Montants d'une ligne et, si l'en-tête les donne, l'année de chaque colonne.
+
+    Une zone que le texte brut ne lit pas sans ambiguïté est relue d'après la
+    position des mots ; si la séparation reste incertaine, renvoie None.
+    """
+    zone = zone_after(line, match.end())
+    values = find_amounts(zone)
+    if reader is None or not digits(zone) or is_clean_zone(zone):
+        return values, [None] * len(values)
+    amounts = reader.amounts(page, match.re, digits(zone))
+    if amounts == AMBIGU:
+        return None
+    return [a.value for a in amounts], [a.year for a in amounts]
+
+
+def _by_year(values: list[float], years: list[int | None]) -> tuple[float, float | None] | None:
+    """(N, N-1) d'après les années des colonnes, si chaque montant en a une."""
+    if not values or None in years:
+        return None
+    latest = max(years)
+    n1 = next((v for v, y in zip(values, years) if y == latest - 1), None)
+    return values[years.index(latest)], n1
 
 
 def _is_actif(values: list[float]) -> int | None:
@@ -122,8 +156,13 @@ def _to_dirhams(value: Value, pages: list[str]) -> None:
         value.n1 *= value.facteur
 
 
-def extract_figures(pages: list[str], where: StatementPages) -> Figures:
-    """Extrait les totaux du bilan et le résultat net à partir des pages repérées."""
+def extract_figures(pages: list[str], where: StatementPages,
+                    reader: PositionReader | None = None) -> Figures:
+    """Extrait les totaux du bilan et le résultat net à partir des pages repérées.
+
+    reader, s'il est fourni, sert à relire d'après la position des mots les
+    lignes dont les montants sont ambigus dans le texte brut.
+    """
     figures = Figures()
     actifs: list[Value] = []
     passifs: list[Value] = []
@@ -133,25 +172,35 @@ def extract_figures(pages: list[str], where: StatementPages) -> Figures:
         factor = _page_factor(pages[page - 1])
         for line in pages[page - 1].splitlines():
             for match in _TOTAL_LABEL.finditer(line):
-                values = [v for v in amounts_after(line, match.end()) if abs(v) * factor >= _MIN_TOTAL]
+                read = _read_zone(line, match, page, reader)
+                if read is None:
+                    continue
+                kept = [(v, y) for v, y in zip(*read) if abs(v) * factor >= _MIN_TOTAL]
+                values, years = [v for v, _ in kept], [y for _, y in kept]
                 if not values:
                     continue
-                k = _is_actif(values)
+                side = (match.group("side") or "").upper()
+                k = _is_actif(values) if side != "PASSIF" else None
                 if k is not None:
                     n1 = values[k + 3] if len(values) > k + 3 else None
                     actifs.append(Value(values[k + 2], n1, page, line.strip()))
                     # Actif et passif parfois sur la même ligne, sans libellé entre les deux.
                     if len(values) >= k + 6:
                         passifs.append(Value(values[k + 4], values[k + 5], page, line.strip()))
-                else:
-                    n1 = values[1] if len(values) > 1 else None
-                    passifs.append(Value(values[0], n1, page, line.strip()))
+                elif side != "ACTIF":
+                    # Un « TOTAL ACTIF » sans la structure brut − amortissements = net
+                    # du modèle CGNC n'est pas retenu, ni comme actif ni comme passif.
+                    n, n1 = _by_year(values, years) or (values[0], values[1] if len(values) > 1 else None)
+                    passifs.append(Value(n, n1, page, line.strip()))
             match = _NET_INCOME_BILAN.search(line)
             if match:
-                values = amounts_after(line, match.end())
-                if values:
-                    n1 = values[1] if len(values) > 1 else None
-                    net_bilan.append(Value(values[0], n1, page, line.strip()))
+                read = _read_zone(line, match, page, reader)
+                if read is None:
+                    net_bilan.append(Value(None, None, page, line.strip()))
+                elif read[0]:
+                    values, years = read
+                    n, n1 = _by_year(values, years) or (values[0], values[1] if len(values) > 1 else None)
+                    net_bilan.append(Value(n, n1, page, line.strip()))
 
     figures.total_actif = actifs[0] if actifs else None
     anchor = figures.total_actif.page if figures.total_actif else None
@@ -166,8 +215,17 @@ def extract_figures(pages: list[str], where: StatementPages) -> Figures:
             match = _NET_INCOME_CPC.search(line)
             if not match:
                 continue
-            values = amounts_after(line, match.end())
+            read = _read_zone(line, match, page, reader)
+            if read is None:
+                net_cpc.append((Value(None, None, page, line.strip()), None))
+                continue
+            values, years = read
             if len(values) < 2:
+                continue
+            by_year = _by_year(values, years)
+            if by_year is not None:
+                # En-tête daté (Maroc Telecom : 2020, 2019, 2018) : on suit les colonnes.
+                net_cpc.append((Value(by_year[0], by_year[1], page, line.strip()), None))
                 continue
             columns_ok = abs(values[0] + values[1] - values[2]) < _TOL if len(values) == 4 else None
             net_cpc.append((Value(values[-2], values[-1], page, line.strip()), columns_ok))
@@ -178,11 +236,15 @@ def extract_figures(pages: list[str], where: StatementPages) -> Figures:
 
     for value in figures.values():
         _to_dirhams(value, pages)
+    figures.unite = report_unit(figures)
+    return figures
+
+
+def report_unit(figures: Figures) -> str | None:
+    """Unité du rapport : « à confirmer » si un chiffre l'est, « mixte » si elles diffèrent."""
     units = {v.unite for v in figures.values()}
     if A_CONFIRMER in units:
-        figures.unite = A_CONFIRMER
-    elif len(units) == 1:
-        figures.unite = units.pop()
-    else:
-        figures.unite = "mixte" if units else None
-    return figures
+        return A_CONFIRMER
+    if len(units) == 1:
+        return units.pop()
+    return "mixte" if units else None
