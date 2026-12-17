@@ -169,3 +169,83 @@
 - Règles de positions.py encore actives : « séparation par position »
   (Akdital), « sans séparateurs » (Maroc Telecom), « en-tête daté » (Maroc
   Telecom, à confirmer).
+
+## 2026-12-17 — Évaluation v0.3 sur le jeu de test scellé
+
+- Exécution unique : `mizan analyse data/test --csv eval/test_v0.3.csv
+  --json eval/test_v0.3.json` (15 rapports). Aucun fichier de code modifié,
+  rien corrigé. Les 15 rapports figuraient déjà dans `data/sources.csv`
+  (jeu = test) depuis le commit v0.3-A.
+
+### Scores (15 rapports)
+
+| Contrôle | Score |
+|---|---|
+| actif = passif | 14/15 |
+| résultat net bilan = CPC | 13/15 |
+| actif N-1 = passif N-1 | 14/15 |
+| résultat net N-1 : bilan = CPC | 13/15 |
+
+Aucun ÉCHEC sur les quatre contrôles principaux. Les manques sont des
+« non vérifiable » : Maghreb Steel (les quatre) et Microdata (les deux
+contrôles du résultat net).
+
+### a) Les 9 rapports déjà testés en v0.2
+
+- **Aucune régression.** Tous les contrôles OK en v0.2 le restent. Tous les
+  chiffres (pages, N, N-1) sont identiques à `eval/test_v0.2.csv`.
+- Les deux nouveaux contrôles N-1 sont OK sur les 9 : AutoHall, Managem, Med
+  Paper, SGTM, SMI, SNEP, Sonasid, TGCC, Total.
+- Colonnes du CPC : inchangées (non vérifiable pour SGTM, Sonasid et Total,
+  qui n'ont que 2 ou 3 valeurs, comme prévu).
+
+### b) Les 6 nouveaux rapports (première mesure)
+
+| Rapport | actif = passif | résultat net | actif N-1 | résultat net N-1 | colonnes CPC |
+|---|---|---|---|---|---|
+| CMT 2025 | OK | OK | OK | OK | OK |
+| Fenie Brossette 2025 | OK | OK | OK | OK | non vérifiable |
+| Maghreb Steel 2025 | non vérifiable | non vérifiable | non vérifiable | non vérifiable | non vérifiable |
+| Microdata 2024 | OK | non vérifiable | OK | non vérifiable | ÉCHEC |
+| Risma 2024 | OK | OK | OK | OK | OK |
+| UNIMER 2024 | OK | OK | OK | OK | non vérifiable |
+
+### Constats à analyser (rien n'a été corrigé)
+
+- **Maghreb Steel 2025** : aucune page de bilan ni de CPC repérée (141 pages,
+  statut « analysé », donc pas détecté comme scan). Cause non examinée :
+  scan partiel (comme HPS) ou libellés non reconnus.
+- **Microdata 2024**
+  - Les montants séparent les milliers par une espace fine (U+2009), que
+    `amounts.py` ne reconnaît pas. Les lignes ont été relues par position
+    (pdfplumber), qui a lu juste : actif et passif OK, N et N-1.
+  - Aucune règle B3 n'est notée : les écarts étaient de simples espaces. Ce
+    sauvetage n'apparaît donc que dans `*_lecture`.
+  - Le résultat net du bilan est introuvable sur les pages 20-21 (cause non
+    examinée).
+  - « Colonnes du CPC » en ÉCHEC : la ligne est « 0,00 0,00 67 814 205,42
+    57 202 808,65 ». Les colonnes (1) et (2) sont à 0,00 et seule la colonne
+    (3) est remplie. Le contrôle (1) + (2) = (3) échoue sur une présentation
+    du rapport, pas sur une erreur de lecture probable.
+- **Faux positifs** : tous les chiffres OK sont en dirhams avec centimes ;
+  aucune unité « à confirmer », « mixte » ni conversion.
+  - Ordres de grandeur plausibles pour des sociétés cotées : total du bilan
+    de 353 M (Med Paper) à 18,0 Md (Managem), résultats de −192 M (SNEP) à
+    1,18 Md (SGTM).
+  - Seul doute : Total 2024, résultat net N-1 (2023) de 58,7 M contre 844,6
+    M en 2024. Le chiffre est lu identique au bilan (p. 4) et au CPC (p. 5,
+    ligne « 844 618 182,50 844 618 182,50 58 746 379,71 »), donc
+    probablement réel, mais à vérifier dans le rapport. États sociaux aux
+    pages 3 à 5, inhabituellement tôt dans un rapport de 142 pages
+    (cohérents par ailleurs).
+- **Règles de positions.py** : « séparation par position », « sans
+  séparateurs » et « en-tête daté » ne se sont déclenchées sur **aucun**
+  chiffre du test (0 déclenchement, donc rien à valider). La règle « en-tête
+  daté » reste vue chez une seule société (Maroc Telecom).
+- **Lecture** : 44 chiffres par pypdfium2, 11 par pdfplumber : relecture mise
+  en page pour Fenie Brossette (4) et UNIMER (4), relecture par position
+  pour Microdata (3). Tous les contrôles portant sur ces 11 chiffres sont OK,
+  sauf ceux du résultat net de Microdata (non vérifiable, résultat du bilan
+  introuvable).
+- Comparaison avec la v0.2 : les scores ne sont pas directement comparables
+  (jeu de test différent, voir l'entrée du 17/12 sur le redécoupage).
