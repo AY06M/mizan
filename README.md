@@ -107,6 +107,8 @@ Un premier script, sans aucune saisie manuelle, a cherché le bilan et le CPC de
 - Lesieur Cristal 2025 échoue à la première lecture, puis réussit à la deuxième tentative, qui relit les pages en respectant la mise en page (pdfplumber). C'est la première brique de la boucle de l'agent.
 - Chaque chiffre est enregistré avec sa page et sa ligne d'origine (`eval/resultats.json`).
 
+**Lecture du jeu de développement (version 0.3, 16 rapports) :** 11 rapports sur 16 sont lus entièrement par pypdfium2, sans règle particulière ; parmi eux, Dari Couspate (scanné) et HPS (états sociaux scannés) n'ont aucun chiffre extrait. Les 5 autres demandent une relecture par pdfplumber ou une règle de position : Akdital (séparation par position), Maroc Telecom (en-tête daté, montant sans séparateurs), Lesieur Cristal, SBM et Stokvis (relecture par pdfplumber). La méthode et la règle de chaque chiffre figurent dans `eval/resultats_v0.3B.csv` et le JSON détaillé.
+
 **Difficultés repérées, à traiter dans l'extracteur :**
 - les nombres s'écrivent avec des espaces (`938 308 672,73`) ou des points (`5.876.223.646,82`) comme séparateurs de milliers ;
 - les montants sont en dirhams dans les états financiers, mais en milliers de dirhams (KMAD) dans les résumés du rapport de gestion ;

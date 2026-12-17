@@ -12,8 +12,8 @@ son libellé (jamais ailleurs : années, numéros de page) :
 - écart supérieur à deux largeurs de chiffre : montant suivant ;
 - entre les deux : ambigu, on ne devine pas ;
 - un nombre écrit sans séparateur de milliers (« 3259293 ») est un montant ;
-- si les montants de la ligne ont deux décimales, « 507,992 877 » se lit
-  « 507,99 » puis « 2 877 » (SBM : décimales collées au montant suivant).
+- un mot qui n'a pas la forme d'un montant (« 507,992 », décimales collées
+  au montant suivant) rend la ligne ambiguë.
 Quand l'en-tête de la page donne une date de clôture par colonne
 (« 31/12/2020 31/12/2019 31/12/2018 »), chaque montant reçoit l'année de la
 colonne sur laquelle il est aligné.
@@ -32,13 +32,11 @@ AMBIGU = "ambigu"
 # Noms des règles, enregistrés avec chaque chiffre pour la traçabilité.
 REGLE_POSITION = "séparation par position"
 REGLE_SANS_SEPARATEURS = "sans séparateurs"
-REGLE_DECIMALES_COLLEES = "décimales collées"
 REGLE_EN_TETE_DATE = "en-tête daté"
 
 _ALPHA_WORD = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 _DASH = {"-", "–", "—", "−"}
 _PIECE = re.compile(r"(?P<open>\()?(?P<sign>[-−])?(?P<int>\d+)(?:,(?P<dec>\d{1,2}))?(?P<close>\))?")
-_GLUED = re.compile(r"(?P<head>\(?[-−]?\d{1,3}),(?P<dec>\d{2})(?P<tail>\d{1,3}\)?)")
 _DATE = re.compile(r"\d{1,2}/\d{1,2}/(20\d{2})")
 
 # Seuils en largeurs de chiffre.
@@ -76,25 +74,9 @@ def _rows(words: list[dict], tolerance: float = 3.0) -> list[list[dict]]:
     return [sorted(r, key=lambda w: w["x0"]) for r in rows]
 
 
-def _pieces(zone: list[dict], two_decimals: bool, rules: set[str]) -> list[_Piece | None]:
+def _pieces(zone: list[dict]) -> list[_Piece | None]:
     """Mots de la zone des montants ; None marque un tiret (colonne vide)."""
-    out: list[_Piece | None] = []
-    for w in zone:
-        text = w["text"]
-        if text in _DASH:
-            out.append(None)
-            continue
-        glued = _GLUED.fullmatch(text) if two_decimals else None
-        if glued:
-            head = f"{glued['head']},{glued['dec']}"
-            width = (w["x1"] - w["x0"]) / len(text)
-            cut = w["x0"] + width * len(head)
-            rules.add(REGLE_DECIMALES_COLLEES)
-            out.append(_Piece(head, w["x0"], cut))
-            out.append(_Piece(glued["tail"], cut, w["x1"]))
-        else:
-            out.append(_Piece(text, w["x0"], w["x1"]))
-    return out
+    return [None if w["text"] in _DASH else _Piece(w["text"], w["x0"], w["x1"]) for w in zone]
 
 
 def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | str:
@@ -103,7 +85,6 @@ def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | s
     rules, s'il est fourni, reçoit le nom des règles qui ont servi.
     """
     rules = set() if rules is None else rules
-    two_decimals = any(re.search(r",\d{2}\)?$", w["text"]) for w in zone)
     amounts: list[Amount] = []
     current: list[_Piece] = []
 
@@ -121,7 +102,7 @@ def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | s
         current.clear()
         return True
 
-    for piece in _pieces(zone, two_decimals, rules):
+    for piece in _pieces(zone):
         if piece is None:
             if not close():
                 return AMBIGU

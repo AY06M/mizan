@@ -147,3 +147,25 @@
   elles n'ont pas encore été observées chez une deuxième société. Le champ
   `*_regles` permet de repérer les chiffres qui en dépendent. À confirmer ou
   à retirer selon le jeu de test et les prochains rapports.
+
+## 2026-12-17 — Retrait de la règle « décimales collées »
+
+- La règle « décimales collées » (« 507,992 877 » lu « 507,99 » puis
+  « 2 877 ») est retirée de positions.py, avec son test unitaire.
+- Raison : aucune donnée réelle ne la justifie. La traçabilité montre
+  qu'elle ne s'applique à aucun chiffre du jeu de développement. Chez SBM,
+  seul pypdfium2 colle les deux montants ; pdfplumber les sépare déjà.
+- Comportement désormais : un mot de la zone des montants qui n'a pas la
+  forme d'un montant rend la ligne ambiguë, et le chiffre est non
+  vérifiable. On ne devine pas.
+- La règle sera réintroduite seulement si un rapport réel en a besoin.
+- Non-régression : 0 écart sur les 16 rapports face à
+  `eval/resultats_v0.3B.csv`.
+- Statistique de lecture du jeu de développement : 11 rapports sur 16 lus
+  entièrement par pypdfium2 sans règle particulière ; Dari Couspate et HPS
+  en font partie mais n'ont aucun chiffre extrait. Les 5 autres (Akdital,
+  Lesieur Cristal, Maroc Telecom, SBM, Stokvis) passent par une relecture
+  pdfplumber ou une règle de position.
+- Règles de positions.py encore actives : « séparation par position »
+  (Akdital), « sans séparateurs » (Maroc Telecom), « en-tête daté » (Maroc
+  Telecom, à confirmer).

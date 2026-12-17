@@ -1,10 +1,6 @@
 """Tests de la relecture par position (positions relevées avec pdfplumber sur les vrais rapports)."""
 
-import re
-
-import pytest
-
-from mizan.extract import _NET_INCOME_BILAN, _NET_INCOME_CPC, _TOTAL_LABEL
+from mizan.extract import _NET_INCOME_BILAN, _NET_INCOME_CPC
 from mizan.positions import AMBIGU, read_line, segment
 
 
@@ -57,12 +53,10 @@ def test_maroc_telecom_amount_without_separator_and_header_years():
     assert [a.year for a in amounts] == [2020, 2019, 2018]
 
 
-def test_sbm_decimals_glued_to_next_amount():
-    """SBM : « 2 995 223 507,992 877 896 279,50 » = 2 995 223 507,99 et 2 877 896 279,50."""
-    row = _row("TOTAL@10-30 GÉNÉRAL@32-60 4@300-305 213@307-322 806@324-339 203,75@341-366 "
-               "2@600-605 995@607-622 223@624-639 507,992@641-676 877@678-693 896@695-710 279,50@712-737")
-    amounts = read_line([row], _TOTAL_LABEL, "421380620375" + "29952235079928778962795" + "0")
-    assert [a.value for a in amounts] == pytest.approx([4_213_806_203.75, 2_995_223_507.99, 2_877_896_279.50])
+def test_word_that_is_not_an_amount_is_ambiguous():
+    """« 507,992 » (décimales collées au montant suivant) : on ne devine pas."""
+    zone = [_w("2", 600, 605), _w("995", 607, 622), _w("507,992", 641, 676), _w("877", 678, 693)]
+    assert segment(zone) == AMBIGU
 
 
 def test_intermediate_gap_is_ambiguous():
@@ -106,8 +100,3 @@ def test_rules_are_reported():
     rules = set()
     read_line([MT_HEADER, MT_RN_CPC], _NET_INCOME_CPC, "624841932592936300721", rules)
     assert rules == {"sans séparateurs"}   # l'en-tête daté est noté par l'extraction
-    rules = set()
-    row = _row("TOTAL@10-30 GÉNÉRAL@32-60 4@300-305 213@307-322 806@324-339 203,75@341-366 "
-               "2@600-605 995@607-622 223@624-639 507,992@641-676 877@678-693 896@695-710 279,50@712-737")
-    read_line([row], _TOTAL_LABEL, "4213806203752995223507992877896279" + "50", rules)
-    assert rules == {"décimales collées"}
