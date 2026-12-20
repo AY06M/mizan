@@ -69,3 +69,13 @@ def test_combine_drops_unanchored_net_income():
     fast = Figures(total_actif=None, resultat_net_bilan=_val(18.0, None, 40), resultat_net_cpc=_val(18.0, None, 41))
     layout = Figures(total_actif=_val(344.0, None, 10), total_passif=_val(344.0, None, 11))
     assert combine(fast, layout).resultat_net_bilan is None
+
+
+def test_partial_scan_runs():
+    from mizan.pipeline import partial_scan_status, scanned_runs
+    text, scan = "x" * 1500, "x" * 31            # Maghreb Steel : 31 caractères sur les pages scannées
+    pages = [text] * 3 + [scan] * 5 + [text] + [scan] * 4 + [text]
+    assert scanned_runs(pages) == [(4, 8)]        # la suite de 4 pages ne compte pas
+    assert partial_scan_status(pages).endswith("(pages 4-8)")
+    assert scanned_runs([text] * 2 + [scan] * 6) == [(3, 8)]   # suite en fin de document
+    assert partial_scan_status([text] * 10) is None

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .extract import Figures, Value
+from .extract import REGLE_COLONNES_NON_DETAILLEES, Figures, Value
 
 TOLERANCE = 1.0  # écart accepté, en unités de présentation (1 DH, ou 1 KDH pour des milliers)
 
@@ -77,6 +77,9 @@ def check_resultat_net_n1(fig: Figures) -> CheckResult:
 def check_cpc_colonnes(fig: Figures) -> CheckResult:
     """Sur la ligne du résultat net : (1) exercice + (2) exercices précédents = (3) total."""
     name = "colonnes du CPC"
+    if fig.cpc_colonnes_non_detaillees:
+        return CheckResult(name, NON_VERIFIABLE,
+                           f"{REGLE_COLONNES_NON_DETAILLEES} (règle à confirmer, vue chez une seule société)")
     if fig.cpc_colonnes_ok is None:
         return CheckResult(name, NON_VERIFIABLE, "colonnes (1) et (2) non séparées sur cette ligne")
     return CheckResult(name, OK if fig.cpc_colonnes_ok else ECHEC, "(1) + (2) = (3)")

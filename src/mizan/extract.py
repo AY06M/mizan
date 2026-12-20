@@ -8,7 +8,8 @@ Comment on reconnaît les lignes :
   amortissements et provisions, net de l'exercice, net de l'exercice précédent.
   On la reconnaît à l'égalité brut − amortissements = net ;
 - le passif : la ligne « TOTAL GÉNÉRAL » contient deux montants, N et N-1 ;
-- le résultat net du bilan : ligne « Résultat net de l'exercice » au passif ;
+- le résultat net du bilan : ligne « Résultat net de l'exercice » au passif
+  (« Résultats net de l'exercice » accepté, règle à confirmer) ;
 - le résultat net du CPC : ligne « XIII RÉSULTAT NET (XI - XII) », avec jusqu'à
   quatre colonnes : (1) opérations de l'exercice, (2) concernant les exercices
   précédents, (3) = (1) + (2) total de l'exercice, (4) exercice précédent.
@@ -42,14 +43,26 @@ _TOTAL_LABEL = re.compile(
     rf"|TOTAL\s*[-–]?\s*(?P<side>ACTIF|PASSIF)\s*(?:{_ROMAN_SUM})?(?!\s*[-–]?\s*[A-Za-zÀ-ÿ]{{2}})",
     re.IGNORECASE,
 )
+# Le renvoi « (2) » qui suit parfois le libellé est absorbé ici : il n'est pas un montant.
+# « Résultats net » (Microdata) : variante acceptée, à confirmer sur une deuxième société.
 _NET_INCOME_BILAN = re.compile(
-    r"r[ée]sultat\s+net\s+de\s+l.?exercice\s*(?:\(\s*\d\s*\))?", re.IGNORECASE
+    r"r[ée]sultat(?P<pluriel>s?)\s+net(?:s?)\s+de\s+l.?exercice\s*(?:\(\s*\d\s*\))?", re.IGNORECASE
 )
+REGLE_LIBELLE_PLURIEL = "libellé « résultats nets » (à confirmer)"
 _NET_INCOME_CPC = re.compile(
     r"(?:XIII|XVI|XII)\W{0,4}r[ée]sultat\s+net\s*(?:\([^)]*\))?"
     r"|r[ée]sultat\s+net\s*\(\s*(?:XI|XIV|total)[^)]*\)",
     re.IGNORECASE,
 )
+# Lignes de résultat et de total du CPC, numérotées par le modèle CGNC :
+# III, VI, VII, X, XI, XIII, XIV, XV, XVI. Le libellé et son renvoi « (I-II) » sont absorbés.
+_CPC_RESULT_LINE = re.compile(
+    r"\b(?:III|VI|VII|X|XI|XIII|XIV|XV|XVI)\b\W{0,4}(?i:r[ée]sultat|total\s+des)[^0-9(\-]*(?:\([^)]*\))?"
+)
+# Colonnes (1) et (2) à zéro sur toutes les lignes de résultat : le CPC ne détaille
+# pas les colonnes, (1) + (2) = (3) n'y est pas vérifiable. Vue chez une seule société.
+REGLE_COLONNES_NON_DETAILLEES = "colonnes non détaillées sur les lignes de résultat"
+
 # Méthodes de lecture enregistrées avec chaque chiffre.
 LECTURE_RAPIDE = "pypdfium2"
 LECTURE_MISE_EN_PAGE = "pdfplumber mise en page"
@@ -82,6 +95,7 @@ class Figures:
     resultat_net_bilan: Value | None = None
     resultat_net_cpc: Value | None = None
     cpc_colonnes_ok: bool | None = None  # (1) + (2) = (3) sur la ligne du résultat net
+    cpc_colonnes_non_detaillees: bool = False  # (1) = (2) = 0 sur toutes les lignes de résultat
     unite: str | None = None  # unité des états, ou « mixte » si elle varie d'un chiffre à l'autre
 
     def values(self) -> list[Value]:
@@ -230,6 +244,8 @@ def extract_figures(pages: list[str], where: StatementPages,
             match = _NET_INCOME_BILAN.search(line)
             if match:
                 t = trace(page)
+                if match.group("pluriel"):
+                    t.regles.add(REGLE_LIBELLE_PLURIEL)
                 read = _read_zone(line, match, page, reader, t)
                 if read is None:
                     net_bilan.append(t.value(None, None, page, line))
@@ -248,16 +264,22 @@ def extract_figures(pages: list[str], where: StatementPages,
     anchored = [v for v in net_bilan if anchor is not None and v.page in (anchor, anchor + 1)]
     figures.resultat_net_bilan = _closest(anchored, anchor)
 
-    net_cpc: list[tuple[Value, bool | None]] = []
+    net_cpc: list[tuple[Value, bool | None, bool]] = []
+    result_lines_zero: list[bool] = []  # (1) = (2) = 0, par ligne de résultat à quatre montants
     for page in where.cpc:
         for line in pages[page - 1].splitlines():
+            result = _CPC_RESULT_LINE.search(line)
+            if result:
+                four = amounts_after(line, result.end())
+                if len(four) == 4:
+                    result_lines_zero.append(four[0] == 0 and four[1] == 0)
             match = _NET_INCOME_CPC.search(line)
             if not match:
                 continue
             t = trace(page)
             read = _read_zone(line, match, page, reader, t)
             if read is None:
-                net_cpc.append((t.value(None, None, page, line), None))
+                net_cpc.append((t.value(None, None, page, line), None, False))
                 continue
             values, years = read
             if len(values) < 2:
@@ -265,14 +287,22 @@ def extract_figures(pages: list[str], where: StatementPages,
             by_year = _by_year(values, years)
             if by_year is not None:
                 # En-tête daté (Maroc Telecom : 2020, 2019, 2018) : on suit les colonnes.
-                net_cpc.append((t.value(*by_year, page, line, REGLE_EN_TETE_DATE), None))
+                net_cpc.append((t.value(*by_year, page, line, REGLE_EN_TETE_DATE), None, False))
                 continue
             columns_ok = abs(values[0] + values[1] - values[2]) < _TOL if len(values) == 4 else None
-            net_cpc.append((t.value(values[-2], values[-1], page, line), columns_ok))
-    chosen = _closest([v for v, _ in net_cpc], anchor)
+            zero = len(values) == 4 and values[0] == 0 and values[1] == 0
+            net_cpc.append((t.value(values[-2], values[-1], page, line), columns_ok, zero))
+    chosen = _closest([v for v, _, _ in net_cpc], anchor)
     if chosen is not None:
         figures.resultat_net_cpc = chosen
-        figures.cpc_colonnes_ok = next(ok for v, ok in net_cpc if v is chosen)
+        ok, zero = next((ok, zero) for v, ok, zero in net_cpc if v is chosen)
+        # (1) + (2) = (3) n'est vérifié que si (1) ou (2) est rempli. Si le résultat net
+        # n'est pas détaillé alors que d'autres lignes de résultat le sont, l'échec reste.
+        if zero and result_lines_zero and all(result_lines_zero):
+            figures.cpc_colonnes_ok = None
+            figures.cpc_colonnes_non_detaillees = True
+        else:
+            figures.cpc_colonnes_ok = ok
 
     for value in figures.values():
         _to_dirhams(value, pages)

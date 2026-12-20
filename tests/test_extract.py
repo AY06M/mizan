@@ -255,3 +255,66 @@ def test_trace_of_position_rules_and_dated_header():
     assert fig.resultat_net_cpc.n1 == pytest.approx(3_259_293)
     assert fig.resultat_net_cpc.lecture == "pdfplumber positions"
     assert fig.resultat_net_cpc.regles == "en-tête daté ; sans séparateurs"
+
+
+# --- v0.4-B -------------------------------------------------------------------
+
+BILAN_MICRODATA_2024 = """BILAN ACTIF
+TOTAL GENERAL I + II + III 478 670 872,02 13 150 409,11 465 520 462,91 375 148 331,31
+BILAN PASSIF
+E Résultats nets en instance d'affectation (2) 0,00 0,00
+N Résultats net de l'exercice (2) 67 814 205,42 57 202 808,65
+TOTAL GENERAL I + II + III 465 520 462,91 375 148 331,31
+"""
+
+# Microdata 2024, p. 23-24 : (1) rempli sur les lignes de détail et les totaux,
+# (1) = (2) = 0 sur toutes les lignes de résultat.
+CPC_MICRODATA_2024 = """COMPTE DE PRODUITS ET CHARGES
+Total I 903 614 170,23 0,00 903 614 170,23 753 999 214,01
+III RESULTAT D'EXPLOITATION ( I-II ) 0,00 0,00 96 527 062,74 90 432 098,98
+VI RESULTAT FINANCIER (IV-V) 0,00 0,00 -2 062 337,23 -4 122 253,33
+VII RESULTAT COURANT (III+VI) 0,00 0,00 94 464 725,51 86 309 845,65
+X RESULTAT NON COURANT (VIII-IX) 0,00 0,00 -2 509 432,09 -5 834 874,00
+XI RESULTAT AVANT IMPOT (VII ± X) 0,00 0,00 91 955 293,42 80 474 971,65
+XIII RESULTAT NET (XI-XII) 0,00 0,00 67 814 205,42 57 202 808,65
+XIV TOTAL DES PRODUITS (I+IV+VIII) 0,00 0,00 914 127 073,94 765 150 218,51
+XVI RESULTAT NET 0,00 0,00 67 814 205,42 57 202 808,65
+"""
+
+
+def test_plural_net_income_label_and_reference_is_not_negative():
+    """« Résultats net de l'exercice (2) » : libellé accepté, le renvoi (2) n'est pas un montant."""
+    fig = extract_figures([BILAN_MICRODATA_2024], StatementPages(bilan=[1]))
+    assert fig.resultat_net_bilan.n == pytest.approx(67_814_205.42)
+    assert fig.resultat_net_bilan.n1 == pytest.approx(57_202_808.65)
+    assert "à confirmer" in fig.resultat_net_bilan.regles
+
+
+def test_singular_net_income_label_has_no_rule():
+    fig = extract_figures([BILAN_CTM_2025, CPC_CTM_2025], StatementPages(bilan=[1], cpc=[2]))
+    assert fig.resultat_net_bilan.regles == ""
+
+
+def test_cpc_columns_not_detailed_on_any_result_line():
+    fig = extract_figures([CPC_MICRODATA_2024], StatementPages(cpc=[1]))
+    assert fig.resultat_net_cpc.n == pytest.approx(67_814_205.42)
+    assert fig.cpc_colonnes_non_detaillees is True
+    assert fig.cpc_colonnes_ok is None
+
+
+def test_cpc_net_income_not_detailed_while_other_result_lines_are_fails():
+    """Une seule ligne de résultat à (1) = (2) = 0 : l'échec reste."""
+    page = CPC_MICRODATA_2024.replace(
+        "III RESULTAT D'EXPLOITATION ( I-II ) 0,00 0,00",
+        "III RESULTAT D'EXPLOITATION ( I-II ) 96 527 062,74 0,00")
+    fig = extract_figures([page], StatementPages(cpc=[1]))
+    assert fig.cpc_colonnes_non_detaillees is False
+    assert fig.cpc_colonnes_ok is False
+
+
+def test_cpc_columns_detailed_are_still_checked():
+    page = CPC_MICRODATA_2024.replace(
+        "XIII RESULTAT NET (XI-XII) 0,00 0,00", "XIII RESULTAT NET (XI-XII) 67 814 205,42 0,00")
+    fig = extract_figures([page], StatementPages(cpc=[1]))
+    assert fig.cpc_colonnes_non_detaillees is False
+    assert fig.cpc_colonnes_ok is True

@@ -31,6 +31,14 @@ SEUIL_SCAN = 200
 ANALYSE = "analysé"
 SCAN = "document scanné : lecture par l'image nécessaire"
 
+# Scan partiel : un document lisible dont les états sont des images (HPS, Maghreb
+# Steel : rapport des commissaires aux comptes et états tamponnés « pour
+# identification »). La moyenne du document masque ces pages. Si aucun bilan n'est
+# repéré et qu'au moins 5 pages consécutives sont sous SEUIL_SCAN, on le signale :
+# sans bilan, aucun des quatre contrôles principaux n'est vérifiable.
+PAGES_SCAN_CONSECUTIVES = 5
+SCAN_PARTIEL = "états scannés : lecture par l'image nécessaire"
+
 
 @dataclass
 class ReportResult:
@@ -96,6 +104,27 @@ def is_scanned(pages: list[str]) -> bool:
     return sum(len(p.strip()) for p in pages) / len(pages) < SEUIL_SCAN
 
 
+def scanned_runs(pages: list[str]) -> list[tuple[int, int]]:
+    """Suites d'au moins PAGES_SCAN_CONSECUTIVES pages sous SEUIL_SCAN (pages numérotées de 1)."""
+    runs, start = [], None
+    for i, text in enumerate(pages + ["x" * SEUIL_SCAN], start=1):
+        if len(text.strip()) < SEUIL_SCAN:
+            start = start or i
+            continue
+        if start and i - start >= PAGES_SCAN_CONSECUTIVES:
+            runs.append((start, i - 1))
+        start = None
+    return runs
+
+
+def partial_scan_status(pages: list[str]) -> str | None:
+    """Statut « états scannés » avec les pages concernées, ou None."""
+    runs = scanned_runs(pages)
+    if not runs:
+        return None
+    return f"{SCAN_PARTIEL} (pages {', '.join(f'{a}-{b}' for a, b in runs)})"
+
+
 def company_key(name: str) -> str:
     """Clé de regroupement insensible à la casse et à la ponctuation."""
     return re.sub(r"[^a-z0-9]", "", name.lower())
@@ -125,6 +154,7 @@ def combine(first: Figures, second: Figures) -> Figures:
         resultat_net_bilan=income.resultat_net_bilan,
         resultat_net_cpc=income.resultat_net_cpc,
         cpc_colonnes_ok=income.cpc_colonnes_ok,
+        cpc_colonnes_non_detaillees=income.cpc_colonnes_non_detaillees,
     )
     anchor = merged.total_actif.page if merged.total_actif else None
     if merged.resultat_net_bilan is not None and (
@@ -157,6 +187,15 @@ def analyse_report(path: str | Path, kind: str | None = None) -> ReportResult:
             checks=checks, statut=SCAN,
         )
     where = find_statement_pages(pages)[kind]
+    if not where.bilan:
+        status = partial_scan_status(pages)
+        if status:
+            checks = [CheckResult(c.name, NON_VERIFIABLE, status) for c in run_checks(Figures())]
+            return ReportResult(
+                file=path.name, societe=societe, annee=annee, nb_pages=len(pages),
+                methode="pypdfium2", pages=where, figures=Figures(),
+                checks=checks, statut=status,
+            )
     reader = PositionReader(path)
     figures = extract_figures(pages, where, reader)
     checks = run_checks(figures)

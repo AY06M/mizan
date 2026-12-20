@@ -360,3 +360,76 @@ contrôles du résultat net).
 - Jeu de développement (18) : actif = passif 15/18 ; résultat net 14/18 ;
   actif N-1 15/18 ; résultat net N-1 14/18. Résultats :
   `eval/resultats_v0.4A.csv`.
+
+## v0.4-B : colonnes non détaillées, libellé au pluriel, scans partiels (jeu de développement)
+
+### Principe : règles qui produisent un chiffre, règles qui s'abstiennent
+
+- Une règle qui **produit un chiffre** doit avoir été vue sur des données
+  réelles et rester protégée par un contrôle : si elle se trompe, un
+  contrôle comptable doit pouvoir le montrer.
+- Une règle qui **produit une abstention** (« non vérifiable ») ne peut pas
+  créer de faux « OK ». Elle peut être acceptée plus facilement, mais elle
+  peut masquer une vraie anomalie : un ÉCHEC transformé en abstention n'est
+  plus signalé.
+- Les trois règles de la v0.4-B se classent ainsi :
+  - libellé au pluriel : produit un chiffre, protégé par le contrôle
+    résultat net bilan = CPC ;
+  - colonnes non détaillées et scan partiel : abstentions.
+
+### Règles ajoutées
+
+1. **Colonnes du CPC** (`extract.py`, `checks.py`) : (1) + (2) = (3) n'est
+   vérifié sur la ligne du résultat net que si (1) ou (2) est non nul.
+   - Si (1) = (2) = 0 sur toutes les lignes de résultat du CPC (III, VI,
+     VII, X, XI, XIII, XIV, XV, XVI, lues avec quatre montants), le contrôle
+     devient « non vérifiable (colonnes non détaillées sur les lignes de
+     résultat) ».
+   - Si le résultat net est à (1) = (2) = 0 alors qu'une autre ligne de
+     résultat est détaillée, l'ÉCHEC reste.
+   - **À confirmer, vue chez une seule société** (Microdata 2024).
+2. **Résultat net du bilan** : « résultats? nets? de l'exercice » accepté.
+   La variante au pluriel est tracée « libellé « résultats nets » (à
+   confirmer) ». Un test vérifie que le renvoi « (2) » n'est pas lu comme
+   un montant (−2).
+3. **Scans partiels** (`pipeline.py`) : si aucun bilan n'est repéré et
+   qu'il existe au moins 5 pages consécutives sous 200 caractères, le statut
+   devient « états scannés : lecture par l'image nécessaire (pages …) ».
+   - Vu chez HPS et Maghreb Steel.
+   - Condition « aucun bilan » plutôt que « aucun état » : sans bilan, aucun
+     des quatre contrôles principaux n'est vérifiable. Choix validé après le
+     constat sur HPS ci-dessous.
+   - Si le résultat net est à (1) = (2) = 0 alors que d'autres lignes de
+     résultat sont détaillées, l'ÉCHEC des colonnes du CPC reste (choix
+     validé).
+
+### Problème connu : faux repérage du CPC chez HPS
+
+- HPS 2024, p. 62 : repérée comme CPC social. C'est en fait un commentaire de
+  gestion (« Analyse des charges » de l'activité Testing) : un tableau
+  « CHARGES D'EXPLOITATION … RÉSULTAT D'EXPLOITATION » en 2024 / 2023 /
+  variation. Elle passe le critère « produits et charges d'exploitation » de
+  `is_cgnc_cpc`.
+- Avec la condition « aucun état repéré », ce faux repérage empêchait HPS de
+  recevoir le statut de scan partiel.
+- Sans conséquence aujourd'hui : on ne lit que le résultat net au CPC, et
+  cette page n'en contient pas.
+- **À corriger avant d'extraire le chiffre d'affaires ou le résultat
+  d'exploitation.** Deux pistes :
+  - exiger une ligne numérotée en chiffres romains (III, XIII…) ;
+  - exiger la proximité avec un bilan repéré.
+
+### Non-régression
+
+- 18 rapports face à `eval/resultats_v0.4A.csv` : 0 écart hors Microdata,
+  Maghreb Steel et HPS. Dari Couspate garde « document scanné ».
+- Microdata : résultat net du bilan lu (67 814 205,42 / 57 202 808,65,
+  p. 21). Résultat net et résultat net N-1 passent de « non vérifiable » à
+  OK ; colonnes du CPC de ÉCHEC à « non vérifiable ».
+- Maghreb Steel : statut « états scannés : lecture par l'image nécessaire
+  (pages 53-75, 81-96, 98-110, 117-139) ».
+- HPS : statut « états scannés : lecture par l'image nécessaire (pages
+  82-116) ». Seul le statut change.
+- Jeu de développement (18) : actif = passif 15/18 ; résultat net 15/18 ;
+  actif N-1 15/18 ; résultat net N-1 15/18. Plus aucun ÉCHEC. Résultats :
+  `eval/resultats_v0.4B.csv`.

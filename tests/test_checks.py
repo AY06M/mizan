@@ -99,3 +99,10 @@ def test_filename_without_rfa_takes_first_20xx_year():
     assert annee == 2020 and societe == "Maroc Telecom doc enregistrement universel"
     assert parse_filename(Path("SBM_RFA_2025_0.pdf")) == ("SBM", 2025)
     assert parse_filename(Path("rapport.pdf")) == ("rapport", None)
+
+
+def test_cpc_columns_not_detailed_is_not_verifiable():
+    from mizan.checks import check_cpc_colonnes
+    result = check_cpc_colonnes(Figures(cpc_colonnes_non_detaillees=True))
+    assert result.status == NON_VERIFIABLE
+    assert "non détaillées" in result.detail and "à confirmer" in result.detail
