@@ -123,7 +123,7 @@ def test_eligible_pages_exclude_consolidated_titles_and_scans():
 
 def test_classifier_roundtrip(tmp_path):
     pytest.importorskip("sklearn")
-    from mizan.page_classifier import PageClassifier
+    from mizan.page_classifier import PageClassifier, sha256
 
     texts = ["bilan actif immobilisations circulant", "bilan passif capitaux propres dettes",
              "compte de produits et charges exploitation", "rapport de gestion activite",
@@ -133,7 +133,7 @@ def test_classifier_roundtrip(tmp_path):
               "cpc": [0, 0, 1, 0, 0, 0, 1, 0]}
     model = PageClassifier.train(texts, labels)
     model.save(tmp_path / "m.joblib")
-    again = PageClassifier.load(tmp_path / "m.joblib")
+    again = PageClassifier.load(tmp_path / "m.joblib", empreinte=sha256(tmp_path / "m.joblib"))
     scores = again.scores(["bilan actif immobilisations", "rapport activite"])
     assert scores["actif"][0] > scores["actif"][1]
 
@@ -149,3 +149,76 @@ def test_cli_reports_missing_classifier(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(page_classifier.PageClassifier, "load", staticmethod(unavailable))
     assert cli.main(["analyse", str(tmp_path), "--reperage", "classifieur"]) == 2
     assert "scikit-learn" in capsys.readouterr().err
+
+
+def test_model_with_another_fingerprint_is_refused(tmp_path):
+    from mizan.page_classifier import ClassifierUnavailable, PageClassifier
+
+    (tmp_path / "autre.joblib").write_bytes(b"pas le modele evalue")
+    with pytest.raises(ClassifierUnavailable, match="empreinte SHA-256"):
+        PageClassifier.load(tmp_path / "autre.joblib")
+
+
+def test_default_model_is_the_evaluated_one():
+    from mizan.page_classifier import EMPREINTE_MODELE, MODELE_PAR_DEFAUT, sha256
+
+    assert sha256(MODELE_PAR_DEFAUT) == EMPREINTE_MODELE
+    assert EMPREINTE_MODELE.startswith("eb2cf05a") and EMPREINTE_MODELE.endswith("56db28")
+
+
+def test_other_sklearn_version_warns(monkeypatch):
+    sklearn = pytest.importorskip("sklearn")
+    from mizan.page_classifier import PageClassifier
+
+    monkeypatch.setattr(sklearn, "__version__", "0.0.1")
+    with pytest.warns(UserWarning, match="1.9.1"):
+        PageClassifier.load()
+
+
+def test_classifier_is_the_default_mode():
+    import contextlib
+    import inspect
+    import io
+
+    from mizan import cli, pipeline
+
+    assert inspect.signature(pipeline.analyse_report).parameters["reperage"].default == "classifieur"
+    with contextlib.redirect_stdout(io.StringIO()) as out, pytest.raises(SystemExit):
+        cli.main(["analyse", "--help"])
+    assert "classifieur (par défaut)" in out.getvalue()
+
+
+def test_security_search_uses_all_pages_above_threshold(monkeypatch):
+    """Risma : une autre entité au même modèle, hors des 3 premières candidates."""
+    from mizan import pipeline
+
+    seen = {}
+
+    def fake_security(extracteur, pages, actifs, passifs, cpcs, skip=None):
+        seen.update(actif=actifs, passif=passifs, cpc=cpcs)
+        return []
+
+    class FakeExtracteur:
+        def __init__(self, path, pages):
+            pass
+
+        def run(self, where):
+            fig = Figures()
+            return fig, run_checks(fig), "pypdfium2"
+
+        def close(self):
+            pass
+
+    class Fake:
+        def scores(self, texts):
+            n = len(texts)
+            return {"actif": [0.98] * 5 + [0.1] * (n - 5), "passif": [0.97] * 5 + [0.1] * (n - 5),
+                    "cpc": [0.2] * 5 + [0.96] * 5 + [0.1] * (n - 10)}
+
+    monkeypatch.setattr(pipeline, "_Extracteur", FakeExtracteur)
+    monkeypatch.setattr(pipeline, "_security_sets", fake_security)
+    monkeypatch.setattr(pipeline, "partial_scan_status", lambda pages: None)
+    base = dict(file="f.pdf", societe="X", annee=2024, nb_pages=12)
+    r = pipeline._analyse_classifier(None, ["texte lisible " * 30] * 12, base, "sociaux", Fake())
+    assert len(r.reperage.essayees["actif"]) == 3
+    assert seen["actif"] == [1, 2, 3, 4, 5] and seen["cpc"] == [6, 7, 8, 9, 10]

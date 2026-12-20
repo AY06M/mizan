@@ -13,12 +13,14 @@ authors = [{ name = "Aymen Ibnelhabib" }]
 dependencies = [
     "pypdfium2>=4.30",
     "pdfplumber>=0.11",
+    # Repérage des pages par classifieur (mode par défaut depuis la v0.5).
+    "scikit-learn>=1.4",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-# Classifieur de pages (expérimental, scripts/eval_pages.py).
-ml = ["scikit-learn>=1.4"]
+# Gardé pour compatibilité : scikit-learn est désormais une dépendance principale.
+ml = []
 
 [project.scripts]
 mizan = "mizan.cli:main"

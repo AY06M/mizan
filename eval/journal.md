@@ -996,3 +996,74 @@ Mesure du repérage actuel (comptes sociaux), en pages distinctes :
 - Le changement du mode par défaut dans le code n'est pas fait : aucun code
   modifié pendant cette évaluation. Risma est examiné en détail : selon le
   protocole, il passe en développement et doit être remplacé.
+
+## Application de la décision v0.5 : classifieur par défaut (dev)
+
+- **Protocole.** Risma 2024 passe en dev (PDF vers `data/raw/`,
+  `sources.csv`). Étiquettes :
+  - `pages_reference.csv` : actif et passif p. 50, CPC p. 51 ;
+  - `pages_faux_reperages.csv` : p. 77-78, nature « autre entité ».
+  - `pages_dataset.csv` et le modèle ne sont pas régénérés : le modèle par
+    défaut reste celui qui a passé le test. Risma n'est pas dans ses
+    données, donc sa mesure en dev est hors pli par construction.
+  - Un rapport neuf remplacera Risma au test.
+- **S2M (reste en test, sans examen).** Le total du bilan social publié n'a
+  pas été trouvé.
+  - L'avis de convocation à l'AG publié sur le site de l'AMMC donne
+    seulement des capitaux propres de 134 023 110,29 DH et un bénéfice de
+    34 141 644,20 DH.
+  - **Indice :** les capitaux propres de l'avis d'AG (134 023 110,29 DH)
+    sont identiques aux « fonds propres (A) » de la p. 18 (134 023 110,29),
+    retenue comme passif par le classifieur. Ils confirment le périmètre
+    social de la page, mais ne vérifient pas le total du bilan extrait
+    (297 032 298,41).
+  - Un site de données boursières indique un total de l'actif de
+    310,1 M MAD, sans préciser s'il s'agit des comptes sociaux ou
+    consolidés : non retenu comme source.
+- **Sécurité du mode classifieur.** La recherche d'un second jeu cohérent
+  porte sur toutes les pages de probabilité supérieure à 0,5, sans la
+  limite de 3. Cette limite reste pour le choix du jeu principal.
+  - Comme en mode règles, seules les pages qui portent un total de
+    l'actif, un total du passif ou le résultat net du CPC forment les jeux.
+  - Risma : « non vérifiable : plusieurs jeux d'états cohérents » dans les
+    deux modes (p. 50-51 et p. 77-78).
+- **Mode par défaut.** `--reperage classifieur` devient le défaut ;
+  `--reperage regles` reste disponible. scikit-learn passe dans les
+  dépendances principales.
+  - Au chargement, l'empreinte SHA-256 du modèle est vérifiée
+    (`eb2cf05a…56db28`) et un autre fichier est refusé, car joblib exécute
+    du code au chargement.
+  - Une version de scikit-learn différente de 1.9.1 donne un
+    avertissement.
+  - Modèle non réentraîné.
+- **Le critère ne prévoyait pas l'abstention justifiée.** Le critère
+  v0.5 comptait comme régression le passage de Risma d'OK à « non
+  vérifiable » en mode règles. C'était pourtant une abstention due à une
+  sécurité documentée (étape D), devant un second jeu cohérent qui existe
+  bien. Définition pour la prochaine fois :
+  - une **régression** est un « OK » devenu ÉCHEC, ou un chiffre faux ;
+  - une **abstention due à une sécurité documentée** est comptée à part,
+    avec sa justification.
+- **Non-régression sur le dev (23 rapports, dont Risma).**
+  - Mode règles face à `eval/resultats_v0.4C.csv` : seul Disway diffère
+    (étape D2, déjà expliqué). Risma est nouveau.
+  - Mode classifieur hors pli face à l'étape D2 : aucun écart sur les 22
+    anciens rapports. Risma est nouveau.
+  - Ambiguïtés : Risma seul, dans les deux modes. Pas de nouveau cas.
+
+| Contrôle (23 rapports) | Règles | Classifieur |
+|---|---|---|
+| actif = passif | 18 | 18 |
+| résultat net bilan = CPC | 17 | 17 |
+| actif N-1 = passif N-1 | 18 | 18 |
+| résultat net N-1 | 17 | 17 |
+| combinaisons essayées (dont sécurité) | 142 (122) | 124 (65) |
+| ambiguïtés | 1 (Risma) | 1 (Risma) |
+
+- Combinaisons de sécurité du classifieur : Risma 52, Microdata 12
+  (copie en annexe et DGSM), Disway 1, 0 ailleurs. Sans Risma, le
+  classifieur essaie 54 combinaisons (41 principales, 13 de sécurité), et
+  les règles 46.
+- Les combinaisons ne sont plus un avantage du classifieur : le chiffre du
+  test (49 contre 146) date d'avant la correction de sécurité. En dev, il
+  est maintenant à 124 contre 142 (54 contre 46 sans Risma).

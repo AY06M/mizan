@@ -3,7 +3,7 @@
 Exemple :
     mizan analyse data/raw
     mizan analyse data/raw --csv eval/resultats.csv --json eval/resultats.json
-    mizan analyse data/raw --reperage classifieur   (demande l'extra [ml])
+    mizan analyse data/raw --reperage regles   (le classifieur est le mode par défaut)
 """
 
 from __future__ import annotations
@@ -61,6 +61,7 @@ def _row(r: ReportResult) -> dict:
     t = r.reperage
     row["reperage"] = t.mode if t else None
     row["combinaisons_essayees"] = t.combinaisons if t else None
+    row["combinaisons_securite"] = t.combinaisons_securite if t else None
     for etat in ("actif", "passif", "cpc"):
         kept = t.retenues.get(etat) if t else None
         row[f"page_{etat}_rang"] = kept.rang if kept else None
@@ -101,7 +102,7 @@ def cmd_analyse(args: argparse.Namespace) -> int:
     if not pdfs:
         print(f"Aucun PDF dans {folder}", file=sys.stderr)
         return 1
-    options = {}
+    options = {"reperage": REPERAGE_REGLES}
     if args.reperage == REPERAGE_CLASSIFIEUR:
         from .page_classifier import ClassifierUnavailable, PageClassifier
         try:
@@ -150,8 +151,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--csv", help="fichier CSV de sortie (séparateur ;)")
     p.add_argument("--json", help="fichier JSON détaillé de sortie")
     p.add_argument("--reperage", choices=[REPERAGE_REGLES, REPERAGE_CLASSIFIEUR],
-                   default=REPERAGE_REGLES,
-                   help="repérage des pages : règles (par défaut) ou classifieur (extra [ml])")
+                   default=REPERAGE_CLASSIFIEUR,
+                   help="repérage des pages : classifieur (par défaut) ou règles")
     p.set_defaults(func=cmd_analyse)
     args = parser.parse_args(argv)
     return args.func(args)

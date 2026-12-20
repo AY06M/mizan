@@ -27,7 +27,7 @@ def test_main_reconfigures_streams_and_prints_accents(tmp_path, monkeypatch):
     monkeypatch.setattr(
         cli,
         "analyse_report",
-        lambda path: ReportResult(
+        lambda path, **options: ReportResult(
             file="rapport.pdf",
             societe="Société",
             annee=2025,
@@ -39,7 +39,7 @@ def test_main_reconfigures_streams_and_prints_accents(tmp_path, monkeypatch):
         ),
     )
 
-    assert cli.main(["analyse", str(tmp_path)]) == 0
+    assert cli.main(["analyse", str(tmp_path), "--reperage", "regles"]) == 0
 
     assert stdout.reconfigured == ("utf-8", "replace")
     assert stderr.reconfigured == ("utf-8", "replace")

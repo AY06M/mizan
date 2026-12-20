@@ -200,9 +200,19 @@ NV : non vérifiable. Les contrôles N-1 suivent les mêmes scores.
 
 Aucun faux "OK" constaté dans aucun mode. Pour chaque OK, l'unité, l'ordre de grandeur et le titre des pages retenues ont été vérifiés : ce sont tous des comptes sociaux de l'émetteur.
 
-**Décision selon le critère écrit avant le test :** le classifieur a strictement plus de rapports OK sur actif = passif (5 contre 4) et autant sur le résultat net (4 contre 4). Il remplit donc la condition pour devenir le mode par défaut.
+**Décision :** le classifieur devient le mode de repérage par défaut. Le critère avait été écrit avant le test : strictement plus de rapports OK sur un contrôle principal, sans moins sur l'autre. `--reperage regles` reste disponible. Le modèle chargé est celui qui a passé le test : son empreinte SHA-256 est vérifiée, et tout autre fichier est refusé.
 
-L'écart tient à un seul rapport (S2M), et sur un seul des deux contrôles. Le mode règles a une régression sur les rapports conservés (Risma), ce que le critère ne tolère pas. C'est une abstention et non un faux chiffre. Le changement du mode par défaut reste à faire.
+**Ce que la décision ne prouve pas :** l'écart tient à un seul rapport (S2M) et à un seul contrôle (actif = passif). Ce n'est pas une preuve de supériorité. Sur le dev, les deux modes ont les mêmes scores.
+
+**Avantages mesurés du classifieur :**
+- **Précision du repérage** (validation croisée par société, sur le dev) : 0,81 pour les pages du bilan et 0,79 pour celles du CPC, contre 0,33 et 0,29 pour les règles. Le rappel est le même (1,00).
+- **Diagnostics plus justes :**
+  - quand aucun bilan n'est lu, le classifieur signale des états scannés (Colorado en dev, Addoha en test) ;
+  - Disway : il ne prend pas le passif consolidé, et évite un faux échec.
+
+**Les combinaisons ne sont plus un avantage.** Le chiffre du test (49 combinaisons contre 146 pour les règles) date d'avant la correction de sécurité. Le classifieur cherche maintenant un second jeu cohérent sur toutes les pages de probabilité supérieure à 0,5. En dev, il essaie 124 combinaisons contre 142 pour les règles, et 54 contre 46 sans Risma.
+
+**La leçon de Risma :** des états au même modèle CGNC ont le même texte, et donc la même probabilité pour le classifieur. Ici, les comptes sociaux de Risma et ceux d'une autre entité figuraient dans le même rapport. Le classifieur avait réussi au test seulement parce que la page de l'autre entité était hors des 3 premières candidates, à égalité de probabilité. Seule la recherche d'un second jeu cohérent protège : elle porte désormais sur toutes les pages de probabilité supérieure à 0,5. Risma est maintenant « non vérifiable : plusieurs jeux d'états cohérents » dans les deux modes, et il est passé en développement.
 
 **Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.
 

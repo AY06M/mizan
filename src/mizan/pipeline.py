@@ -76,6 +76,7 @@ class Reperage:
     essayees: dict[str, list[PageEssayee]] = field(default_factory=dict)
     retenues: dict[str, PageEssayee | None] = field(default_factory=dict)
     combinaisons: int = 0
+    combinaisons_securite: int = 0  # jeux essayés seulement pour chercher un second jeu cohérent
     coherentes: list[str] = field(default_factory=list)  # jeux de pages qui passent, chiffres distincts
 
 
@@ -386,10 +387,10 @@ def _ambiguous_result(base: dict, statut_detail: list[str], reperage: Reperage) 
 
 
 def analyse_report(path: str | Path, kind: str | None = None,
-                   reperage: str = REPERAGE_REGLES, classifier=None) -> ReportResult:
+                   reperage: str = REPERAGE_CLASSIFIEUR, classifier=None) -> ReportResult:
     """Analyse un rapport.
 
-    reperage : « regles » (par défaut) ou « classifieur ». classifier : un
+    reperage : « classifieur » (par défaut depuis la v0.5) ou « regles ». classifier : un
     PageClassifier déjà chargé (sinon le modèle de models/ est chargé).
     """
     path = Path(path)
@@ -419,6 +420,31 @@ def _partial_scan_result(base: dict, pages: list[str], where: StatementPages,
                         checks=checks, statut=status, reperage=reperage)
 
 
+def _security_sets(extracteur: "_Extracteur", pages: list[str], actif_pages: list[int],
+                   passif_pages: list[int], cpc_pages: list[int],
+                   skip: set[tuple] | None = None) -> list["_Essai"]:
+    """Jeux formés des pages candidates qui portent un total de l'actif, un total
+    du passif ou le résultat net du CPC (lecture du texte, page par page).
+
+    Ils servent à chercher un second jeu cohérent aux chiffres différents. Les
+    jeux de skip (bilan, CPC) sont déjà essayés et ne sont pas refaits.
+    """
+    reader = extracteur.reader
+    single = {p: extract_figures(pages, StatementPages(bilan=[p]), reader)
+              for p in sorted(set(actif_pages) | set(passif_pages))}
+    actifs = [p for p in actif_pages if single[p].total_actif is not None]
+    passifs = [p for p in passif_pages if single[p].total_passif is not None]
+    cpcs = [p for p in cpc_pages
+            if extract_figures(pages, StatementPages(cpc=[p]), reader).resultat_net_cpc is not None]
+    skip = skip or set()
+    out = []
+    for where, _ in _combinations(actifs, passifs, cpcs):
+        if (tuple(where.bilan), tuple(where.cpc)) in skip:
+            continue
+        out.append(_Essai(*extracteur.run(where)))
+    return out
+
+
 def _analyse_rules(path: Path, pages: list[str], base: dict, kind: str) -> ReportResult:
     where = find_statement_pages(pages)[kind]
     trace = Reperage(mode=REPERAGE_REGLES, essayees={
@@ -441,18 +467,12 @@ def _rules_sets(extracteur: "_Extracteur", pages: list[str], base: dict,
     figures, checks, methode = extracteur.run(where)
     primary = _Essai(figures, checks, methode)
 
-    # Sécurité : d'autres jeux de pages repérées (une page portant un total de
-    # l'actif, un total du passif ou le résultat net du CPC) passent-ils aussi
-    # les contrôles avec d'autres chiffres ?
-    reader = extracteur.reader
-    single = {p: extract_figures(pages, StatementPages(bilan=[p]), reader) for p in where.bilan}
-    actifs = [p for p in where.bilan if single[p].total_actif is not None]
-    passifs = [p for p in where.bilan if single[p].total_passif is not None]
-    cpcs = [p for p in where.cpc
-            if extract_figures(pages, StatementPages(cpc=[p]), reader).resultat_net_cpc is not None]
-    combos = _combinations(actifs, passifs, cpcs)
-    essais = [primary] + [_Essai(*extracteur.run(w)) for w, _ in combos]
-    trace.combinaisons = 1 + len(combos)
+    # Sécurité : d'autres jeux de pages repérées passent-ils aussi les contrôles
+    # avec d'autres chiffres ?
+    extra = _security_sets(extracteur, pages, where.bilan, where.bilan, where.cpc)
+    essais = [primary] + extra
+    trace.combinaisons = 1 + len(extra)
+    trace.combinaisons_securite = len(extra)
     coherent = resolve_ambiguity(essais, pages, base["societe"])
     if coherent:
         return _ambiguous_result({**base, "methode": methode, "pages": where}, coherent, trace)
@@ -490,6 +510,11 @@ def _analyse_classifier(path: Path, pages: list[str], base: dict, kind: str,
             **base, methode="pypdfium2", pages=where_all, figures=Figures(),
             checks=run_checks(Figures()), reperage=trace)
 
+    # Sécurité : la recherche d'un second jeu cohérent porte sur toutes les pages
+    # de probabilité supérieure au seuil, sans la limite de CANDIDATS_PAR_ETAT
+    # (Risma : des états d'une autre entité au même modèle ont le même texte, donc
+    # la même probabilité, et la coupure aux 3 premières les laisse au hasard).
+    large = {e: [p for p, x in ordre[e] if x > SEUIL_CANDIDAT] for e in ETATS}
     extracteur = _Extracteur(path, pages)
     essais, wheres = [], {}
     try:
@@ -497,9 +522,13 @@ def _analyse_classifier(path: Path, pages: list[str], base: dict, kind: str,
             e = _Essai(*extracteur.run(where), rangs=r)
             essais.append(e)
             wheres[id(e)] = where
+        tried = {(tuple(w.bilan), tuple(w.cpc)) for w, _ in combos}
+        extra = _security_sets(extracteur, pages, large["actif"], large["passif"], large["cpc"], tried)
     finally:
         extracteur.close()
-    coherent = resolve_ambiguity(essais, pages, base["societe"])
+    trace.combinaisons = len(combos) + len(extra)
+    trace.combinaisons_securite = len(extra)
+    coherent = resolve_ambiguity(essais + extra, pages, base["societe"])
     if coherent:
         return _ambiguous_result({**base, "methode": "pypdfium2", "pages": where_all}, coherent, trace)
     best = _best(essais)

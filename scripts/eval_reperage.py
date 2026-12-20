@@ -35,6 +35,7 @@ def ligne(r, mode: str) -> dict:
     t = r.reperage
     row = {"societe": r.societe, "annee": r.annee, "mode": mode, "statut": r.statut,
            "combinaisons": t.combinaisons if t else 0,
+           "combinaisons_securite": t.combinaisons_securite if t else 0,
            "ambiguite": int(r.statut.startswith(ETATS_AMBIGUS)),
            "jeux_coherents": " | ".join(t.coherentes) if t else ""}
     for name in PRINCIPAUX:
@@ -68,7 +69,7 @@ def main() -> None:
                 [texts[i] for i in keep], {e: [labels[e][i] for i in keep] for e in ETATS})
         pdf = ROOT / "data" / "raw" / src["fichier"]
         print(f"{societe} {src['annee']}…", flush=True)
-        rows.append(ligne(analyse_report(pdf), REPERAGE_REGLES))
+        rows.append(ligne(analyse_report(pdf, reperage=REPERAGE_REGLES), REPERAGE_REGLES))
         rows.append(ligne(analyse_report(pdf, reperage=REPERAGE_CLASSIFIEUR,
                                          classifier=models[societe]), REPERAGE_CLASSIFIEUR))
 
@@ -86,7 +87,8 @@ def main() -> None:
         print(f"{name:34} {a:>5}  {b:>11}")
     for mode in (REPERAGE_REGLES, REPERAGE_CLASSIFIEUR):
         sel = [r for r in rows if r["mode"] == mode]
-        print(f"{mode}: {sum(r['combinaisons'] for r in sel)} combinaisons essayées, "
+        print(f"{mode}: {sum(r['combinaisons'] for r in sel)} combinaisons essayées "
+              f"(dont {sum(r['combinaisons_securite'] for r in sel)} pour la sécurité), "
               f"{sum(r['ambiguite'] for r in sel)} ambiguïtés")
     print(f"\nDétail écrit dans {out}")
 
