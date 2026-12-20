@@ -1,0 +1,49 @@
+societe,annee,page,etat,ligne,colonne,valeur,statut,verification
+Dari Couspate,2025,12,bilan actif,total général,brut,889458327.68,accepté,brut − amortissements = net
+Dari Couspate,2025,12,bilan actif,total général,amortissements,199638430.11,accepté,brut − amortissements = net
+Dari Couspate,2025,12,bilan actif,total général,net N,689819897.57,accepté,brut − amortissements = net ; actif = passif
+Dari Couspate,2025,12,bilan actif,total général,net N-1,680111341.80,accepté,actif = passif
+Dari Couspate,2025,13,bilan passif,total général,N,689819897.57,accepté,actif = passif ; somme I+II+III
+Dari Couspate,2025,13,bilan passif,total général,N-1,680111341.80,accepté,actif = passif ; somme I+II+III
+Dari Couspate,2025,13,bilan passif,résultat net de l'exercice,N,56509255.67,accepté,résultat bilan = CPC ; somme des capitaux propres
+Dari Couspate,2025,13,bilan passif,résultat net de l'exercice,N-1,47339183.21,accepté,résultat bilan = CPC ; somme des capitaux propres
+Dari Couspate,2025,15,CPC,résultat net,propres à l'exercice (1),56301433.21,accepté,(1) + (2) = (3)
+Dari Couspate,2025,15,CPC,résultat net,exercices précédents (2),207822.46,accepté,(1) + (2) = (3)
+Dari Couspate,2025,15,CPC,résultat net,N (3),56509255.67,accepté,résultat bilan = CPC ; résultat avant impôts − impôts
+Dari Couspate,2025,15,CPC,résultat net,N-1 (4),47339183.21,accepté,résultat bilan = CPC ; résultat avant impôts − impôts
+HPS,2024,95,bilan actif,total général,brut,2228293484,accepté,brut − amortissements = net
+HPS,2024,95,bilan actif,total général,amortissements,183441474,accepté,brut − amortissements = net
+HPS,2024,95,bilan actif,total général,net N,2044852010,accepté,brut − amortissements = net ; actif = passif
+HPS,2024,95,bilan actif,total général,net N-1,1555989769,accepté,actif = passif
+HPS,2024,95,bilan passif,total général,N,2044852010,accepté,actif = passif ; somme I+II+III
+HPS,2024,95,bilan passif,total général,N-1,1555989769,accepté,actif = passif ; somme I+II+III
+HPS,2024,95,bilan passif,résultat net de l'exercice,N,86907511,accepté,résultat bilan = CPC ; somme des capitaux propres
+HPS,2024,95,bilan passif,résultat net de l'exercice,N-1,101067742,accepté,résultat bilan = CPC ; somme des capitaux propres
+HPS,2024,96,CPC,résultat net,propres à l'exercice (1),86942417,accepté,(1) + (2) = (3)
+HPS,2024,96,CPC,résultat net,exercices précédents (2),-34906,accepté,(1) + (2) = (3)
+HPS,2024,96,CPC,résultat net,N (3),86907511,accepté,résultat bilan = CPC ; résultat avant impôts − impôts
+HPS,2024,96,CPC,résultat net,N-1 (4),101067742,accepté,résultat bilan = CPC ; résultat avant impôts − impôts
+Maghreb Steel,2025,58,bilan actif,total général,brut,10117244373.32,accepté,brut − amortissements = net
+Maghreb Steel,2025,58,bilan actif,total général,amortissements,3056343992.26,accepté,brut − amortissements = net
+Maghreb Steel,2025,58,bilan actif,total général,net N,7060900381.06,accepté,brut − amortissements = net ; actif = passif
+Maghreb Steel,2025,58,bilan actif,total général,net N-1,7086494747.46,accepté,actif = passif
+Maghreb Steel,2025,59,bilan passif,total général,N,7060900381.06,accepté,actif = passif ; somme I+II+III
+Maghreb Steel,2025,59,bilan passif,total général,N-1,7086494747.46,accepté,actif = passif ; somme I+II+III
+Maghreb Steel,2025,59,bilan passif,résultat net de l'exercice,N,609284639.84,accepté,résultat bilan = CPC ; somme des capitaux propres
+Maghreb Steel,2025,59,bilan passif,résultat net de l'exercice,N-1,246581986.79,accepté,résultat bilan = CPC ; somme des capitaux propres
+Maghreb Steel,2025,60,CPC,résultat net,N (3),609284639.84,accepté,résultat bilan = CPC ; résultat avant impôts − impôts
+Maghreb Steel,2025,60,CPC,résultat net,N-1 (4),246581986.79,accepté,résultat bilan = CPC ; résultat avant impôts − impôts
+Colorado,2024,24,bilan actif,total général,brut,833686208.49,accepté,brut − amortissements = net
+Colorado,2024,24,bilan actif,total général,amortissements,264207878.91,accepté,brut − amortissements = net
+Colorado,2024,24,bilan actif,total général,net N,569478329.58,accepté,brut − amortissements = net ; actif = passif
+Colorado,2024,24,bilan actif,total général,net N-1,546532999.73,accepté,actif = passif
+Colorado,2024,25,bilan passif,total général,N,569478329.58,accepté,actif = passif ; somme I+II+III
+Colorado,2024,25,bilan passif,total général,N-1,546532999.73,accepté,actif = passif ; somme I+II+III
+Colorado,2024,25,bilan passif,résultat net de l'exercice,N,45337135.25,accepté,résultat bilan = CPC ; somme des capitaux propres
+Colorado,2024,25,bilan passif,résultat net de l'exercice,N-1,38639257.93,accepté,résultat bilan = CPC ; somme des capitaux propres
+Colorado,2024,27,CPC,résultat net,propres à l'exercice (1),55316983.48,accepté,(1) + (2) = (3)
+Colorado,2024,27,CPC,résultat net,exercices précédents (2),-9979848.23,accepté,(1) + (2) = (3)
+Colorado,2024,27,CPC,résultat net,N (3),45337135.25,accepté,résultat bilan = CPC ; résultat avant impôts − impôts
+Colorado,2024,27,CPC,résultat net,N-1 (4),38639257.93,accepté,résultat bilan = CPC ; résultat avant impôts − impôts
+ALM,2025,28,CPC,résultat net,N (3),61978359.15,accepté,"résultat bilan = CPC (bilan p. 26, texte) ; résultat avant impôts − impôts"
+ALM,2025,28,CPC,résultat net,N-1 (4),54553439.07,accepté,"résultat bilan = CPC (bilan p. 26, texte) ; résultat avant impôts − impôts"

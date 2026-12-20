@@ -1,0 +1,49 @@
+moteur,societe,page,etat,ligne,colonne,attendu,lu,resultat,lecture_ligne,ecrit_sur_la_page,texte_ligne
+doctr,Dari Couspate,12,bilan actif,total général,brut,889458327.68,,non lu,séparation ambiguë,1,"TOTAL GENERALI 1+11+111 889458327,68 199638430,11 689819897,57 680111341,80"
+doctr,Dari Couspate,12,bilan actif,total général,amortissements,199638430.11,,non lu,séparation ambiguë,1,"TOTAL GENERALI 1+11+111 889458327,68 199638430,11 689819897,57 680111341,80"
+doctr,Dari Couspate,12,bilan actif,total général,net N,689819897.57,,non lu,séparation ambiguë,1,"TOTAL GENERALI 1+11+111 889458327,68 199638430,11 689819897,57 680111341,80"
+doctr,Dari Couspate,12,bilan actif,total général,net N-1,680111341.80,,non lu,séparation ambiguë,1,"TOTAL GENERALI 1+11+111 889458327,68 199638430,11 689819897,57 680111341,80"
+doctr,Dari Couspate,13,bilan passif,total général,N,689819897.57,,non lu,séparation ambiguë,1,"TOTAL GENERALI 1+11+I1 689819897,57 6801 111 341,80"
+doctr,Dari Couspate,13,bilan passif,total général,N-1,680111341.80,,non lu,séparation ambiguë,0,"TOTAL GENERALI 1+11+I1 689819897,57 6801 111 341,80"
+doctr,Dari Couspate,13,bilan passif,résultat net de l'exercice,N,56509255.67,,non lu,libellé non trouvé,0,
+doctr,Dari Couspate,13,bilan passif,résultat net de l'exercice,N-1,47339183.21,,non lu,libellé non trouvé,0,
+doctr,Dari Couspate,15,CPC,résultat net,propres à l'exercice (1),56301433.21,,non lu,libellé non trouvé,1,
+doctr,Dari Couspate,15,CPC,résultat net,exercices précédents (2),207822.46,,non lu,libellé non trouvé,1,
+doctr,Dari Couspate,15,CPC,résultat net,N (3),56509255.67,,non lu,libellé non trouvé,1,
+doctr,Dari Couspate,15,CPC,résultat net,N-1 (4),47339183.21,,non lu,libellé non trouvé,0,
+doctr,HPS,95,bilan actif,total général,brut,2228293484,2228293484.0,exact,lu,1,TOTAL GENERALIHIHI 2228293484 183441474 2044852010 1555989769
+doctr,HPS,95,bilan actif,total général,amortissements,183441474,183441474.0,exact,lu,1,TOTAL GENERALIHIHI 2228293484 183441474 2044852010 1555989769
+doctr,HPS,95,bilan actif,total général,net N,2044852010,2044852010.0,exact,lu,1,TOTAL GENERALIHIHI 2228293484 183441474 2044852010 1555989769
+doctr,HPS,95,bilan actif,total général,net N-1,1555989769,1555989769.0,exact,lu,1,TOTAL GENERALIHIHI 2228293484 183441474 2044852010 1555989769
+doctr,HPS,95,bilan passif,total général,N,2044852010,,non lu,aucun montant après le libellé,1,TOTALGENERAL H+Il 2044852010 1545389769
+doctr,HPS,95,bilan passif,total général,N-1,1555989769,,non lu,aucun montant après le libellé,0,TOTALGENERAL H+Il 2044852010 1545389769
+doctr,HPS,95,bilan passif,résultat net de l'exercice,N,86907511,,non lu,libellé non trouvé,1,
+doctr,HPS,95,bilan passif,résultat net de l'exercice,N-1,101067742,,non lu,libellé non trouvé,0,
+doctr,HPS,96,CPC,résultat net,propres à l'exercice (1),86942417,,non lu,libellé non trouvé,0,
+doctr,HPS,96,CPC,résultat net,exercices précédents (2),-34906,,non lu,libellé non trouvé,0,
+doctr,HPS,96,CPC,résultat net,N (3),86907511,,non lu,libellé non trouvé,0,
+doctr,HPS,96,CPC,résultat net,N-1 (4),101067742,,non lu,libellé non trouvé,0,
+doctr,Maghreb Steel,58,bilan actif,total général,brut,10117244373.32,,non lu,séparation ambiguë,1,"TOTAL GENERALI+II+II 10117244373,32 3056 343 992,26 900381,06 7086 747,46"
+doctr,Maghreb Steel,58,bilan actif,total général,amortissements,3056343992.26,,non lu,séparation ambiguë,1,"TOTAL GENERALI+II+II 10117244373,32 3056 343 992,26 900381,06 7086 747,46"
+doctr,Maghreb Steel,58,bilan actif,total général,net N,7060900381.06,,non lu,séparation ambiguë,0,"TOTAL GENERALI+II+II 10117244373,32 3056 343 992,26 900381,06 7086 747,46"
+doctr,Maghreb Steel,58,bilan actif,total général,net N-1,7086494747.46,,non lu,séparation ambiguë,0,"TOTAL GENERALI+II+II 10117244373,32 3056 343 992,26 900381,06 7086 747,46"
+doctr,Maghreb Steel,59,bilan passif,total général,N,7060900381.06,,non lu,séparation ambiguë,0,TOTALGENERALI 1+11+111 7060900:
+doctr,Maghreb Steel,59,bilan passif,total général,N-1,7086494747.46,,non lu,séparation ambiguë,1,TOTALGENERALI 1+11+111 7060900:
+doctr,Maghreb Steel,59,bilan passif,résultat net de l'exercice,N,609284639.84,,non lu,libellé non trouvé,1,
+doctr,Maghreb Steel,59,bilan passif,résultat net de l'exercice,N-1,246581986.79,,non lu,libellé non trouvé,1,
+doctr,Maghreb Steel,60,CPC,résultat net,N (3),609284639.84,,non lu,séparation ambiguë,1,"RESULTAT NET (XI-XII) 609284639,84 246581 986,79"
+doctr,Maghreb Steel,60,CPC,résultat net,N-1 (4),246581986.79,,non lu,séparation ambiguë,1,"RESULTAT NET (XI-XII) 609284639,84 246581 986,79"
+doctr,Colorado,24,bilan actif,total général,brut,833686208.49,,non lu,séparation ambiguë,1,"TOTAL GENERALI I+11+I11 833 686 208,49 264 207 878,91 569 478 329,58 546 532 999,73"
+doctr,Colorado,24,bilan actif,total général,amortissements,264207878.91,,non lu,séparation ambiguë,1,"TOTAL GENERALI I+11+I11 833 686 208,49 264 207 878,91 569 478 329,58 546 532 999,73"
+doctr,Colorado,24,bilan actif,total général,net N,569478329.58,,non lu,séparation ambiguë,1,"TOTAL GENERALI I+11+I11 833 686 208,49 264 207 878,91 569 478 329,58 546 532 999,73"
+doctr,Colorado,24,bilan actif,total général,net N-1,546532999.73,,non lu,séparation ambiguë,1,"TOTAL GENERALI I+11+I11 833 686 208,49 264 207 878,91 569 478 329,58 546 532 999,73"
+doctr,Colorado,25,bilan passif,total général,N,569478329.58,,non lu,séparation ambiguë,1,"TOTAL GENERAL 1+11+I11 569 478 329,58 546 532 999,73"
+doctr,Colorado,25,bilan passif,total général,N-1,546532999.73,,non lu,séparation ambiguë,1,"TOTAL GENERAL 1+11+I11 569 478 329,58 546 532 999,73"
+doctr,Colorado,25,bilan passif,résultat net de l'exercice,N,45337135.25,45337135.25,exact,lu,1,"Résultat net de l'exercice (2) 45 337 135,25 38 639 257,93"
+doctr,Colorado,25,bilan passif,résultat net de l'exercice,N-1,38639257.93,38639257.93,exact,lu,1,"Résultat net de l'exercice (2) 45 337 135,25 38 639 257,93"
+doctr,Colorado,27,CPC,résultat net,propres à l'exercice (1),55316983.48,55316983.48,exact,lu,1,"XII RESULTAT NET (XI-XII) 55 316 983,48 -9 979 848,23 45 337 135,25 38 639 257,93"
+doctr,Colorado,27,CPC,résultat net,exercices précédents (2),-9979848.23,-9979848.23,exact,lu,1,"XII RESULTAT NET (XI-XII) 55 316 983,48 -9 979 848,23 45 337 135,25 38 639 257,93"
+doctr,Colorado,27,CPC,résultat net,N (3),45337135.25,45337135.25,exact,lu,1,"XII RESULTAT NET (XI-XII) 55 316 983,48 -9 979 848,23 45 337 135,25 38 639 257,93"
+doctr,Colorado,27,CPC,résultat net,N-1 (4),38639257.93,38639257.93,exact,lu,1,"XII RESULTAT NET (XI-XII) 55 316 983,48 -9 979 848,23 45 337 135,25 38 639 257,93"
+doctr,ALM,28,CPC,résultat net,N (3),61978359.15,,non lu,libellé non trouvé,1,
+doctr,ALM,28,CPC,résultat net,N-1 (4),54553439.07,,non lu,libellé non trouvé,1,

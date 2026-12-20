@@ -1,0 +1,49 @@
+moteur,societe,page,etat,ligne,colonne,attendu,lu,resultat,lecture_ligne,ecrit_sur_la_page,texte_ligne
+tesseract,Dari Couspate,12,bilan actif,total général,brut,889458327.68,,non lu,aucun montant après le libellé,1,"TOTAL GENERAL I-HI-HII 889 458 327,68 199 638 430,11 689 819 897,57 680 111 341,80"
+tesseract,Dari Couspate,12,bilan actif,total général,amortissements,199638430.11,,non lu,aucun montant après le libellé,1,"TOTAL GENERAL I-HI-HII 889 458 327,68 199 638 430,11 689 819 897,57 680 111 341,80"
+tesseract,Dari Couspate,12,bilan actif,total général,net N,689819897.57,,non lu,aucun montant après le libellé,1,"TOTAL GENERAL I-HI-HII 889 458 327,68 199 638 430,11 689 819 897,57 680 111 341,80"
+tesseract,Dari Couspate,12,bilan actif,total général,net N-1,680111341.80,,non lu,aucun montant après le libellé,1,"TOTAL GENERAL I-HI-HII 889 458 327,68 199 638 430,11 689 819 897,57 680 111 341,80"
+tesseract,Dari Couspate,13,bilan passif,total général,N,689819897.57,,non lu,aucun montant après le libellé,1,"TOTAL GENERAL I+I-HIl 689 819 897,57 680 111 341,80"
+tesseract,Dari Couspate,13,bilan passif,total général,N-1,680111341.80,,non lu,aucun montant après le libellé,1,"TOTAL GENERAL I+I-HIl 689 819 897,57 680 111 341,80"
+tesseract,Dari Couspate,13,bilan passif,résultat net de l'exercice,N,56509255.67,56509255.67,exact,lu,1,"Résultat net de l'exercice (2) 56 509 255,67 47 339 183,21"
+tesseract,Dari Couspate,13,bilan passif,résultat net de l'exercice,N-1,47339183.21,47339183.21,exact,lu,1,"Résultat net de l'exercice (2) 56 509 255,67 47 339 183,21"
+tesseract,Dari Couspate,15,CPC,résultat net,propres à l'exercice (1),56301433.21,,autre,lu,1,"XIl RESULTAT NET (XI-XII) 207 822,46 56 509 255,67 47 339 183,21"
+tesseract,Dari Couspate,15,CPC,résultat net,exercices précédents (2),207822.46,207822.46,exact,lu,1,"XIl RESULTAT NET (XI-XII) 207 822,46 56 509 255,67 47 339 183,21"
+tesseract,Dari Couspate,15,CPC,résultat net,N (3),56509255.67,56509255.67,exact,lu,1,"XIl RESULTAT NET (XI-XII) 207 822,46 56 509 255,67 47 339 183,21"
+tesseract,Dari Couspate,15,CPC,résultat net,N-1 (4),47339183.21,47339183.21,exact,lu,1,"XIl RESULTAT NET (XI-XII) 207 822,46 56 509 255,67 47 339 183,21"
+tesseract,HPS,95,bilan actif,total général,brut,2228293484,,non lu,aucun montant après le libellé,0,TOTAL GENERAL l+1H+ii1 203 454 IŒHŒIM 985
+tesseract,HPS,95,bilan actif,total général,amortissements,183441474,,non lu,aucun montant après le libellé,0,TOTAL GENERAL l+1H+ii1 203 454 IŒHŒIM 985
+tesseract,HPS,95,bilan actif,total général,net N,2044852010,,non lu,aucun montant après le libellé,0,TOTAL GENERAL l+1H+ii1 203 454 IŒHŒIM 985
+tesseract,HPS,95,bilan actif,total général,net N-1,1555989769,,non lu,aucun montant après le libellé,0,TOTAL GENERAL l+1H+ii1 203 454 IŒHŒIM 985
+tesseract,HPS,95,bilan passif,total général,N,2044852010,,non lu,libellé non trouvé,0,
+tesseract,HPS,95,bilan passif,total général,N-1,1555989769,,non lu,libellé non trouvé,0,
+tesseract,HPS,95,bilan passif,résultat net de l'exercice,N,86907511,,non lu,libellé non trouvé,0,
+tesseract,HPS,95,bilan passif,résultat net de l'exercice,N-1,101067742,,non lu,libellé non trouvé,0,
+tesseract,HPS,96,CPC,résultat net,propres à l'exercice (1),86942417,,non lu,libellé non trouvé,0,
+tesseract,HPS,96,CPC,résultat net,exercices précédents (2),-34906,,non lu,libellé non trouvé,0,
+tesseract,HPS,96,CPC,résultat net,N (3),86907511,,non lu,libellé non trouvé,0,
+tesseract,HPS,96,CPC,résultat net,N-1 (4),101067742,,non lu,libellé non trouvé,0,
+tesseract,Maghreb Steel,58,bilan actif,total général,brut,10117244373.32,,non lu,libellé non trouvé,0,
+tesseract,Maghreb Steel,58,bilan actif,total général,amortissements,3056343992.26,,non lu,libellé non trouvé,0,
+tesseract,Maghreb Steel,58,bilan actif,total général,net N,7060900381.06,,non lu,libellé non trouvé,0,
+tesseract,Maghreb Steel,58,bilan actif,total général,net N-1,7086494747.46,,non lu,libellé non trouvé,0,
+tesseract,Maghreb Steel,59,bilan passif,total général,N,7060900381.06,,non lu,aucun montant après le libellé,1,"TOTAL GENERAL |+ii+il1 7060 900 381,06 086 494"
+tesseract,Maghreb Steel,59,bilan passif,total général,N-1,7086494747.46,,non lu,aucun montant après le libellé,0,"TOTAL GENERAL |+ii+il1 7060 900 381,06 086 494"
+tesseract,Maghreb Steel,59,bilan passif,résultat net de l'exercice,N,609284639.84,,non lu,aucun montant après le libellé,1,Résultat net de l'exercice (2)
+tesseract,Maghreb Steel,59,bilan passif,résultat net de l'exercice,N-1,246581986.79,,non lu,aucun montant après le libellé,1,Résultat net de l'exercice (2)
+tesseract,Maghreb Steel,60,CPC,résultat net,N (3),609284639.84,,non lu,libellé non trouvé,1,
+tesseract,Maghreb Steel,60,CPC,résultat net,N-1 (4),246581986.79,,non lu,libellé non trouvé,1,
+tesseract,Colorado,24,bilan actif,total général,brut,833686208.49,,non lu,séparation ambiguë,1,"TOTAL GENERAL I+II+III 833 686 208,49 264 207 878,91| 569 478 329,58 546 532 999,73"
+tesseract,Colorado,24,bilan actif,total général,amortissements,264207878.91,,non lu,séparation ambiguë,0,"TOTAL GENERAL I+II+III 833 686 208,49 264 207 878,91| 569 478 329,58 546 532 999,73"
+tesseract,Colorado,24,bilan actif,total général,net N,569478329.58,,non lu,séparation ambiguë,1,"TOTAL GENERAL I+II+III 833 686 208,49 264 207 878,91| 569 478 329,58 546 532 999,73"
+tesseract,Colorado,24,bilan actif,total général,net N-1,546532999.73,,non lu,séparation ambiguë,1,"TOTAL GENERAL I+II+III 833 686 208,49 264 207 878,91| 569 478 329,58 546 532 999,73"
+tesseract,Colorado,25,bilan passif,total général,N,569478329.58,,non lu,aucun montant après le libellé,1,"TOTAL GENERAL |+II+IHI 569 478 329,58"
+tesseract,Colorado,25,bilan passif,total général,N-1,546532999.73,,non lu,aucun montant après le libellé,0,"TOTAL GENERAL |+II+IHI 569 478 329,58"
+tesseract,Colorado,25,bilan passif,résultat net de l'exercice,N,45337135.25,,non lu,séparation ambiguë,1,"Résultat net de l'exercice (2) 45 337 135,25 38 639 257,93"
+tesseract,Colorado,25,bilan passif,résultat net de l'exercice,N-1,38639257.93,,non lu,séparation ambiguë,1,"Résultat net de l'exercice (2) 45 337 135,25 38 639 257,93"
+tesseract,Colorado,27,CPC,résultat net,propres à l'exercice (1),55316983.48,,non lu,libellé non trouvé,0,
+tesseract,Colorado,27,CPC,résultat net,exercices précédents (2),-9979848.23,,non lu,libellé non trouvé,0,
+tesseract,Colorado,27,CPC,résultat net,N (3),45337135.25,,non lu,libellé non trouvé,0,
+tesseract,Colorado,27,CPC,résultat net,N-1 (4),38639257.93,,non lu,libellé non trouvé,1,
+tesseract,ALM,28,CPC,résultat net,N (3),61978359.15,,non lu,libellé non trouvé,0,
+tesseract,ALM,28,CPC,résultat net,N-1 (4),54553439.07,,non lu,libellé non trouvé,1,

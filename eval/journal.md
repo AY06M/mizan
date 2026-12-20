@@ -1095,3 +1095,72 @@ copies du même nombre.
 critère est le nombre de chiffres de la vérité terrain lus exactement par le
 lecteur par position (10/48 pour docTR). Les valeurs présentes sur une ligne
 et les erreurs systématiques sont des diagnostics, pas des critères.
+
+## Étape E1 : vérité terrain des scans et choix du moteur (dev)
+
+- **Vérité terrain** (`eval/verite_terrain_scans.csv`) : 48 valeurs lues sur
+  les images, toutes acceptées. Pour chaque rapport, les égalités tiennent
+  sur les valeurs transcrites : brut − amortissements = net, actif =
+  passif, bilan = CPC, somme I + II + III, résultat avant impôts − impôts.
+  Pour HPS, Maghreb Steel et Colorado, la somme des capitaux propres et
+  (1) + (2) = (3) sont aussi vérifiés. Rapports : Dari Couspate, HPS,
+  Maghreb Steel, Colorado, et ALM (CPC p. 28 seul). Aucune valeur « à
+  revoir ».
+- **Montage de la mesure** (`scripts/eval_ocr.py`) :
+  - rendu à 300 DPI avec pypdfium2 ; doubles pages de HPS coupées en deux ;
+  - mots et positions de l'OCR ramenés en points ;
+  - libellés de `extract.py` et découpe par `positions.segment`. Aucune
+    règle nouvelle, rien de branché.
+  - Moteurs : docTR 1.2.0 (fast_base + crnn_vgg16_bn, torch CPU) et
+    Tesseract 5.4.0 (fra, mode de page 3 par défaut).
+  - docTR a été lancé deux fois (le second passage remplit le cache des
+    mots), avec le même résultat ; Tesseract une fois.
+  - Correction du script avant le calcul final : une zone de montants vide
+    était classée « autre » au lieu de « non lu ». Les chiffres exacts n'en
+    dépendent pas.
+
+| Mesure | docTR | Tesseract |
+|---|---|---|
+| **Chiffres exacts par le lecteur (critère)** | **10/48** | **5/48** |
+| Valeurs présentes sur une ligne de la page (diagnostic) | 35/48 | 25/48 |
+| Lignes lues / ambiguës / libellé non trouvé / aucun montant (17) | 3 / 7 / 6 / 1 | 2 / 2 / 7 / 6 |
+| Temps par page (moyenne / maximum) | 10,1 s / 21,5 s | 3,3 s / 5,3 s |
+| Erreurs systématiques (diagnostic) | 1 | 0 |
+
+- **Cause principale des échecs, commune aux deux moteurs : les
+  libellés.**
+  - « I+II+III » devient « 1+11+111 » (docTR) ou « I-HI-HII » (Tesseract).
+  - Avec docTR, ces faux chiffres entrent dans la zone des montants (ligne
+    ambiguë). Avec Tesseract, le mot porte des lettres et arrête la zone,
+    qui reste vide.
+  - « de l'exercice » devient « del l'exercice » (docTR).
+  - Les libellés n'ont pas été corrigés (consigne).
+- **Erreur systématique (docTR) :** à Dari, le résultat net N-1
+  47 339 183,21 est lu « 473391 183,21 » au bilan (p. 13) et au CPC
+  (p. 15). Un contrôle de format des montants (premier groupe de 1 à 3
+  chiffres, groupes suivants d'exactement 3) l'aurait détectée : le premier
+  groupe a 6 chiffres.
+- **Autres erreurs de docTR**, non systématiques mais du même type
+  (chiffre inséré ou groupes déplacés à la jonction de deux groupes) :
+  « 565092 255,67 », « 6801 111 341,80 », « 2465 581 986,79 »,
+  « 3056 343 992,26 ». Le contrôle de format les détecte toutes.
+- **Limite de ce contrôle de format :** docTR écrit souvent un montant
+  sans espaces (« 889458327,68 », « 2044852010 »). Le contrôle ne peut pas
+  juger un montant sans séparateurs, et le lecteur l'accepte (règle « sans
+  séparateurs »). Les erreurs de HPS sont de ce cas : « 1545389769 » pour
+  1 555 989 769 au passif, « 101087742 » et « 101047742 » pour
+  101 067 742. Elles ne sont pas systématiques ici, car lues différemment
+  aux deux endroits, mais le format ne les aurait pas détectées.
+- **Tesseract :**
+  - erreurs de séparation : « -997984823 » pour -9 979 848,23, et
+    « 8345977621 » (virgule perdue) ;
+  - valeurs tronquées : « 086 494 » ;
+  - HPS illisible (images floues) ;
+  - aucune erreur systématique observée.
+- **Application du critère :** docTR lit strictement plus de chiffres
+  exacts que Tesseract (10 contre 5). **Le critère désigne docTR.**
+  - Écart sur 48 valeurs de 5 rapports seulement.
+  - docTR est environ trois fois plus lent.
+  - Le seul cas d'erreur systématique observé vient de docTR.
+- docTR et torch restent hors des dépendances du projet tant que le choix
+  n'est pas validé.
