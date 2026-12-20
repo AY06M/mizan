@@ -1164,3 +1164,38 @@ et les erreurs systématiques sont des diagnostics, pas des critères.
   - Le seul cas d'erreur systématique observé vient de docTR.
 - docTR et torch restent hors des dépendances du projet tant que le choix
   n'est pas validé.
+
+## Étape E2 : réglages fixés avant la mesure (lecture docTR branchée, dev)
+
+Écrits avant tout lancement du pipeline avec l'OCR.
+
+- **Comparaison approximative des libellés (texte OCR seulement).**
+  - Le libellé d'une ligne (les mots avant le premier montant) et chaque
+    libellé de référence sont normalisés de la même façon : majuscules,
+    sans accents, ponctuation remplacée par des espaces, puis table des
+    confusions classiques de l'OCR appliquée des deux côtés.
+  - Table : 1, l, L, | → I ; 0 → O ; 5 → S ; 8 → B.
+  - Score : meilleur rapport de similarité (difflib) entre le libellé de
+    référence et une fenêtre de mots contigus du libellé lu, de même
+    longueur à un mot près.
+  - La ligne reçoit le libellé de référence de meilleur score, parmi tous
+    les libellés de l'état (totaux, résultats intermédiaires, impôts…),
+    s'il atteint **0,85**. Sinon, la ligne n'a pas de libellé.
+- **Zone des montants** : elle commence au premier mot qui a la forme d'un
+  montant, sauf les renvois de note « (1) », « (2) ». Un tiret collé juste
+  avant est gardé, pour le signe. La découpe reste celle de
+  `positions.segment`.
+- **Format** : un montant lu par OCR avec séparateurs doit avoir un premier
+  groupe de 1 à 3 chiffres et des groupes suivants d'exactement 3 ; sinon
+  la ligne est non vérifiable.
+- **Confirmation par un calcul** : en OCR, « actif = passif » n'est OK que
+  si brut − amortissements = net sur la ligne du total de l'actif. « Résultat
+  net » n'est OK que si le résultat avant impôts − les impôts = le résultat
+  net du CPC, colonne par colonne (N, N-1). Sinon : « non vérifiable :
+  lecture OCR non confirmée par un calcul ».
+- **Déclenchement** : l'OCR n'est tenté que si le rapport serait sinon
+  « document scanné » ou « états scannés », ou s'il manque un des chiffres
+  principaux alors que le document a des pages scannées. Passe 1 : toutes
+  les pages scannées à 150 DPI, pour le repérage. Passe 2 : les seules pages
+  candidates à 300 DPI, pour l'extraction. Les pages plus larges que hautes
+  (doubles pages) sont coupées en deux.
