@@ -61,6 +61,10 @@ Microdata,2024,bilan actif,20,contrôles
 Microdata,2024,bilan passif,21,contrôles
 Microdata,2024,CPC,23,contrôles et texte
 Microdata,2024,CPC,24,contrôles et texte
+Microdata,2024,bilan actif,44,texte (doublon des états sociaux)
+Microdata,2024,bilan passif,45,texte (doublon des états sociaux)
+Microdata,2024,CPC,46,texte (doublon des états sociaux)
+Microdata,2024,CPC,47,texte (doublon des états sociaux)
 SBM,2025,bilan actif,67,contrôles
 SBM,2025,bilan passif,67,contrôles
 SBM,2025,CPC,68,contrôles

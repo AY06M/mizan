@@ -649,3 +649,34 @@ Mesure du repérage actuel (comptes sociaux), en pages distinctes :
   d'immobilisations 2 707 M DH (192 M en 2024).
 - La hausse du total (+ 3 086 M) s'explique par l'acquisition, financée par
   emprunt. Le doute de l'évaluation v0.4 est levé par le rapport lui-même.
+
+## Étiquettes des pages complétées
+
+- Règles de repérage gelées comme référence (`locate.py`, état v0.4-C).
+- `eval/pages_reference.csv` vérifié : sur les pages qui ont du texte,
+  chaque page retenue porte le début et la fin de son état (première
+  masse et total pour le bilan ; produits d'exploitation et résultat net
+  pour le CPC). Les CPC sur deux pages étaient déjà notés (Disway,
+  Microdata, Stokvis). Les pages scannées avaient été vérifiées sur les
+  images (Colorado, Dari Couspate, HPS, Maghreb Steel, ALM p. 28).
+- Ajout : Microdata 2024 p. 44 (actif), 45 (passif), 46-47 (CPC), seconde
+  copie des états sociaux en annexe, chiffres identiques aux p. 20-24
+  (source « texte (doublon des états sociaux) »). Référence : 76 lignes.
+- `eval/pages_faux_reperages.csv` : 151 repérages à tort (134 pages
+  distinctes), avec leur nature, fixée à la main d'après le texte et, pour
+  les cas douteux, les images (Jet Contractors, Stokvis) :
+
+| Nature | Repérages | Pages distinctes |
+|---|---|---|
+| commentaire (rapport de gestion, rapport ESG, rapports des CAC) | 72 | 63 |
+| consolidé (états, notes, rapports des CAC sur les comptes consolidés) | 51 | 43 |
+| autre état (ESG, A1, B13, C1 à C4, tableau des créances) | 17 | 17 |
+| autre (états d'une filiale, pages de garde, glossaire, indicateurs ESG) | 8 | 8 |
+| sommaire | 3 | 3 |
+
+- Cas limites : les états d'une filiale (Microdata : DGSM, pp. 26-30) ont
+  exactement la forme d'états sociaux ; seul le nom de la société les
+  distingue. Ils sont classés « autre ».
+- Mesure du repérage avec la référence complétée : bilan 36 pages, 29
+  justes, 7 manquées (scannées), 77 à tort ; CPC 30 pages, 23 justes, 7
+  manquées (scannées), 74 à tort.
