@@ -526,3 +526,12 @@ contrôles du résultat net).
 - Modes de lecture des 71 chiffres lus : pypdfium2 63, pdfplumber mise en
   page 8 (Fenie Brossette, UNIMER), pdfplumber positions 0.
 - Méthode par rapport : 17 « pypdfium2 », 2 « pypdfium2 puis pdfplumber ».
+
+## Protocole après évaluation v0.4
+
+- Passent du test au développement (examinés en détail) : Disway 2024,
+  Cimar 2025, ALM 2025, Colorado 2024. PDF déplacés vers `data/raw/`.
+- Restent en test : AFG 2023 et Taqa Morocco 2025.
+- 4 nouveaux rapports de test, ajoutés sans être ouverts : DHO 2025,
+  Mutandis 2025, Promopharm 2025, Stroc 2025.
+- Jeux : 22 rapports de développement, 19 de test.
