@@ -881,3 +881,22 @@ Mesure du repérage actuel (comptes sociaux), en pages distinctes :
   ne peut être formé ni passer les contrôles. Un rapport dont l'actif et le
   passif consolidés seraient tous deux sans terme ni titre ne serait pas
   protégé.
+
+## Critère de décision du test v0.5
+
+Écrit avant tout lancement sur le jeu de test (25 rapports : 15 conservés,
+10 neufs). Modèle : `models/pages_tfidf.joblib`, SHA-256
+`eb2cf05ac543b027d786e9a83a8c832bcd1ffe3206116520b3c2fe1f2056db28`.
+
+1. Sécurité : aucun faux "OK" dans aucun mode (unité, ordre de grandeur,
+   périmètre social de l'émetteur). Un seul faux "OK" invalide le mode
+   concerné.
+2. Comparaison sur les 10 rapports neufs (DHO, Mutandis, Promopharm, Stroc
+   et les 6 nouveaux) : le classifieur devient le mode par défaut seulement
+   s'il a strictement plus de rapports OK que les règles sur actif = passif
+   ou sur résultat net, sans en avoir moins sur l'autre. Sinon, les règles
+   restent par défaut et le classifieur reste une option.
+3. Sur les 15 rapports conservés : aucune régression tolérée en mode
+   règles ; en mode classifieur, toute différence est expliquée. Ces
+   rapports avantagent les règles, puisqu'ils ont été conservés parce que
+   les règles les réussissaient.
