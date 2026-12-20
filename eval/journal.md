@@ -680,3 +680,42 @@ Mesure du repérage actuel (comptes sociaux), en pages distinctes :
 - Mesure du repérage avec la référence complétée : bilan 36 pages, 29
   justes, 7 manquées (scannées), 77 à tort ; CPC 30 pages, 23 justes, 7
   manquées (scannées), 74 à tort.
+
+## Classifieur de pages : jeu de données et évaluation croisée (dev)
+
+- Règles de repérage gelées comme référence ; pipeline inchangé.
+- `src/mizan/pages_features.py` : 18 variables par page (libellés CGNC par
+  état, structure, indices de commentaire et de consolidé), position
+  relative, et les mêmes variables pour les pages précédente et suivante
+  (55 colonnes). Aucune variable propre à une société.
+- `scripts/build_pages_dataset.py` → `eval/pages_dataset.csv` : 1 768 pages
+  avec texte (19 actif, 19 passif, 23 CPC ; 11 pages portent deux états),
+  420 pages scannées exclues. Un classifieur binaire par état, puisqu'une
+  page peut porter deux états.
+- `scripts/eval_pages.py` → `eval/classifieur_pages.md` : validation
+  croisée en laissant une société de côté (19 groupes). Hyperparamètres
+  fixés avant le premier lancement.
+- `eval/pages_natures_complementaires.csv` : nature de 13 pages que les
+  règles ne repéraient pas mais que les modèles classent à tort.
+
+| Modèle | Bilan P | Bilan R | CPC P | CPC R | Tous les états 1ers |
+|---|---|---|---|---|---|
+| règles actuelles | 0,27 | 1,00 | 0,24 | 1,00 | — |
+| logistique, variables | 0,76 | 1,00 | 0,77 | 1,00 | 13/17 |
+| logistique, TF-IDF | 0,81 | 1,00 | 0,79 | 1,00 | 15/17 |
+| gradient boosting, variables | 0,76 | 0,90 | 0,77 | 0,87 | 14/17 |
+
+- Erreurs restantes : états consolidés au modèle normal CGNC (Jet
+  Contractors, Label'Vie), états d'une filiale (Microdata), autres états
+  CGNC proches (B2, B12, C3, ESG).
+- Vérification : le TF-IDF, log(1 + x) et la standardisation sont dans des
+  Pipeline scikit-learn, ajustés à chaque pli sur les seules sociétés
+  d'entraînement. Le modèle ajusté sur tout le dev ne sert qu'à afficher
+  les coefficients.
+- **Choix : régression logistique sur TF-IDF (c).** Le modèle sur variables
+  (b) reste calculé pour comparaison ; le gradient boosting est écarté.
+- L'écart entre b et c (15/17 contre 13/17 rapports, soit 2 rapports)
+  n'est pas significatif sur 17 rapports.
+- L'estimation est un peu optimiste : les variables ont été conçues en
+  voyant le dev, et le modèle a été choisi sur cette même validation
+  croisée. Seul le jeu de test dira la performance réelle.

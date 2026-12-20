@@ -17,6 +17,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Classifieur de pages (expérimental, scripts/eval_pages.py).
+ml = ["scikit-learn>=1.4"]
 
 [project.scripts]
 mizan = "mizan.cli:main"
