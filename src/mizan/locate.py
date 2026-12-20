@@ -22,6 +22,17 @@ _EXCLUDED = re.compile(
     r"DEROGATIONS|TABLEAU DES IMMOBILISATIONS|ETAT DETAILLE DES STOCKS|ANALYSE DETAILLEE"
 )
 
+# Termes propres aux comptes consolidés : intérêts minoritaires, écarts
+# d'acquisition, titres mis en équivalence, part du groupe, opérations hors
+# groupe. Les états sociaux du modèle CGNC n'en portent aucun (aucune des pages
+# sociales de référence du dev) ; une page qui en porte un est classée avec les
+# comptes consolidés, même si son titre ne le dit pas (états consolidés présentés
+# au modèle normal CGNC : Jet Contractors, Label'Vie).
+_CONSOLIDATION_TERMS = re.compile(
+    r"INTERETS? MINORITAIRES?|HORS GROUPE|ECARTS? D\W?\s*ACQUISITION"
+    r"|MISE?S? EN EQUIVALENCE|PART DU GROUPE"
+)
+
 # Libellés des masses du modèle normal CGNC (texte normalisé : majuscules, sans
 # accents ; l'apostrophe typographique disparaît, d'où « D\W?\s* »). Ils
 # reconnaissent un état même quand le titre « BILAN » ou « PRODUITS ET CHARGES »
@@ -39,6 +50,11 @@ _CGNC_CHARGES = re.compile(r"CHARGES D\W?\s*EXPLOITATION")
 # porte le résultat non courant et l'impôt, mais plus les libellés d'exploitation.
 _CGNC_NON_COURANT = re.compile(r"RESULTAT NON COURANT")
 _CGNC_IMPOTS = re.compile(r"IMPOTS? SUR LES RESULTATS")
+
+
+def is_cgnc_passif(norm: str) -> bool:
+    """Bilan passif du modèle CGNC : capitaux propres et dettes."""
+    return bool(_CGNC_CAPITAUX.search(norm) and _CGNC_DETTES.search(norm))
 
 
 def is_cgnc_bilan(norm: str) -> bool:
@@ -75,7 +91,8 @@ def classify_page(text: str) -> tuple[str, bool, bool]:
     norm = normalize(text)
     title_lines = [line.strip() for line in text.splitlines() if line.strip()]
     title = normalize("\n".join(title_lines[:10]))
-    kind = "consolides" if "CONSOLID" in title else "sociaux"
+    consolidated = "CONSOLID" in title or bool(_CONSOLIDATION_TERMS.search(norm))
+    kind = "consolides" if consolidated else "sociaux"
     excluded = bool(_EXCLUDED.search(norm))
     is_bilan = (not excluded) and (
         ("BILAN" in norm and ("ACTIF" in norm or "PASSIF" in norm)) or is_cgnc_bilan(norm)

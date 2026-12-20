@@ -225,17 +225,45 @@ def _assign_years(amounts: list[Amount], header: list[dict]) -> None:
 
 
 class PositionReader:
-    """Lit les mots positionnés des pages d'un PDF (avec cache), via pdfplumber."""
+    """Lit les pages d'un PDF avec pdfplumber : mots positionnés et texte en mise en page.
+
+    Le document est ouvert une seule fois, et chaque lecture est mémorisée par
+    page : une page n'est lue qu'une fois, quel que soit le nombre de jeux de
+    pages essayés. Appeler close() à la fin de l'analyse.
+    """
 
     def __init__(self, pdf_path: str | Path):
         self.pdf_path = str(pdf_path)
         self._rows: dict[int, list[list[dict]]] = {}
+        self._layout: dict[int, str] = {}
+        self._pdf = None
+
+    def _read(self, page: int, how):
+        if self._pdf is None:
+            self._pdf = pdfplumber.open(self.pdf_path)
+        plumber_page = self._pdf.pages[page - 1]
+        try:
+            return how(plumber_page)
+        finally:
+            flush = getattr(plumber_page, "close", None)  # libère le cache des caractères
+            if flush:
+                flush()
 
     def rows(self, page: int) -> list[list[dict]]:
         if page not in self._rows:
-            with pdfplumber.open(self.pdf_path) as pdf:
-                self._rows[page] = _rows(pdf.pages[page - 1].extract_words())
+            self._rows[page] = self._read(page, lambda pg: _rows(pg.extract_words()))
         return self._rows[page]
+
+    def layout(self, page: int) -> str:
+        """Texte de la page en respectant la mise en page (comme read_page_layout)."""
+        if page not in self._layout:
+            self._layout[page] = self._read(page, lambda pg: pg.extract_text(layout=True) or "")
+        return self._layout[page]
+
+    def close(self) -> None:
+        if self._pdf is not None:
+            self._pdf.close()
+            self._pdf = None
 
     def amounts(self, page: int, label: re.Pattern, zone_digits: str,
                 rules: set[str] | None = None) -> list[Amount] | str:

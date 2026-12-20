@@ -794,3 +794,90 @@ Mesure du repérage actuel (comptes sociaux), en pages distinctes :
   sur des données réelles. Le départage par l'en-tête produit un chiffre :
   il n'a été vérifié que sur les en-têtes de Microdata, sans cas réel de
   départage.
+
+## Étape D2 : consolidés au format CGNC, candidates, Disway, durée (dev)
+
+- **Consolidés au format CGNC (Jet Contractors 2025).**
+  - Aucun jeu entièrement consolidé n'était parmi les combinaisons essayées
+    à l'étape D. Le passif consolidé (p. 61) et le CPC consolidé (p. 62)
+    étaient écartés par leur titre ; seul l'actif p. 60 (double page avec le
+    rapport des commissaires aux comptes) restait candidat.
+  - Les 4 jeux cohérents donnaient tous les comptes sociaux (actif et passif
+    p. 50, CPC p. 51).
+  - Même essayé à part, le jeu p. 60, 61, 62 n'est pas cohérent : le total
+    de l'actif p. 60 n'est pas lu.
+- **Termes propres aux comptes consolidés.** Ce sont « intérêts
+  minoritaires », « hors groupe », « écart(s) d'acquisition », « mis en
+  équivalence » et « part du groupe ». Comptage sur les pages étiquetées :
+  - pages consolidées (faux repérages et natures complémentaires) : 32 sur
+    50 en portent au moins un. Part du groupe 23, mis en équivalence 21,
+    intérêts minoritaires 18, écarts d'acquisition 18, hors groupe 3 ;
+  - pages sociales de référence : aucune sur 50 lisibles (14 scannées, non
+    testables) ;
+  - pages consolidées sans aucun terme : surtout des notes, des rapports des
+    commissaires aux comptes et des analyses en commentaire. Parmi elles,
+    Label'Vie p. 53 (actif consolidé au modèle normal).
+- **Règle (`locate.classify_page`).** Une page qui porte un de ces termes est
+  classée avec les comptes consolidés, dans les deux modes. Justification
+  CGNC : ces postes n'existent que dans les comptes consolidés.
+  - Effet en mode règles : 35 faux repérages retirés (30 pages consolidées,
+    5 commentaires) ; aucune page de référence retirée.
+  - Précision des règles (mesure de l'étape C) : bilan 0,27 → 0,33, CPC
+    0,24 → 0,29. `eval/classifieur_pages.md` est gardé tel quel, comme
+    référence de l'étape C.
+- **Ambiguïté.** Le départage par l'en-tête est retiré : s'il y a plusieurs
+  jeux cohérents aux chiffres distincts, le rapport est « non vérifiable ».
+  Le nombre de pages dont l'en-tête porte le nom de l'émetteur est
+  seulement affiché.
+- **Candidates du classifieur.** Pages de probabilité supérieure à 0,5, au
+  plus 3 par état ; à défaut, la meilleure seule.
+  - Hors pli, une vraie page est candidate pour les 54 états dont une vraie
+    page est lisible. Les 12 autres états n'ont que des pages scannées
+    (Colorado, Dari Couspate, HPS, Maghreb Steel).
+  - Combinaisons essayées : 393 → 41. Seul Microdata en garde plusieurs
+    (18) : la copie des états en annexe et les pages de DGSM dépassent 0,5.
+- **Disway.** « TOTAL I+II+III » seul est accepté comme total du passif, à
+  deux conditions : la page est un passif CGNC (capitaux propres et dettes)
+  et elle ne porte aucun autre total du passif. La règle est marquée « à
+  confirmer » (vue chez une seule société).
+- **`scripts/eval_pages.py`** importe les réglages du modèle depuis
+  `mizan.page_classifier`. Les chiffres des modèles b, c et d sont
+  identiques.
+- **Durée.** pdfplumber n'est ouvert qu'une fois par rapport (cache des mots
+  et du texte en mise en page, par page). Sur le dev (22 rapports) :
+  - règles : 49 s → 43 s ;
+  - classifieur (commande, modèle sauvegardé) : environ 20 min → 35 s ;
+  - mesure hors pli complète (19 entraînements, deux modes) : 4,5 min →
+    109 s.
+  - Jet Contractors 2025 avec les 3 candidates sans seuil (18
+    combinaisons) : 6,0 s, contre 10,8 s pour 16 combinaisons avant le
+    cache. Le gain vient donc du cache et surtout du seuil.
+  - L'écart ne persiste pas : pas de profilage. La cause exacte des 20 min
+    (contre 4,5 min pour le même travail dans le script) n'est pas
+    identifiée ; l'ouverture répétée de pdfplumber à chaque page lue est
+    la piste probable.
+
+| Contrôle (22 rapports) | Règles D | Règles D2 | Classifieur D | Classifieur D2 |
+|---|---|---|---|---|
+| actif = passif | 17 | 18 | 17 | 18 |
+| résultat net bilan = CPC | 17 | 17 | 17 | 17 |
+| actif N-1 = passif N-1 | 17 | 18 | 17 | 18 |
+| résultat net N-1 | 17 | 17 | 17 | 17 |
+| combinaisons essayées | 52 | 46 | 393 | 41 |
+| ambiguïtés | 0 | 0 | 0 | 0 |
+
+- **Non-régression du mode règles** face à `eval/resultats_v0.4C.csv` : un
+  seul rapport change, Disway (points 1 et 4). Le passif est lu p. 29
+  (1 170 994 480,62) au lieu de la p. 18 consolidée. actif = passif et la
+  colonne N-1 passent d'échec à OK.
+- **Mode classifieur** comparé à l'étape D : mêmes chiffres, sauf Disway
+  (non vérifiable → OK). Face au mode règles, deux différences :
+  - Colorado : statut « états scannés » ;
+  - Microdata : CPC lu dans la copie p. 47, mêmes chiffres.
+- **Risque restant.** L'actif consolidé de Label'Vie (p. 53) ne porte aucun
+  terme de consolidation, et son titre ne dit pas « consolidé ». Il reste
+  donc candidat. La protection repose alors sur le jeu complet : le passif
+  consolidé est exclu par ses termes, donc aucun jeu entièrement consolidé
+  ne peut être formé ni passer les contrôles. Un rapport dont l'actif et le
+  passif consolidés seraient tous deux sans terme ni titre ne serait pas
+  protégé.

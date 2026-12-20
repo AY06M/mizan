@@ -1,45 +1,45 @@
 societe,annee,mode,statut,combinaisons,ambiguite,jeux_coherents,actif = passif,résultat net bilan = CPC,actif N-1 = passif N-1,résultat net N-1 : bilan = CPC,total_actif,resultat_net,page_actif,rang_actif,proba_actif,essayees_actif,page_passif,rang_passif,proba_passif,essayees_passif,page_cpc,rang_cpc,proba_cpc,essayees_cpc
 ALM,2025,regles,analysé,1,0,,ok,non_verifiable,ok,non_verifiable,1252030933.06,,25,,,,26,,,,,,,3 ; 27 ; 32
-ALM,2025,classifieur,analysé,24,0,,ok,non_verifiable,ok,non_verifiable,1252030933.06,,25,1,0.9737,25 (0.97) ; 26 (0.50) ; 31 (0.11),26,1,0.9922,26 (0.99) ; 25 (0.32) ; 27 (0.08),,,,27 (0.96) ; 29 (0.38) ; 33 (0.14)
+ALM,2025,classifieur,analysé,2,0,,ok,non_verifiable,ok,non_verifiable,1252030933.06,,25,1,0.9737,25 (0.97) ; 26 (0.50),26,1,0.9922,26 (0.99),,,,27 (0.96)
 Akdital,2025,regles,analysé,3,0,,ok,ok,ok,ok,5248938457.0,365024673.0,61,,,,61,,,,62,,,48 ; 49 ; 62 ; 76 ; 85
-Akdital,2025,classifieur,analysé,18,0,,ok,ok,ok,ok,5248938457.0,365024673.0,61,1,0.9801,61 (0.98) ; 65 (0.34) ; 82 (0.11),61,1,0.9751,61 (0.98) ; 68 (0.11) ; 62 (0.11),62,1,0.9933,62 (0.99) ; 63 (0.24) ; 73 (0.12)
-CTM,2024,regles,analysé,2,0,,ok,ok,ok,ok,1047882072.55,69887786.57,59,,,,60,,,,61,,,42 ; 44 ; 54 ; 55 ; 56 ; 57 ; 58 ; 61 ; 73
-CTM,2024,classifieur,analysé,16,0,,ok,ok,ok,ok,1047882072.55,69887786.57,59,1,0.9739,59 (0.97) ; 60 (0.52) ; 65 (0.16),60,1,0.9893,60 (0.99) ; 59 (0.43) ; 45 (0.16),61,1,0.9935,61 (0.99) ; 62 (0.40) ; 54 (0.22)
-CTM,2025,regles,analysé,3,0,,ok,ok,ok,ok,938308672.73,70171925.75,52,,,,52,,,,53,,,42 ; 43 ; 48 ; 49 ; 50 ; 51 ; 53 ; 70
-CTM,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,938308672.73,70171925.75,52,1,0.9715,52 (0.97) ; 56 (0.31) ; 65 (0.12),52,1,0.9762,52 (0.98) ; 65 (0.18) ; 43 (0.12),53,1,0.9933,53 (0.99) ; 54 (0.23) ; 48 (0.19)
-Cimar,2025,regles,analysé,2,0,,ok,ok,ok,ok,7888813493.81,1242674880.15,46,,,,46,,,,47,,,47 ; 49 ; 64 ; 65 ; 67
-Cimar,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,7888813493.81,1242674880.15,46,1,0.9705,46 (0.97) ; 51 (0.16) ; 63 (0.09),46,1,0.9691,46 (0.97) ; 63 (0.16) ; 47 (0.09),47,1,0.9901,47 (0.99) ; 48 (0.25) ; 64 (0.23)
+Akdital,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,5248938457.0,365024673.0,61,1,0.9801,61 (0.98),61,1,0.9751,61 (0.98),62,1,0.9933,62 (0.99)
+CTM,2024,regles,analysé,2,0,,ok,ok,ok,ok,1047882072.55,69887786.57,59,,,,60,,,,61,,,42 ; 44 ; 54 ; 55 ; 56 ; 57 ; 58 ; 61
+CTM,2024,classifieur,analysé,2,0,,ok,ok,ok,ok,1047882072.55,69887786.57,59,1,0.9739,59 (0.97) ; 60 (0.52),60,1,0.9893,60 (0.99),61,1,0.9935,61 (0.99)
+CTM,2025,regles,analysé,2,0,,ok,ok,ok,ok,938308672.73,70171925.75,52,,,,52,,,,53,,,42 ; 43 ; 48 ; 49 ; 50 ; 51 ; 53 ; 70
+CTM,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,938308672.73,70171925.75,52,1,0.9715,52 (0.97),52,1,0.9762,52 (0.98),53,1,0.9933,53 (0.99)
+Cimar,2025,regles,analysé,2,0,,ok,ok,ok,ok,7888813493.81,1242674880.15,46,,,,46,,,,47,,,47 ; 49 ; 64
+Cimar,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,7888813493.81,1242674880.15,46,1,0.9705,46 (0.97),46,1,0.9691,46 (0.97),47,1,0.9901,47 (0.99)
 Colorado,2024,regles,analysé,1,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,,,,,,,,,
-Colorado,2024,classifieur,"états scannés : lecture par l'image nécessaire (pages 24-44, 46-56)",18,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,61 (0.03) ; 7 (0.02) ; 45 (0.02),,,,45 (0.04) ; 7 (0.03) ; 61 (0.03),,,,59 (0.26) ; 60 (0.12) ; 58 (0.03)
-Cosumar,2025,regles,analysé,2,0,,ok,ok,ok,ok,8672271679.55,694683454.26,137,,,,137,,,,138,,,131 ; 138
-Cosumar,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,8672271679.55,694683454.26,137,1,0.9843,137 (0.98) ; 141 (0.34) ; 143 (0.08),137,1,0.9812,137 (0.98) ; 143 (0.16) ; 138 (0.13),138,1,0.9294,138 (0.93) ; 139 (0.13) ; 145 (0.11)
+Colorado,2024,classifieur,"états scannés : lecture par l'image nécessaire (pages 24-44, 46-56)",1,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,61 (0.03),,,,45 (0.04),,,,59 (0.26)
+Cosumar,2025,regles,analysé,2,0,,ok,ok,ok,ok,8672271679.55,694683454.26,137,,,,137,,,,138,,,138
+Cosumar,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,8672271679.55,694683454.26,137,1,0.9843,137 (0.98),137,1,0.9812,137 (0.98),138,1,0.9294,138 (0.93)
 Dari Couspate,2025,regles,document scanné : lecture par l'image nécessaire,0,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,,,,,,,,,
 Dari Couspate,2025,classifieur,document scanné : lecture par l'image nécessaire,0,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,,,,,,,,,
-Disway,2024,regles,analysé,2,0,,echec,ok,echec,ok,1170994480.62,67189047.79,28,,,,18,,,,31,,,11 ; 19 ; 30 ; 31 ; 32 ; 55 ; 60
-Disway,2024,classifieur,analysé,24,0,,non_verifiable,ok,non_verifiable,ok,1170994480.62,67189047.79,28,1,0.9827,28 (0.98) ; 29 (0.51) ; 21 (0.22),,,,29 (0.99) ; 28 (0.41) ; 18 (0.15),31,1,0.9546,31 (0.95) ; 30 (0.93) ; 32 (0.49)
+Disway,2024,regles,analysé,2,0,,ok,ok,ok,ok,1170994480.62,67189047.79,28,,,,29,,,,31,,,11 ; 30 ; 31 ; 32 ; 55 ; 60
+Disway,2024,classifieur,analysé,2,0,,ok,ok,ok,ok,1170994480.62,67189047.79,28,1,0.9827,28 (0.98) ; 29 (0.51),29,1,0.9923,29 (0.99),31,1,0.9546,31 (0.95) ; 30 (0.93)
 HPS,2024,regles,états scannés : lecture par l'image nécessaire (pages 82-116),0,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,,,,,,,,,62
-HPS,2024,classifieur,états scannés : lecture par l'image nécessaire (pages 82-116),24,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,76 (0.04) ; 71 (0.02) ; 75 (0.02),,,,76 (0.05) ; 71 (0.03) ; 77 (0.02),,,,77 (0.09) ; 62 (0.03) ; 71 (0.03)
-Jet Contractors,2024,regles,analysé,2,0,,ok,ok,ok,ok,3921073795.93,76817079.29,38,,,,38,,,,39,,,25 ; 30 ; 33 ; 39
-Jet Contractors,2024,classifieur,analysé,27,0,,ok,ok,ok,ok,3921073795.93,76817079.29,38,1,0.966,38 (0.97) ; 24 (0.16) ; 41 (0.12),38,1,0.9622,38 (0.96) ; 25 (0.23) ; 32 (0.14),39,1,0.9593,39 (0.96) ; 26 (0.13) ; 34 (0.13)
-Jet Contractors,2025,regles,analysé,3,0,,ok,ok,ok,ok,5646901866.67,139962333.47,50,,,,50,,,,51,,,36 ; 38 ; 41 ; 44 ; 46 ; 47 ; 51
-Jet Contractors,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,5646901866.67,139962333.47,50,2,0.9493,60 (0.96) ; 50 (0.95) ; 54 (0.14),50,1,0.9442,50 (0.94) ; 60 (0.28) ; 36 (0.12),51,1,0.9869,51 (0.99) ; 52 (0.17) ; 71 (0.12)
-Label'Vie,2025,regles,analysé,2,0,,ok,ok,ok,ok,12983162971.9,182722106.44,67,,,,68,,,,68,,,28 ; 31 ; 49 ; 68
-Label'Vie,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,12983162971.9,182722106.44,67,1,0.9862,67 (0.99) ; 57 (0.21) ; 70 (0.20),68,1,0.8853,68 (0.89) ; 67 (0.48) ; 70 (0.08),68,1,0.9747,68 (0.97) ; 69 (0.29) ; 55 (0.25)
-LafargeHolcim Maroc,2025,regles,analysé,4,0,,ok,ok,ok,ok,16426195969.31,1940785515.45,61,,,,62,,,,62,,,57 ; 62 ; 78 ; 81
-LafargeHolcim Maroc,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,16426195969.31,1940785515.45,61,1,0.9843,61 (0.98) ; 66 (0.27) ; 62 (0.17),62,1,0.8798,62 (0.88) ; 61 (0.48) ; 68 (0.09),62,1,0.9536,62 (0.95) ; 63 (0.18) ; 70 (0.09)
-Lesieur Cristal,2025,regles,analysé,2,0,,ok,ok,ok,ok,3999556818.97,-50266102.93,70,,,,70,,,,71,,,71 ; 82
-Lesieur Cristal,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,3999556818.97,-50266102.93,70,1,0.9584,70 (0.96) ; 74 (0.26) ; 77 (0.07),70,1,0.9678,70 (0.97) ; 77 (0.10) ; 71 (0.09),71,1,0.9893,71 (0.99) ; 72 (0.21) ; 82 (0.04)
+HPS,2024,classifieur,états scannés : lecture par l'image nécessaire (pages 82-116),1,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,78 (0.01),,,,77 (0.02),,,,77 (0.09)
+Jet Contractors,2024,regles,analysé,2,0,,ok,ok,ok,ok,3921073795.93,76817079.29,38,,,,38,,,,39,,,25 ; 39
+Jet Contractors,2024,classifieur,analysé,1,0,,ok,ok,ok,ok,3921073795.93,76817079.29,38,1,0.966,38 (0.97),38,1,0.9622,38 (0.96),39,1,0.9593,39 (0.96)
+Jet Contractors,2025,regles,analysé,2,0,,ok,ok,ok,ok,5646901866.67,139962333.47,50,,,,50,,,,51,,,36 ; 38 ; 46 ; 47 ; 51
+Jet Contractors,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,5646901866.67,139962333.47,50,1,0.9493,50 (0.95),50,1,0.9442,50 (0.94),51,1,0.9869,51 (0.99)
+Label'Vie,2025,regles,analysé,2,0,,ok,ok,ok,ok,12983162971.9,182722106.44,67,,,,68,,,,68,,,28 ; 31 ; 68
+Label'Vie,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,12983162971.9,182722106.44,67,1,0.9862,67 (0.99),68,1,0.8853,68 (0.89),68,1,0.9747,68 (0.97)
+LafargeHolcim Maroc,2025,regles,analysé,2,0,,ok,ok,ok,ok,16426195969.31,1940785515.45,61,,,,62,,,,62,,,57 ; 62 ; 78
+LafargeHolcim Maroc,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,16426195969.31,1940785515.45,61,1,0.9843,61 (0.98),62,1,0.8798,62 (0.88),62,1,0.9536,62 (0.95)
+Lesieur Cristal,2025,regles,analysé,1,0,,ok,ok,ok,ok,3999556818.97,-50266102.93,70,,,,70,,,,71,,,71
+Lesieur Cristal,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,3999556818.97,-50266102.93,70,1,0.9584,70 (0.96),70,1,0.9678,70 (0.97),71,1,0.9893,71 (0.99)
 Maghreb Steel,2025,regles,"états scannés : lecture par l'image nécessaire (pages 53-75, 81-96, 98-110, 117-139)",0,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,,,,,,,,,
-Maghreb Steel,2025,classifieur,"états scannés : lecture par l'image nécessaire (pages 53-75, 81-96, 98-110, 117-139)",24,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,80 (0.02) ; 76 (0.01) ; 111 (0.01),,,,80 (0.04) ; 76 (0.02) ; 38 (0.01),,,,80 (0.06) ; 76 (0.02) ; 48 (0.02)
-Maroc Telecom,2020,regles,analysé,2,0,,ok,ok,ok,ok,39841922000.0,6248419000.0,200,,,,201,,,,202,,,43 ; 61 ; 110 ; 112 ; 113 ; 145 ; 196 ; 197 ; 202 ; 242
-Maroc Telecom,2020,classifieur,analysé,16,0,,ok,ok,ok,ok,39841922000.0,6248419000.0,200,1,0.9829,200 (0.98) ; 201 (0.49) ; 208 (0.20),201,1,0.9816,201 (0.98) ; 200 (0.46) ; 202 (0.10),202,1,0.9872,202 (0.99) ; 203 (0.34) ; 215 (0.08)
+Maghreb Steel,2025,classifieur,"états scannés : lecture par l'image nécessaire (pages 53-75, 81-96, 98-110, 117-139)",1,0,,non_verifiable,non_verifiable,non_verifiable,non_verifiable,,,,,,80 (0.02),,,,80 (0.04),,,,80 (0.06)
+Maroc Telecom,2020,regles,analysé,2,0,,ok,ok,ok,ok,39841922000.0,6248419000.0,200,,,,201,,,,202,,,43 ; 61 ; 110 ; 112 ; 113 ; 196 ; 197 ; 202 ; 242
+Maroc Telecom,2020,classifieur,analysé,1,0,,ok,ok,ok,ok,39841922000.0,6248419000.0,200,1,0.9829,200 (0.98),201,1,0.9816,201 (0.98),202,1,0.9872,202 (0.99)
 Marsa Maroc,2025,regles,analysé,2,0,,ok,ok,ok,ok,5876223646.82,1393703488.45,135,,,,136,,,,137,,,133 ; 137 ; 153
-Marsa Maroc,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,5876223646.82,1393703488.45,135,1,0.9286,135 (0.93) ; 136 (0.30) ; 141 (0.30),136,1,0.9669,136 (0.97) ; 135 (0.27) ; 137 (0.12),137,1,0.9912,137 (0.99) ; 138 (0.41) ; 147 (0.15)
+Marsa Maroc,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,5876223646.82,1393703488.45,135,1,0.9286,135 (0.93),136,1,0.9669,136 (0.97),137,1,0.9912,137 (0.99)
 Microdata,2024,regles,analysé,13,0,,ok,ok,ok,ok,465520462.91,67814205.42,20,,,,21,,,,24,,,13 ; 14 ; 16 ; 22 ; 23 ; 24 ; 28 ; 29 ; 30 ; 46 ; 47
 Microdata,2024,classifieur,analysé,18,0,,ok,ok,ok,ok,465520462.91,67814205.42,20,1,0.9862,20 (0.99) ; 44 (0.99) ; 26 (0.98),21,2,0.9877,45 (0.99) ; 21 (0.99) ; 27 (0.97),24,3,0.9576,46 (0.96) ; 23 (0.96) ; 24 (0.96)
-SBM,2025,regles,analysé,3,0,,ok,ok,ok,ok,2995223507.99,374704368.75,67,,,,67,,,,68,,,50 ; 59 ; 64 ; 68 ; 73
-SBM,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,2995223507.99,374704368.75,67,1,0.9767,67 (0.98) ; 70 (0.24) ; 59 (0.05),67,1,0.9756,67 (0.98) ; 59 (0.08) ; 68 (0.08),68,1,0.9709,68 (0.97) ; 59 (0.11) ; 67 (0.04)
-Sothema,2025,regles,analysé,2,0,,ok,ok,ok,ok,3763620172.16,325360568.66,55,,,,55,,,,56,,,53 ; 56 ; 61 ; 79
-Sothema,2025,classifieur,analysé,16,0,,ok,ok,ok,ok,3763620172.16,325360568.66,55,1,0.9737,55 (0.97) ; 58 (0.31) ; 59 (0.05),55,1,0.9758,55 (0.98) ; 56 (0.08) ; 59 (0.06),56,1,0.9715,56 (0.97) ; 79 (0.07) ; 78 (0.06)
+SBM,2025,regles,analysé,2,0,,ok,ok,ok,ok,2995223507.99,374704368.75,67,,,,67,,,,68,,,64 ; 68 ; 73
+SBM,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,2995223507.99,374704368.75,67,1,0.9767,67 (0.98),67,1,0.9756,67 (0.98),68,1,0.9709,68 (0.97)
+Sothema,2025,regles,analysé,2,0,,ok,ok,ok,ok,3763620172.16,325360568.66,55,,,,55,,,,56,,,56 ; 61
+Sothema,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,3763620172.16,325360568.66,55,1,0.9737,55 (0.97),55,1,0.9758,55 (0.98),56,1,0.9715,56 (0.97)
 Stokvis,2025,regles,analysé,1,0,,ok,ok,ok,ok,344428891.93,18030296.39,10,,,,11,,,,13,,,12 ; 13 ; 14
-Stokvis,2025,classifieur,analysé,24,0,,ok,ok,ok,ok,344428891.93,18030296.39,10,1,0.9598,10 (0.96) ; 11 (0.45) ; 38 (0.14),11,1,0.9866,11 (0.99) ; 10 (0.39) ; 18 (0.12),13,1,0.9454,13 (0.95) ; 12 (0.92) ; 14 (0.42)
+Stokvis,2025,classifieur,analysé,1,0,,ok,ok,ok,ok,344428891.93,18030296.39,10,1,0.9598,10 (0.96),11,1,0.9866,11 (0.99),13,1,0.9454,13 (0.95) ; 12 (0.92)

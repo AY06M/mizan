@@ -17,7 +17,7 @@ from pathlib import Path
 from .checks import ECHEC, NON_VERIFIABLE, OK, CheckResult, run_checks
 from .extract import LECTURE_MISE_EN_PAGE, Figures, extract_figures, report_unit
 from .locate import StatementPages, classify_page, find_statement_pages, normalize
-from .pdftext import read_page_layout, read_pages
+from .pdftext import read_pages
 from .positions import PositionReader
 
 _YEAR = re.compile(r"(?<!\d)20\d{2}(?!\d)")
@@ -43,12 +43,16 @@ SCAN_PARTIEL = "états scannés : lecture par l'image nécessaire"
 REPERAGE_REGLES = "regles"
 REPERAGE_CLASSIFIEUR = "classifieur"
 
-# Classifieur : nombre de pages essayées pour chaque état (les mieux classées).
+# Classifieur : pages essayées pour chaque état, les mieux classées, de
+# probabilité supérieure à SEUIL_CANDIDAT, au plus CANDIDATS_PAR_ETAT ; à défaut,
+# la meilleure seule.
 CANDIDATS_PAR_ETAT = 3
+SEUIL_CANDIDAT = 0.5
 
 # Sécurité commune aux deux modes : deux jeux de pages qui passent les contrôles
 # avec des chiffres différents (comptes sociaux et comptes d'une filiale, par
-# exemple) ne sont pas départagés au hasard.
+# exemple) ne sont pas départagés : le rapport est non vérifiable. La présence du
+# nom de l'émetteur dans l'en-tête des pages est seulement affichée.
 ETATS_AMBIGUS = "non vérifiable : plusieurs jeux d'états cohérents"
 
 # Lignes du haut de page lues comme en-tête (même convention que classify_page).
@@ -215,13 +219,10 @@ class _Extracteur:
         self.path = path
         self.pages = pages
         self.reader = PositionReader(path)
-        self._layout: dict[int, str] = {}
         self._done: dict[tuple, tuple[Figures, list[CheckResult], str]] = {}
 
-    def layout(self, page: int) -> str:
-        if page not in self._layout:
-            self._layout[page] = read_page_layout(self.path, page)
-        return self._layout[page]
+    def close(self) -> None:
+        self.reader.close()
 
     def run(self, where: StatementPages) -> tuple[Figures, list[CheckResult], str]:
         key = (tuple(where.bilan), tuple(where.cpc))
@@ -244,7 +245,7 @@ class _Extracteur:
                 if re.search(r"TOTAL|RESULTAT NET", normalize(pages[p - 1]))
             ]
             for p in useful:
-                reread[p - 1] = self.layout(p)
+                reread[p - 1] = self.reader.layout(p)
             figures2 = extract_figures(reread, where, self.reader,
                                        {p: LECTURE_MISE_EN_PAGE for p in useful})
             checks2 = run_checks(figures2)
@@ -318,34 +319,25 @@ class _Essai:
     rangs: int = 0  # somme des rangs des pages (classifieur), pour départager
 
 
-def resolve_ambiguity(essais: list[_Essai], pages: list[str], issuer: str
-                      ) -> tuple[_Essai | None, list[str]]:
-    """Parmi les jeux qui passent les contrôles, écarte l'ambiguïté si elle existe.
+def resolve_ambiguity(essais: list[_Essai], pages: list[str], issuer: str) -> list[str]:
+    """Descriptions des jeux cohérents aux chiffres distincts, s'il y en a plusieurs.
 
-    Renvoie (essai retenu, descriptions des jeux cohérents distincts). Un seul jeu
-    de chiffres cohérent : (None, [...]) ne signale rien et laisse le choix ordinaire.
-    Plusieurs : on préfère celui dont les pages portent en en-tête le nom de
-    l'émetteur ; s'il en reste plusieurs à égalité, l'essai retenu est None et
-    la liste décrit l'ambiguïté.
+    Liste vide : au plus un jeu de chiffres cohérent, pas d'ambiguïté. Sinon le
+    rapport est non vérifiable ; pour chaque jeu, le nombre de pages dont
+    l'en-tête porte le nom de l'émetteur est affiché, sans servir à décider.
     """
     groups: dict[tuple, list[_Essai]] = {}
     for e in essais:
         if passes(e.checks):
             groups.setdefault(signature(e.figures), []).append(e)
     if len(groups) < 2:
-        return None, []
-    best = {sig: max(g, key=lambda e: issuer_pages(e.figures, pages, issuer))
-            for sig, g in groups.items()}
-    descriptions = [
-        f"{describe_pages(e.figures)} ({issuer_pages(e.figures, pages, issuer)} en-tête(s) "
-        f"au nom de l'émetteur)" for e in best.values()
-    ]
-    top = max(issuer_pages(e.figures, pages, issuer) for e in best.values())
-    winners = [sig for sig, e in best.items() if issuer_pages(e.figures, pages, issuer) == top]
-    if len(winners) == 1:
-        g = [e for e in groups[winners[0]] if issuer_pages(e.figures, pages, issuer) == top]
-        return _best(g), descriptions
-    return None, descriptions
+        return []
+    out = []
+    for g in groups.values():
+        e = _best(g)
+        n = issuer_pages(e.figures, pages, issuer)
+        out.append(f"{describe_pages(e.figures)} ({n} en-tête(s) au nom de l'émetteur)")
+    return out
 
 
 def _key(e: _Essai) -> tuple:
@@ -438,6 +430,14 @@ def _analyse_rules(path: Path, pages: list[str], base: dict, kind: str) -> Repor
         if result:
             return result
     extracteur = _Extracteur(path, pages)
+    try:
+        return _rules_sets(extracteur, pages, base, where, trace)
+    finally:
+        extracteur.close()
+
+
+def _rules_sets(extracteur: "_Extracteur", pages: list[str], base: dict,
+                where: StatementPages, trace: Reperage) -> ReportResult:
     figures, checks, methode = extracteur.run(where)
     primary = _Essai(figures, checks, methode)
 
@@ -453,13 +453,9 @@ def _analyse_rules(path: Path, pages: list[str], base: dict, kind: str) -> Repor
     combos = _combinations(actifs, passifs, cpcs)
     essais = [primary] + [_Essai(*extracteur.run(w)) for w, _ in combos]
     trace.combinaisons = 1 + len(combos)
-    chosen, coherent = resolve_ambiguity(essais, pages, base["societe"])
-    if coherent and chosen is None:
-        return _ambiguous_result({**base, "methode": methode, "pages": where}, coherent, trace)
+    coherent = resolve_ambiguity(essais, pages, base["societe"])
     if coherent:
-        trace.coherentes = coherent
-        if signature(chosen.figures) != signature(primary.figures):
-            primary = chosen
+        return _ambiguous_result({**base, "methode": methode, "pages": where}, coherent, trace)
     trace.retenues = {e: (PageEssayee(p) if p else None)
                       for e, p in pages_retenues(primary.figures).items()}
     return ReportResult(**base, methode=primary.methode, pages=where, figures=primary.figures,
@@ -480,7 +476,8 @@ def _analyse_classifier(path: Path, pages: list[str], base: dict, kind: str,
     ordre = {e: sorted(zip(eligible, proba[e]), key=lambda t: -t[1]) for e in ETATS}
     rang = {e: {p: i + 1 for i, (p, _) in enumerate(ordre[e])} for e in ETATS}
     score = {e: dict(ordre[e]) for e in ETATS}
-    top = {e: [p for p, _ in ordre[e][:CANDIDATS_PAR_ETAT]] for e in ETATS}
+    top = {e: [p for p, x in ordre[e][:CANDIDATS_PAR_ETAT] if x > SEUIL_CANDIDAT] or
+              [p for p, _ in ordre[e][:1]] for e in ETATS}
     trace = Reperage(mode=REPERAGE_CLASSIFIEUR, essayees={
         e: [PageEssayee(p, rang[e][p], round(score[e][p], 4)) for p in top[e]] for e in ETATS
     })
@@ -495,15 +492,17 @@ def _analyse_classifier(path: Path, pages: list[str], base: dict, kind: str,
 
     extracteur = _Extracteur(path, pages)
     essais, wheres = [], {}
-    for where, r in combos:
-        e = _Essai(*extracteur.run(where), rangs=r)
-        essais.append(e)
-        wheres[id(e)] = where
-    chosen, coherent = resolve_ambiguity(essais, pages, base["societe"])
-    if coherent and chosen is None:
+    try:
+        for where, r in combos:
+            e = _Essai(*extracteur.run(where), rangs=r)
+            essais.append(e)
+            wheres[id(e)] = where
+    finally:
+        extracteur.close()
+    coherent = resolve_ambiguity(essais, pages, base["societe"])
+    if coherent:
         return _ambiguous_result({**base, "methode": "pypdfium2", "pages": where_all}, coherent, trace)
-    trace.coherentes = coherent
-    best = chosen or _best(essais)
+    best = _best(essais)
     if best.figures.total_actif is None:
         result = _partial_scan_result(base, pages, where_all, trace)
         if result:

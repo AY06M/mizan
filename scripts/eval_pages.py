@@ -22,16 +22,12 @@ Usage : python scripts/eval_pages.py   (après scripts/build_pages_dataset.py)
 from __future__ import annotations
 
 import csv
-import re
 import sys
-import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
@@ -39,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from mizan.locate import classify_page  # noqa: E402
+from mizan.page_classifier import nouveau_vectoriseur, nouvelle_logistique  # noqa: E402
 from mizan.pages_features import feature_names  # noqa: E402
 from mizan.pdftext import read_pages  # noqa: E402
 
@@ -53,21 +50,13 @@ def logistique_variables():
     return make_pipeline(
         FunctionTransformer(np.log1p),
         StandardScaler(),
-        LogisticRegression(C=1.0, class_weight="balanced", max_iter=5000),
+        nouvelle_logistique(),
     )
-
-
-def _sans_chiffres(text: str) -> str:
-    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"\d", " ", text)
 
 
 def logistique_texte():
-    return make_pipeline(
-        TfidfVectorizer(preprocessor=_sans_chiffres, token_pattern=r"(?u)\b[a-z]{2,}\b",
-                        ngram_range=(1, 2), min_df=2, sublinear_tf=True),
-        LogisticRegression(C=1.0, class_weight="balanced", max_iter=5000),
-    )
+    # Réglages du modèle retenu : une seule source, mizan.page_classifier.
+    return make_pipeline(nouveau_vectoriseur(), nouvelle_logistique())
 
 
 def boosting_variables():

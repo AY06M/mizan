@@ -27,25 +27,18 @@ def test_header_names_issuer_ignores_case_accents_and_punctuation():
 
 def test_single_coherent_set_is_not_ambiguous():
     pages = _doc({})
-    chosen, coherent = resolve_ambiguity(
+    coherent = resolve_ambiguity(
         [_essai(1e6, 1e5, (20, 21, 24)), _essai(1e6, 1e5, (44, 45, 47))], pages, "Microdata")
-    assert chosen is None and coherent == []
+    assert coherent == []
 
 
-def test_issuer_header_breaks_the_tie():
+def test_issuer_header_is_shown_but_does_not_decide():
     pages = _doc({20: "MICRODATA SA\nBILAN", 21: "MICRODATA SA", 26: "DGSM\nBILAN"})
     social, filiale = _essai(1e6, 1e5, (20, 21, 24)), _essai(5e6, 2e5, (26, 27, 30))
-    chosen, coherent = resolve_ambiguity([filiale, social], pages, "Microdata")
-    assert chosen is social
+    coherent = resolve_ambiguity([filiale, social], pages, "Microdata")
     assert len(coherent) == 2
-
-
-def test_remaining_tie_is_reported_as_ambiguous():
-    pages = _doc({})
-    chosen, coherent = resolve_ambiguity(
-        [_essai(1e6, 1e5, (20, 21, 24)), _essai(5e6, 2e5, (26, 27, 30))], pages, "Microdata")
-    assert chosen is None
-    assert len(coherent) == 2 and "actif p. 26" in coherent[1]
+    assert "actif p. 26" in coherent[0] and "(0 en-tête(s)" in coherent[0]
+    assert "actif p. 20" in coherent[1] and "(2 en-tête(s)" in coherent[1]
 
 
 def test_failing_sets_do_not_count():
@@ -53,8 +46,53 @@ def test_failing_sets_do_not_count():
     bad = _essai(5e6, 2e5, (26, 27, 30))
     bad.figures.total_passif = Value(4e6, 4e6, 27, "")
     bad.checks = run_checks(bad.figures)
-    chosen, coherent = resolve_ambiguity([_essai(1e6, 1e5, (20, 21, 24)), bad], pages, "X")
-    assert chosen is None and coherent == []
+    assert resolve_ambiguity([_essai(1e6, 1e5, (20, 21, 24)), bad], pages, "X") == []
+
+
+def test_consolidation_terms_classify_page_as_consolidated():
+    from mizan.locate import classify_page
+
+    body = "BILAN ACTIF\nIMMOBILISATIONS EN NON VALEURS\nACTIF CIRCULANT\n"
+    assert classify_page(body)[0] == "sociaux"
+    for term in ("Ecarts d'acquisition", "Titres mis en équivalence", "Intérêts minoritaires",
+                 "Résultat net part du groupe", "Clients hors groupe"):
+        assert classify_page(body + term + " 1 000")[0] == "consolides", term
+
+
+def test_candidates_above_threshold_or_best_one(monkeypatch):
+    from mizan import pipeline
+
+    class Fake:
+        def scores(self, texts):
+            n = len(texts)
+            return {"actif": [0.9, 0.6, 0.55, 0.52][:n] + [0.0] * (n - 4),
+                    "passif": [0.2, 0.4] + [0.0] * (n - 2),
+                    "cpc": [0.0, 0.0, 0.7] + [0.0] * (n - 3)}
+
+    text = "texte lisible " * 30
+    monkeypatch.setattr(pipeline, "_Extracteur", None)  # aucune extraction ne doit être lancée
+    monkeypatch.setattr(pipeline, "_combinations", lambda *a, **k: [])
+    monkeypatch.setattr(pipeline, "partial_scan_status", lambda pages: None)
+    base = dict(file="f.pdf", societe="X", annee=2025, nb_pages=6)
+    r = pipeline._analyse_classifier(None, [text] * 6, base, "sociaux", Fake())
+    tried = {e: [x.page for x in v] for e, v in r.reperage.essayees.items()}
+    assert tried == {"actif": [1, 2, 3], "passif": [2], "cpc": [3]}
+
+
+def test_roman_only_total_on_cgnc_passif_page():
+    from mizan.extract import REGLE_TOTAL_ROMAIN_SEUL, extract_figures
+    from mizan.locate import StatementPages
+
+    actif = ("BILAN ACTIF\nTOTAL GENERAL I+II+III 1 311 443 008,50 140 448 527,88 "
+             "1 170 994 480,62 1 147 071 774,97\n")
+    passif = ("BILAN PASSIF\nCAPITAUX PROPRES\nDETTES DE FINANCEMENT\n"
+              "TOTAL I+II+III 1 170 994 480,62 1 147 071 774,97\n")
+    fig = extract_figures([actif, passif], StatementPages(bilan=[1, 2]))
+    assert fig.total_passif.n == 1_170_994_480.62 and fig.total_passif.page == 2
+    assert REGLE_TOTAL_ROMAIN_SEUL in fig.total_passif.regles
+    # Sans les masses du passif CGNC, la ligne n'est pas un total du passif.
+    other = "TABLEAU\nTOTAL I+II+III 1 170 994 480,62 1 147 071 774,97\n"
+    assert extract_figures([actif, other], StatementPages(bilan=[1, 2])).total_passif is None
 
 
 def test_signature_rounds_to_presentation_unit():

@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass
 
 from .amounts import after_detached_dash, find_amounts, is_clean_except_dashes, is_clean_zone
-from .locate import StatementPages
+from .locate import StatementPages, is_cgnc_passif, normalize
 from .positions import AMBIGU, REGLE_EN_TETE_DATE, PositionReader, digits
 from .units import A_CONFIRMER, FACTEURS, unit_of, units_announced
 
@@ -43,6 +43,12 @@ _TOTAL_LABEL = re.compile(
     rf"|TOTAL\s*[-–]?\s*(?P<side>ACTIF|PASSIF)\s*(?:{_ROMAN_SUM})?(?!\s*[-–]?\s*[A-Za-zÀ-ÿ]{{2}})",
     re.IGNORECASE,
 )
+# « TOTAL I+II+III » seul (sans « GÉNÉRAL » ni « PASSIF ») : total du passif chez
+# Disway. Accepté seulement sur une page de passif CGNC (capitaux propres et
+# dettes) qui ne porte aucun autre total du passif. Vu chez une seule société.
+_TOTAL_ROMAN_ONLY = re.compile(rf"TOTAL\s*{_ROMAN_SUM}", re.IGNORECASE)
+REGLE_TOTAL_ROMAIN_SEUL = "libellé « TOTAL I+II+III » seul (à confirmer)"
+
 # Le renvoi « (2) » qui suit parfois le libellé est absorbé ici : il n'est pas un montant.
 # « Résultats net » (Microdata) : variante acceptée, à confirmer sur une deuxième société.
 _NET_INCOME_BILAN = re.compile(
@@ -226,6 +232,8 @@ def extract_figures(pages: list[str], where: StatementPages,
 
     for page in where.bilan:
         factor = _page_factor(pages[page - 1])
+        passifs_before = len(passifs)
+        roman_only: list[Value] = []
         for line in pages[page - 1].splitlines():
             for match in _TOTAL_LABEL.finditer(line):
                 t = trace(page)
@@ -252,6 +260,16 @@ def extract_figures(pages: list[str], where: StatementPages,
                         passifs.append(t.value(*by_year, page, line, REGLE_EN_TETE_DATE))
                     else:
                         passifs.append(t.value(values[0], values[1] if len(values) > 1 else None, page, line))
+            match = _TOTAL_ROMAN_ONLY.match(line.strip())
+            if match:
+                t = trace(page)
+                t.regles.add(REGLE_TOTAL_ROMAIN_SEUL)
+                stripped = line.strip()
+                read = _read_zone(stripped, match, page, reader, t)
+                values = [v for v in (read[0] if read else []) if abs(v) * factor >= _MIN_TOTAL]
+                if values and _is_actif(values) is None:
+                    roman_only.append(t.value(values[0], values[1] if len(values) > 1 else None,
+                                              page, line))
             match = _NET_INCOME_BILAN.search(line)
             if match:
                 t = trace(page)
@@ -267,6 +285,8 @@ def extract_figures(pages: list[str], where: StatementPages,
                         net_bilan.append(t.value(*by_year, page, line, REGLE_EN_TETE_DATE))
                     else:
                         net_bilan.append(t.value(values[0], values[1] if len(values) > 1 else None, page, line))
+        if roman_only and len(passifs) == passifs_before and is_cgnc_passif(normalize(pages[page - 1])):
+            passifs.append(roman_only[0])
 
     figures.total_actif = actifs[0] if actifs else None
     anchor = figures.total_actif.page if figures.total_actif else None
