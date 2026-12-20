@@ -45,7 +45,7 @@ def test_find_amounts_ignores_dates_and_years():
     "zone, clean",
     [
         (" 938 308 672,73 1 047 882 072,55", True),
-        (" - - 70 171 925,75 69 887 786,57", True),
+        (" - - 70 171 925,75 69 887 786,57", False),  # CTM : tiret détaché devant un montant, relu par position
         (" 365 024 673 205 624 402", False),          # Akdital : entiers collés
         (" 6 248 419 3259293  6 300 721", False),     # Maroc Telecom : sans séparateur
         (" 2 995 223 507,992 877 896 279,50", False),  # SBM : décimales collées
@@ -63,3 +63,12 @@ def test_thin_space_line_is_clean():
     zone = " 478\u2009670\u2009872,02 13\u2009150\u2009409,11 465\u2009520\u2009462,91 375\u2009148\u2009331,31"
     assert is_clean_zone(zone) is True
     assert find_amounts(zone) == pytest.approx([478_670_872.02, 13_150_409.11, 465_520_462.91, 375_148_331.31])
+
+
+def test_detached_dash_makes_zone_unclean():
+    from mizan.amounts import has_detached_dash, is_clean_zone
+    assert has_detached_dash("1 245 682 101,94 - 3 007 221,79") is True
+    assert is_clean_zone(" 1 245 682 101,94 - 3 007 221,79 1 242 674 880,15") is False
+    assert has_detached_dash("-3 007 221,79") is False          # signe collé : lu par le texte
+    assert is_clean_zone(" -3 007 221,79 1 242 674 880,15") is True
+    assert has_detached_dash("- -") is False                    # tirets seuls, sans montant derrière

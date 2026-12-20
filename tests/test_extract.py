@@ -205,9 +205,9 @@ def test_clean_lines_are_not_reread():
     class Fail:
         def amounts(self, *args):
             raise AssertionError("relecture inutile")
-    pages = [BILAN_CTM_2025, CPC_CTM_2025]
-    fig = extract_figures(pages, StatementPages(bilan=[1], cpc=[2]), Fail())
-    assert fig.resultat_net_cpc.n == pytest.approx(70_171_925.75)
+    fig = extract_figures([BILAN_CTM_2025], StatementPages(bilan=[1]), Fail())
+    assert fig.resultat_net_bilan.n == pytest.approx(70_171_925.75)
+    # La ligne du CPC de CTM (« - - 70 171 925,75 ») a des tirets détachés : elle est relue.
 
 
 def test_cgnc_cpc_second_page():
@@ -318,3 +318,82 @@ def test_cpc_columns_detailed_are_still_checked():
     fig = extract_figures([page], StatementPages(cpc=[1]))
     assert fig.cpc_colonnes_non_detaillees is False
     assert fig.cpc_colonnes_ok is True
+
+
+# --- Signe séparé du montant ----------------------------------------------------
+
+def _RowsReader(rows_by_page):
+    """Lecteur de positions sur des lignes de mots données, page par page (sans PDF)."""
+    from mizan.positions import PositionReader
+    reader = PositionReader("sans-pdf")
+    reader._rows = rows_by_page
+    return reader
+
+
+def _words(spec, top=100.0):
+    words = []
+    for item in spec.split():
+        text, pos = item.rsplit("@", 1)
+        x0, x1 = pos.split("-")
+        words.append({"text": text, "x0": float(x0), "x1": float(x1), "top": top})
+    return words
+
+
+def test_negative_net_income_with_detached_sign_in_bilan_and_cpc():
+    """« - 12 345,67 » : tiret collé au montant (écart < un chiffre), donc perte, au bilan et au CPC."""
+    actif = "BILAN ACTIF\nTOTAL GÉNÉRAL 1 000 000,00 400 000,00 600 000,00 500 000,00\n"
+    passif = "BILAN PASSIF\nRésultat net de l'exercice - 12 345,67 - 10 000,00\n"
+    cpc = "XIII RÉSULTAT NET (XI - XII) - 12 345,67 - 10 000,00\n"
+    reader = _RowsReader({
+        2: [_words("Résultat@10-40 net@42-52 de@54-60 l'exercice@62-90 "
+                   "-@200-203 12@204.5-214.5 345,67@216.5-246.5 -@300-303 10@304.5-314.5 000,00@316.5-346.5")],
+        3: [_words("XIII@10-25 RÉSULTAT@30-70 NET@72-90 (XI@92-100 -@102-105 XII)@107-120 "
+                   "-@200-203 12@204.5-214.5 345,67@216.5-246.5 -@300-303 10@304.5-314.5 000,00@316.5-346.5")],
+    })
+    fig = extract_figures([actif, passif, cpc], StatementPages(bilan=[1, 2], cpc=[3]), reader)
+    for v in (fig.resultat_net_bilan, fig.resultat_net_cpc):
+        assert (v.n, v.n1) == (pytest.approx(-12_345.67), pytest.approx(-10_000.00))
+        assert v.lecture == "pdfplumber positions" and v.regles == "signe détaché"
+
+
+def test_detached_dash_never_read_positive_when_undecidable():
+    """Écart entre une et deux largeurs de chiffre : chiffre non vérifiable, pas positif."""
+    actif = "BILAN ACTIF\nTOTAL GÉNÉRAL 1 000 000,00 400 000,00 600 000,00 500 000,00\n"
+    passif = "BILAN PASSIF\nRésultat net de l'exercice - 12 345,67 10 000,00\n"
+    reader = _RowsReader({2: [_words(
+        "Résultat@10-40 net@42-52 de@54-60 l'exercice@62-90 "
+        "-@200-203 12@210.5-220.5 345,67@222.5-252.5 10@300-310 000,00@312-342")]})
+    fig = extract_figures([actif, passif], StatementPages(bilan=[1, 2]), reader)
+    assert fig.resultat_net_bilan.n is None
+
+
+CIMAR_CPC_2025 = "XII RÉSULTAT NET (XI-XII) 1 245 682 101,94 - 3 007 221,79 1 242 674 880,15 899 492 066,58\n"
+CIMAR_CPC_WORDS = (
+    "XII@645.2-650.8 RÉSULTAT@657.7-689.3 NET@691.0-703.5 (XI-XII)@705.2-726.6 "
+    "1@893.0-896.7 245@898.3-909.2 682@910.8-921.7 101,94@923.3-943.1 "
+    "-@978.1-980.2 3@981.9-985.5 007@987.1-998.0 221,79@999.6-1019.4 "
+    "1@1040.3-1044.0 242@1045.6-1056.5 674@1058.1-1069.0 880,15@1070.6-1090.3 "
+    "899@1116.4-1127.3 492@1128.9-1139.8 066,58@1141.4-1161.2")
+
+
+def test_cimar_detached_sign_makes_columns_check_pass():
+    """Cimar 2025, p. 47 : colonne (2) négative, tiret à 1,6 pt du montant (chiffre : 3,7 pt)."""
+    fig = extract_figures([CIMAR_CPC_2025], StatementPages(cpc=[1]),
+                          _RowsReader({1: [_words(CIMAR_CPC_WORDS)]}))
+    assert fig.resultat_net_cpc.n == pytest.approx(1_242_674_880.15)
+    assert fig.cpc_colonnes_ok is True
+    assert fig.resultat_net_cpc.regles == "signe détaché"
+
+
+def test_marsa_empty_cell_dash_before_an_amount():
+    """Marsa Maroc 2025, p. 137 : colonne (2) vide marquée « - », à 96 pt du montant suivant."""
+    line = ("XVI RESULTAT NET (Total des produits -Total des charges) "
+            "1.393.703.488,45 - 1.393.703.488,45 939.699.721,39\n")
+    words = ("XVI@50.5-58.8 RESULTAT@60.0-83.4 NET@84.5-94.2 (Total@95.3-107.5 des@108.7-116.4 "
+             "produits@117.7-136.1 -Total@137.4-149.8 des@151.0-158.7 charges)@159.9-178.2 "
+             "1.393.703.488,45@387.5-427.0 -@550.8-552.7 1.393.703.488,45@648.5-688.1 "
+             "939.699.721,39@782.0-817.4")
+    fig = extract_figures([line], StatementPages(cpc=[1]), _RowsReader({1: [_words(words)]}))
+    assert fig.resultat_net_cpc.n == pytest.approx(1_393_703_488.45)
+    assert fig.resultat_net_cpc.n1 == pytest.approx(939_699_721.39)
+    assert fig.resultat_net_cpc.regles == "tiret de cellule vide"

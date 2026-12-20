@@ -9,6 +9,12 @@ La virgule sert toujours de séparateur décimal. Une perte peut s'écrire
 On ne reconnaît comme montant qu'un nombre qui a un séparateur de milliers
 ou une partie décimale. Ainsi « 2025 », « (2) » ou « 31/12/2025 » sont ignorés.
 
+Un tiret séparé du montant par une espace (« - 3 007 221,79 », Cimar 2025)
+peut être un signe moins ou le tiret d'une cellule vide : le texte brut ne
+permet pas de trancher. is_clean_zone rejette ces zones : la position du
+tiret décide (voir positions.py), pour ne jamais lire un tel montant positif
+en silence.
+
 Limite : deux montants entiers sans décimales, séparés par une seule espace
 (« 365 024 673 205 624 402 »), ne peuvent pas être distingués d'un seul grand
 nombre dans le texte brut. is_clean_zone repère ces zones ; elles sont alors
@@ -23,6 +29,10 @@ import re
 # espace insécable (U+00A0), espace fine insécable (U+202F), espace fine
 # (U+2009, Microdata 2024) et espace tabulaire (U+2007, largeur d'un chiffre).
 _THOUSANDS = "[ .\u00a0\u202f\u2009\u2007]"
+
+# Tiret (ou moins typographique, tiret moyen, tiret long) suivi d'une espace puis d'un chiffre.
+_DETACHED_DASH = re.compile(r"[-−–—]" + _THOUSANDS + r"+(?=\d)")
+_DETACHED_DASH_END = re.compile(r"(?<![\d,])[-−–—]" + _THOUSANDS + r"+$")
 
 _AMOUNT = re.compile(
     r"(?<![\w/.,])"                 # pas collé à un mot, une date ou un autre nombre
@@ -56,13 +66,34 @@ def is_clean_zone(text: str) -> bool:
     Il faut que chaque montant ait des décimales (sinon deux entiers séparés par
     une espace se confondent) et que tous les chiffres appartiennent à un
     montant reconnu (sinon un nombre sans séparateur, « 3259293 », ou des
-    décimales collées, « 507,992 877 », ont été mal lus).
+    décimales collées, « 507,992 877 », ont été mal lus). Un tiret détaché
+    devant un montant rend aussi la zone ambiguë (signe ou cellule vide).
     """
+    return not has_detached_dash(text) and _covered(text)
+
+
+def is_clean_except_dashes(text: str) -> bool:
+    """Vrai si la zone serait propre sans ses tirets détachés : seul leur sens reste à trancher."""
+    return has_detached_dash(text) and _covered(_DETACHED_DASH.sub(" ", text))
+
+
+def after_detached_dash(text: str) -> list[bool]:
+    """Pour chaque montant de la zone, dans l'ordre : est-il précédé d'un tiret détaché ?"""
+    return [_DETACHED_DASH_END.search(text[: m.start()]) is not None for m in _AMOUNT.finditer(text)]
+
+
+def _covered(text: str) -> bool:
+    """Chaque montant a des décimales et tous les chiffres appartiennent à un montant."""
     matches = list(_AMOUNT.finditer(text))
     if any(not re.search(r",\d{1,2}$", m.group("body")) for m in matches):
         return False
     covered = "".join(re.sub(r"\D", "", m.group(0)) for m in matches)
     return covered == re.sub(r"\D", "", text)
+
+
+def has_detached_dash(text: str) -> bool:
+    """Vrai si un tiret séparé par une espace précède un chiffre (« - 3 007 »)."""
+    return _DETACHED_DASH.search(text) is not None
 
 
 def _to_float(match: re.Match) -> float:

@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .amounts import find_amounts, is_clean_zone
+from .amounts import after_detached_dash, find_amounts, is_clean_except_dashes, is_clean_zone
 from .locate import StatementPages
 from .positions import AMBIGU, REGLE_EN_TETE_DATE, PositionReader, digits
 from .units import A_CONFIRMER, FACTEURS, unit_of, units_announced
@@ -142,6 +142,17 @@ def _read_zone(line: str, match: re.Match, page: int, reader: PositionReader | N
     if reader is None or not digits(zone) or is_clean_zone(zone):
         return values, [None] * len(values)
     trace.lecture = LECTURE_POSITIONS
+    if is_clean_except_dashes(zone):
+        # Seul le sens des tirets détachés est incertain : la position de chaque
+        # tiret décide (signe collé ou cellule vide), les montants restent ceux du texte.
+        flags = after_detached_dash(zone)
+        kinds = reader.dashes(page, match.re, digits(zone), trace.regles)
+        if kinds == AMBIGU or len(kinds) != sum(flags):
+            trace.regles.add("séparation ambiguë")
+            return None
+        signs = iter(kinds)
+        values = [-v if flag and next(signs) else v for v, flag in zip(values, flags)]
+        return values, [None] * len(values)
     amounts = reader.amounts(page, match.re, digits(zone), trace.regles)
     if amounts == AMBIGU:
         trace.regles.add("séparation ambiguë")

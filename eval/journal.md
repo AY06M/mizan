@@ -535,3 +535,117 @@ contrôles du résultat net).
 - 4 nouveaux rapports de test, ajoutés sans être ouverts : DHO 2025,
   Mutandis 2025, Promopharm 2025, Stroc 2025.
 - Jeux : 22 rapports de développement, 19 de test.
+
+## v0.4-C : signe séparé du montant ; diagnostic du repérage (jeu de développement)
+
+### Signe séparé du montant
+
+- Constat (Cimar 2025, p. 47) : « 1 245 682 101,94 - 3 007 221,79 … ». Le
+  tiret séparé par une espace n'était pas lu comme signe : colonne (2) lue
+  positive, faux ÉCHEC des colonnes du CPC.
+- Règle : un tiret suivi d'une espace puis d'un montant n'est jamais lu en
+  silence. La zone n'est plus « propre » (`amounts.has_detached_dash`) et la
+  position du tiret décide (`positions.dash_kinds`) :
+  - écart inférieur à la largeur d'un chiffre : signe moins (« signe
+    détaché ») ;
+  - écart supérieur à deux largeurs : tiret de cellule vide (« tiret de
+    cellule vide ») ;
+  - entre les deux : chiffre non vérifiable.
+- Première version écartée : relire toute la ligne par position. Elle
+  faisait perdre deux chiffres justes, pour des raisons sans rapport avec
+  le tiret : la lecture par position ne connaît pas les points de milliers
+  (Marsa : « 1.393.703.488,45 ») et pdfplumber coupe parfois un groupe de
+  chiffres (ALM : « 6 21 640 480,12 »).
+- Version retenue : si le tiret est la seule anomalie de la zone, les
+  montants restent ceux du texte et les positions ne servent qu'à trancher
+  le tiret. Sinon, relecture complète par position, où la même règle
+  s'applique au tiret.
+- Tirets détachés devant un montant dans les lignes lues des 22 rapports
+  de dev : 8 lignes.
+
+| Rapport | Page | Ligne | Décision | Effet |
+|---|---|---|---|---|
+| Cimar 2025 | 47 | RÉSULTAT NET (XI-XII), colonne (2) | signe (écart 1,6 pt, chiffre 3,7 pt) | (2) = −3 007 221,79 ; colonnes du CPC ÉCHEC → OK |
+| CTM 2025 | 53 | XIII et XVI RÉSULTAT NET « - - 70 171 925,75 » | cellule vide | mêmes chiffres ; trace « pdfplumber positions ; tiret de cellule vide » |
+| Marsa Maroc 2025 | 137 | XVI RÉSULTAT NET, colonne (2) « - » | cellule vide (96 pt) | ligne non retenue (XIII retenue) : aucun changement |
+| ALM 2025 | 25 | TOTAL GENERAL de l'actif, amortissements « - 621 640 480,12 » | cellule vide (écart 12,7 pt, ~4 chiffres) | mêmes chiffres ; trace changée |
+| ALM 2025 | 25 | même ligne, relecture mise en page « - 6 21 640 » | ambigu (groupe coupé) | deuxième tentative seulement ; la première est gardée |
+| CTM 2025 | 43 | TOTAL ACTIF / TOTAL PASSIF « 938,309 1,047,882 - 109,573 -10,5% » (×2) | ambigu | tableau du rapport de gestion (format anglo-saxon), jamais retenu |
+
+- Pour ALM, le tiret de la colonne des amortissements est loin du montant
+  et brut − amortissements = net tient avec un amortissement positif : la
+  lecture « cellule vide » est cohérente avec le modèle CGNC.
+
+### Non-régression
+
+- 18 anciens rapports face à `eval/resultats_v0.4B.csv` : 0 écart sur les
+  chiffres, les statuts et les contrôles. Seule la trace du résultat net
+  du CPC de CTM 2025 change (« pdfplumber positions », « tiret de cellule
+  vide »).
+- 4 nouveaux rapports de dev face à leur passage en test v0.4 : mêmes
+  chiffres ; Cimar colonnes du CPC ÉCHEC → OK ; traces de Cimar et d'ALM
+  changées.
+- Jeu de développement (22) : actif = passif 17/22 ; résultat net 17/22 ;
+  actif N-1 17/22 ; résultat net N-1 17/22. Résultats :
+  `eval/resultats_v0.4C.csv`.
+
+### Diagnostic du repérage (sans correction)
+
+Vraies pages, vérifiées sur les images :
+
+| Rapport | Bilan actif | Bilan passif | CPC | Repéré (sociaux) | Pourquoi le repérage se trompe |
+|---|---|---|---|---|---|
+| Disway 2024 | 28 | 29 | 30-31 | bilan 18, 28, 29, 34, 50, 56 | p. 18 = bilan consolidé résumé (« Bilan de l'ensemble ») : « BILAN CONSOLIDE » n'est qu'en bas de page, hors des 10 premières lignes où l'on cherche « CONSOLID ». Le total du passif social (p. 29) s'écrit « TOTAL I+II+III », sans « GÉNÉRAL » ni « PASSIF » : non reconnu, d'où le passif consolidé de la p. 18. |
+| ALM 2025 | 25 | 26 | 27-28 | CPC 3, 27, 32 | p. 28 (CPC suite, avec le résultat net) est une image (2 caractères). p. 3 = sommaire (« COMPTE DE PRODUITS ET DE CHARGES CONSOLIDE » hors titre) ; p. 32 = rapport de gestion (produits et charges d'exploitation). |
+| Colorado 2024 | 24 | 25 | 26-27 | bilan 7, 61 | États sociaux scannés (pages 24 à 56 à 32 caractères). p. 7 (« Faits marquants ») et p. 61 (« Analyse du bilan ») contiennent « bilan » et « actif »/« passif » : repérées comme bilans, elles empêchent la règle des scans partiels (« aucun bilan repéré »). |
+| HPS 2024 | 95 (gauche) | 95 (droite) | 96 (gauche) | CPC 62 | États sociaux scannés, en double page. p. 62 = commentaire de gestion (« Analyse des charges ») : passe le critère « produits et charges d'exploitation ». |
+| Maghreb Steel 2025 | 58 | 59 | 60 | rien | États scannés (tampon « pour identification »). |
+| Dari Couspate 2025 | 12 | 13 | 14-15 | rien | Document entièrement scanné. |
+
+### Référence des pages : `eval/pages_reference.csv`
+
+- 22 rapports de dev, colonnes société, année, état (bilan actif, bilan
+  passif, CPC), page, source.
+- Source « contrôles » : pages retenues par l'extraction et validées par
+  les contrôles (16 rapports, et le bilan d'ALM).
+- Source « contrôles et texte » : CPC sur deux pages (Microdata 23-24,
+  Stokvis 12-13), la première page ajoutée parce qu'elle porte les produits
+  d'exploitation et que la page du résultat net ne les porte pas.
+- Source « image » : Disway, CPC d'ALM, Colorado, HPS, Maghreb Steel, Dari
+  Couspate.
+
+Mesure du repérage actuel (comptes sociaux), en pages distinctes :
+
+| État | Pages de référence | Justes | Manquées | Repérées à tort |
+|---|---|---|---|---|
+| Bilan | 34 | 27 | 7 | 79 |
+| CPC | 28 | 21 | 7 | 76 |
+
+- Les 14 pages manquées sont toutes des pages scannées (Colorado, Dari
+  Couspate, HPS, Maghreb Steel, et la p. 28 d'ALM). Sur les pages qui ont du
+  texte, aucune page d'état n'est manquée.
+- Le défaut est la précision : 79 pages de bilan repérées à tort pour 27
+  justes, 76 pages de CPC pour 21. Causes (classement approximatif, par le
+  premier critère qui s'applique) :
+  - bilan : page consolidée dont « CONSOLID » est hors des 10 premières
+    lignes 29 ; masses CGNC seules (tableaux annexes, rapport de gestion) 21 ;
+    mots « BILAN » et « ACTIF »/« PASSIF » n'importe où sur la page 29 ;
+  - CPC : page consolidée hors titre 31 ; « PRODUITS ET » et « CHARGES »
+    n'importe où (sommaires, commentaires) 35 ; libellés d'exploitation CGNC
+    seuls 10.
+- Aujourd'hui, ces faux repérages sont presque sans effet sur les chiffres :
+  le total de l'actif exige la structure brut − amortissements = net et le
+  reste est ancré sur sa page. Disway est l'exception : un passif consolidé
+  pris faute de reconnaître le libellé du passif social.
+
+### Cimar 2025 : cause de la hausse de 64 % du bilan
+
+- Rapport de gestion (p. 40) : au 30 juin 2025, Ciments du Maroc a finalisé
+  l'acquisition de 62,62 % d'Asment de Témara et de 99,99 % de Grabemaro.
+- Bilan (p. 46) : titres de participation nets 797 M → 3 210 M DH
+  (+ 2 413 M) ; dettes de financement 0 → 2 369 M DH (« autres dettes de
+  financement ») ; capitaux propres 3 198 M → 3 574 M.
+- Tableau de financement (p. 48) : acquisitions et augmentations
+  d'immobilisations 2 707 M DH (192 M en 2024).
+- La hausse du total (+ 3 086 M) s'explique par l'acquisition, financée par
+  emprunt. Le doute de l'évaluation v0.4 est levé par le rapport lui-même.

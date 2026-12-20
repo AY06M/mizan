@@ -13,7 +13,10 @@ son libellé (jamais ailleurs : années, numéros de page) :
 - entre les deux : ambigu, on ne devine pas ;
 - un nombre écrit sans séparateur de milliers (« 3259293 ») est un montant ;
 - un mot qui n'a pas la forme d'un montant (« 507,992 », décimales collées
-  au montant suivant) rend la ligne ambiguë.
+  au montant suivant) rend la ligne ambiguë ;
+- un tiret isolé devant un montant : écart inférieur à la largeur d'un
+  chiffre, c'est le signe moins du montant ; écart supérieur à deux largeurs,
+  c'est le tiret d'une cellule vide ; entre les deux, ambigu.
 Quand l'en-tête de la page donne une date de clôture par colonne
 (« 31/12/2020 31/12/2019 31/12/2018 »), chaque montant reçoit l'année de la
 colonne sur laquelle il est aligné.
@@ -33,6 +36,8 @@ AMBIGU = "ambigu"
 REGLE_POSITION = "séparation par position"
 REGLE_SANS_SEPARATEURS = "sans séparateurs"
 REGLE_EN_TETE_DATE = "en-tête daté"
+REGLE_SIGNE_DETACHE = "signe détaché"
+REGLE_TIRET_CELLULE_VIDE = "tiret de cellule vide"
 
 _ALPHA_WORD = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 _DASH = {"-", "–", "—", "−"}
@@ -74,9 +79,69 @@ def _rows(words: list[dict], tolerance: float = 3.0) -> list[list[dict]]:
     return [sorted(r, key=lambda w: w["x0"]) for r in rows]
 
 
-def _pieces(zone: list[dict]) -> list[_Piece | None]:
-    """Mots de la zone des montants ; None marque un tiret (colonne vide)."""
-    return [None if w["text"] in _DASH else _Piece(w["text"], w["x0"], w["x1"]) for w in zone]
+def dash_kinds(zone: list[dict], rules: set[str] | None = None) -> list[bool] | str:
+    """Pour chaque tiret isolé suivi d'un nombre : True s'il est le signe de ce nombre.
+
+    Écart inférieur à la largeur d'un chiffre : signe ; supérieur à deux
+    largeurs : tiret de cellule vide ; entre les deux : AMBIGU.
+    """
+    rules = set() if rules is None else rules
+    kinds = []
+    for i, dash in enumerate(zone):
+        if dash["text"][:1] in _DASH and dash["text"][1:2].isdigit():
+            # Tiret et chiffres réunis en un seul mot par pdfplumber : signe collé.
+            rules.add(REGLE_SIGNE_DETACHE)
+            kinds.append(True)
+            continue
+        nxt = zone[i + 1] if i + 1 < len(zone) else None
+        if dash["text"] not in _DASH or nxt is None or not nxt["text"][:1].isdigit():
+            continue
+        width = (nxt["x1"] - nxt["x0"]) / len(nxt["text"])
+        gap = nxt["x0"] - dash["x1"]
+        if gap < _SAME * width:
+            rules.add(REGLE_SIGNE_DETACHE)
+            kinds.append(True)
+        elif gap > _NEXT * width:
+            rules.add(REGLE_TIRET_CELLULE_VIDE)
+            kinds.append(False)
+        else:
+            return AMBIGU
+    return kinds
+
+
+def _pieces(zone: list[dict], rules: set[str] | None = None) -> list[_Piece | None] | str:
+    """Mots de la zone des montants ; None marque un tiret de cellule vide.
+
+    Un tiret isolé suivi d'un nombre est rattaché à ce nombre comme signe moins
+    s'il en est collé (écart inférieur à un chiffre), traité comme cellule vide
+    s'il est dans sa propre colonne (plus de deux chiffres), sinon AMBIGU.
+    """
+    rules = set() if rules is None else rules
+    pieces: list[_Piece | None] = []
+    sign: dict | None = None  # tiret qui attend de savoir s'il est un signe
+    for w in zone:
+        if w["text"] in _DASH:
+            if sign is not None:
+                pieces.append(None)
+            sign = w
+            continue
+        if sign is not None:
+            width = (w["x1"] - w["x0"]) / len(w["text"])
+            gap = w["x0"] - sign["x1"]
+            if w["text"][0].isdigit() and gap < _SAME * width:
+                rules.add(REGLE_SIGNE_DETACHE)
+                pieces.append(_Piece("-" + w["text"], sign["x0"], w["x1"]))
+                sign = None
+                continue
+            if gap <= _NEXT * width:
+                return AMBIGU
+            rules.add(REGLE_TIRET_CELLULE_VIDE)
+            pieces.append(None)
+            sign = None
+        pieces.append(_Piece(w["text"], w["x0"], w["x1"]))
+    if sign is not None:
+        pieces.append(None)
+    return pieces
 
 
 def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | str:
@@ -102,7 +167,10 @@ def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | s
         current.clear()
         return True
 
-    for piece in _pieces(zone):
+    pieces = _pieces(zone, rules)
+    if pieces == AMBIGU:
+        return AMBIGU
+    for piece in pieces:
         if piece is None:
             if not close():
                 return AMBIGU
@@ -177,9 +245,31 @@ class PositionReader:
         """
         return read_line(self.rows(page), label, zone_digits, rules)
 
+    def dashes(self, page: int, label: re.Pattern, zone_digits: str,
+               rules: set[str] | None = None) -> list[bool] | str:
+        """Sens des tirets isolés de la ligne de ce libellé (voir dash_kinds), ou AMBIGU."""
+        found = _find_zone(self.rows(page), label, zone_digits)
+        return AMBIGU if found is None else dash_kinds(found[1], rules)
+
 
 def read_line(rows: list[list[dict]], label: re.Pattern, zone_digits: str,
               rules: set[str] | None = None) -> list[Amount] | str:
+    found = _find_zone(rows, label, zone_digits)
+    if found is None:
+        return AMBIGU
+    index, zone = found
+    amounts = segment(zone, rules)
+    if amounts == AMBIGU:
+        return AMBIGU
+    header = _header_above(rows, index)
+    if header:
+        _assign_years(amounts, header)
+    return amounts
+
+
+def _find_zone(rows: list[list[dict]], label: re.Pattern,
+               zone_digits: str) -> tuple[int, list[dict]] | None:
+    """(indice de la ligne, mots de la zone des montants) du libellé dont les chiffres sont zone_digits."""
     for index, row in enumerate(rows):
         text, starts = "", []
         for w in row:
@@ -195,14 +285,8 @@ def read_line(rows: list[list[dict]], label: re.Pattern, zone_digits: str,
                 zone.append(w)
             if not zone or digits("".join(w["text"] for w in zone)) != zone_digits:
                 continue
-            amounts = segment(zone, rules)
-            if amounts == AMBIGU:
-                return AMBIGU
-            header = _header_above(rows, index)
-            if header:
-                _assign_years(amounts, header)
-            return amounts
-    return AMBIGU
+            return index, zone
+    return None
 
 
 def _header_above(rows: list[list[dict]], index: int) -> list[dict] | None:

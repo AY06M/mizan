@@ -100,3 +100,36 @@ def test_rules_are_reported():
     rules = set()
     read_line([MT_HEADER, MT_RN_CPC], _NET_INCOME_CPC, "624841932592936300721", rules)
     assert rules == {"sans séparateurs"}   # l'en-tête daté est noté par l'extraction
+
+
+# Cimar 2025, p. 47 : colonne (2) négative, tiret séparé du montant par 1,6 pt (chiffre : 3,7 pt).
+CIMAR_RN_CPC = _row(
+    "XII@645.2-650.8 RÉSULTAT@657.7-689.3 NET@691.0-703.5 (XI-XII)@705.2-726.6 "
+    "1@893.0-896.7 245@898.3-909.2 682@910.8-921.7 101,94@923.3-943.1 "
+    "-@978.1-980.2 3@981.9-985.5 007@987.1-998.0 221,79@999.6-1019.4 "
+    "1@1040.3-1044.0 242@1045.6-1056.5 674@1058.1-1069.0 880,15@1070.6-1090.3 "
+    "899@1116.4-1127.3 492@1128.9-1139.8 066,58@1141.4-1161.2",
+    top=500)
+
+
+def test_cimar_detached_sign_is_negative():
+    rules = set()
+    amounts = read_line([CIMAR_RN_CPC], _NET_INCOME_CPC,
+                        "124568210194300722179124267488015" + "89949206658", rules)
+    values = [a.value for a in amounts]
+    assert values == [1_245_682_101.94, -3_007_221.79, 1_242_674_880.15, 899_492_066.58]
+    assert abs(values[0] + values[1] - values[2]) < 0.01
+    assert rules == {"signe détaché"}
+
+
+def test_empty_cell_dash_before_an_amount():
+    """Tiret dans sa propre colonne (écart > deux chiffres) suivi d'un montant : cellule vide."""
+    rules = set()
+    zone = [_w("-", 0, 3), _w("-", 60, 63), _w("70", 100, 110), _w("171", 112, 127), _w("925,75", 129, 159)]
+    assert [a.value for a in segment(zone, rules)] == [70_171_925.75]
+    assert rules == {"tiret de cellule vide"}
+
+
+def test_dash_between_one_and_two_digits_is_ambiguous():
+    zone = [_w("-", 0, 3), _w("12", 10.5, 20.5), _w("345,67", 22.5, 52.5)]   # chiffre 5, écart 7,5
+    assert segment(zone) == AMBIGU
