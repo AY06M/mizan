@@ -290,3 +290,73 @@ contrôles du résultat net).
   confirmé par l'avis d'assemblée générale de juin 2024, source externe,
   sans ouverture du PDF.
 - README : section Évaluation mise à jour avec le tableau des versions.
+
+## 2026-12-17 — v0.4-A : corrections connues et diagnostics (jeu de développement)
+
+### Corrections
+
+- **Séparateurs de milliers** : U+2009 (espace fine, Microdata 2024) et
+  U+2007 (espace tabulaire) sont acceptés, avec un test unitaire pour
+  chacun. Microdata se lit désormais dans le texte brut (pypdfium2), avec
+  les mêmes chiffres qu'au test v0.3 (avant : relecture par position).
+- **Colonne lecture** : trois valeurs, « pypdfium2 », « pdfplumber mise en
+  page » (relecture de la page) et « pdfplumber positions » (relecture d'une
+  ligne d'après la position des mots).
+- **Colonnes du CPC de Microdata** : règle non implémentée.
+  - Elle était prévue pour un CPC dont les colonnes (1) et (2) seraient à
+    zéro sur tout le tableau. L'image des pages 23-24 montre que ce n'est
+    pas le cas.
+  - La colonne (1) est remplie sur les lignes de détail et les totaux
+    (« Ventes de marchandises » 877 635 517,41 ; « Total I » 903 614 170,23
+    = 903 614 170,23 + 0,00). La colonne (2) est à 0,00 partout.
+  - Seules les lignes de résultat (III, VI, VII, X, XI, XIII, XIV, XV, XVI)
+    ont 0,00 en (1) et en (2), dans des cellules grisées, comme les cases
+    hachurées du modèle.
+  - La condition « toutes les lignes » n'étant pas remplie, aucune donnée
+    réelle ne justifie la règle ; l'ÉCHEC reste. Décision à prendre (voir
+    la proposition ci-dessous).
+
+### Diagnostics (sans correction)
+
+- **Microdata 2024, résultat net du bilan introuvable** :
+  - le passif (p. 21) écrit « Résultats net de l'exercice (2) 67 814 205,42
+    57 202 808,65 », avec un « s » à « Résultats » ;
+  - le motif n'accepte que « résultat net de l'exercice ».
+  - Proposition : accepter « résultats? nets? de l'exercice ». « Résultats
+    nets en instance d'affectation » reste exclu (pas de « de
+    l'exercice »). Une seule société pour l'instant : à marquer « à
+    confirmer » dans la traçabilité.
+- **Maghreb Steel 2025, aucune page repérée** : **scan partiel**.
+  - Moyenne de 807 caractères par page (au-dessus du seuil de 200), mais 89
+    pages sur 141 sous 200 caractères.
+  - La p. 53 (« A. COMPTES ANNUELS SOCIAUX ») ouvre une suite de pages 54 à
+    75 à 31 caractères chacune : seulement l'en-tête « MAGHREB STEEL
+    FINANCIER 2025 ».
+  - Les images montrent le rapport des commissaires aux comptes, puis le
+    bilan, le CPC, l'ESG, le tableau de financement et les états A1 à A3,
+    tous scannés avec le tampon « pour identification ».
+  - Ce ne sont ni des libellés non reconnus ni des comptes consolidés
+    seulement.
+  - Même cas que HPS 2024 (pages 82 à 116) : deux sociétés.
+- **Proposition commune (scan partiel)** : quand aucune page d'état n'est
+  repérée, chercher une suite d'au moins 5 pages consécutives sous 200
+  caractères. Si elle existe, donner au rapport le statut « états scannés :
+  lecture par l'image nécessaire », avec les pages concernées. Seuil à
+  calibrer sur HPS et Maghreb Steel.
+- **Proposition pour les colonnes du CPC** : ne faire le contrôle (1) + (2)
+  = (3) que sur les lignes où (1) ou (2) est non nul. Si toutes les lignes de
+  résultat ont (1) = (2) = 0 alors que (3) est rempli, le contrôle devient
+  « non vérifiable (colonnes non détaillées sur les lignes de résultat) ».
+  On pourrait aussi vérifier la ligne « Total I » à la place. Vue chez une
+  seule société.
+
+### Non-régression
+
+- 16 rapports de dev de la v0.3 : 0 écart sur les chiffres, les statuts, les
+  unités et les contrôles face à `eval/resultats_v0.3B.csv`. Seuls 15
+  libellés de lecture changent : « pdfplumber » devient « pdfplumber
+  positions » (9 chiffres : Akdital, Maroc Telecom, SBM) ou « pdfplumber
+  mise en page » (6 chiffres : Lesieur Cristal, Stokvis).
+- Jeu de développement (18) : actif = passif 15/18 ; résultat net 14/18 ;
+  actif N-1 15/18 ; résultat net N-1 14/18. Résultats :
+  `eval/resultats_v0.4A.csv`.

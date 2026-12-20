@@ -158,6 +158,8 @@ Les règles sont écrites sur le jeu de développement. Le jeu de test est scell
 | v0.2 | test, 6 nouveaux rapports | 6 | 5/6 | 4/6 |
 | v0.3 | test, 6 nouveaux rapports | 6 | 5/6 | 4/6 |
 
+Sur les 6 nouveaux rapports, la v0.3 n'améliore pas les deux contrôles principaux par rapport à la v0.2. Elle ajoute les contrôles N-1 et remplace un ÉCHEC trompeur (Microdata, chiffre pris hors des états) par "non vérifiable".
+
 Les 9 rapports conservés avaient tous réussi en v0.2 : ils mesurent la non-régression, pas la généralisation, qui se lit sur les 6 nouveaux rapports. En v0.2, une erreur silencieuse avait été trouvée (Maroc Telecom : unité en KDH et colonne N-1) ; elle a motivé l'ajout de la détection d'unité et des contrôles N-1. Aucun faux « OK » constaté en v0.3 : unités et ordres de grandeur vérifiés, et la seule valeur douteuse (résultat net 2023 de TotalEnergies Marketing Maroc, en baisse de 88 %) est confirmée par une source externe.
 
 **Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.

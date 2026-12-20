@@ -50,6 +50,11 @@ _NET_INCOME_CPC = re.compile(
     r"|r[ée]sultat\s+net\s*\(\s*(?:XI|XIV|total)[^)]*\)",
     re.IGNORECASE,
 )
+# Méthodes de lecture enregistrées avec chaque chiffre.
+LECTURE_RAPIDE = "pypdfium2"
+LECTURE_MISE_EN_PAGE = "pdfplumber mise en page"
+LECTURE_POSITIONS = "pdfplumber positions"
+
 # Un « mot » d'au moins deux lettres marque la fin de la zone de montants d'un libellé.
 _WORD = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 
@@ -64,7 +69,7 @@ class Value:
     line: str
     unite: str = ""  # unité dans laquelle le chiffre était écrit (vide : non converti)
     facteur: float = 1.0  # multiplicateur appliqué pour passer en dirhams
-    lecture: str = ""  # méthode de lecture du texte : « pypdfium2 » ou « pdfplumber »
+    lecture: str = ""  # « pypdfium2 », « pdfplumber mise en page » ou « pdfplumber positions »
     regles: str = ""  # règles de lecture des montants appliquées (positions.py), séparées par « ; »
 
 
@@ -122,7 +127,7 @@ def _read_zone(line: str, match: re.Match, page: int, reader: PositionReader | N
     values = find_amounts(zone)
     if reader is None or not digits(zone) or is_clean_zone(zone):
         return values, [None] * len(values)
-    trace.lecture = "pdfplumber"
+    trace.lecture = LECTURE_POSITIONS
     amounts = reader.amounts(page, match.re, digits(zone), trace.regles)
     if amounts == AMBIGU:
         trace.regles.add("séparation ambiguë")
@@ -182,12 +187,12 @@ def extract_figures(pages: list[str], where: StatementPages,
 
     reader, s'il est fourni, sert à relire d'après la position des mots les
     lignes dont les montants sont ambigus dans le texte brut. lecture donne,
-    par page, la méthode qui a produit le texte (par défaut « pypdfium2 »).
+    par page, la méthode qui a produit le texte (par défaut LECTURE_RAPIDE).
     """
     lecture = lecture or {}
 
     def trace(page: int) -> _Trace:
-        return _Trace(lecture.get(page, "pypdfium2"), set())
+        return _Trace(lecture.get(page, LECTURE_RAPIDE), set())
 
     figures = Figures()
     actifs: list[Value] = []

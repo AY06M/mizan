@@ -16,6 +16,8 @@ from mizan.amounts import find_amounts, parse_amount
         ("(1 234,56)", -1_234.56),                    # négatif entre parenthèses
         ("672,73", 672.73),
         ("231 277 196", 231_277_196.0),               # entier avec séparateurs
+        ("465\u2009520\u2009462,91", 465_520_462.91),  # espace fine U+2009 (Microdata)
+        ("465\u2007520\u2007462,91", 465_520_462.91),  # espace tabulaire U+2007
     ],
 )
 def test_parse_amount(text, expected):
@@ -53,3 +55,11 @@ def test_find_amounts_ignores_dates_and_years():
 def test_is_clean_zone(zone, clean):
     from mizan.amounts import is_clean_zone
     assert is_clean_zone(zone) is clean
+
+
+def test_thin_space_line_is_clean():
+    """Microdata : une ligne à espaces fines se lit dans le texte brut, sans relecture."""
+    from mizan.amounts import is_clean_zone
+    zone = " 478\u2009670\u2009872,02 13\u2009150\u2009409,11 465\u2009520\u2009462,91 375\u2009148\u2009331,31"
+    assert is_clean_zone(zone) is True
+    assert find_amounts(zone) == pytest.approx([478_670_872.02, 13_150_409.11, 465_520_462.91, 375_148_331.31])

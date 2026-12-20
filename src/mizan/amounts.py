@@ -1,7 +1,7 @@
 """Lecture des montants tels qu'ils sont écrits dans les rapports marocains.
 
 Les rapports utilisent deux conventions pour séparer les milliers :
-    938 308 672,73       (espaces, parfois insécables)
+    938 308 672,73       (espaces, parfois insécables ou fines)
     5.876.223.646,82     (points)
 La virgule sert toujours de séparateur décimal. Une perte peut s'écrire
 -50 266 102,93, −50 266 102,93 (signe moins typographique) ou (50 266 102,93).
@@ -19,8 +19,10 @@ from __future__ import annotations
 
 import re
 
-# Caractères acceptés entre deux groupes de trois chiffres.
-_THOUSANDS = r"[ .  ]"
+# Caractères acceptés entre deux groupes de trois chiffres : espace, point,
+# espace insécable (U+00A0), espace fine insécable (U+202F), espace fine
+# (U+2009, Microdata 2024) et espace tabulaire (U+2007, largeur d'un chiffre).
+_THOUSANDS = "[ .\u00a0\u202f\u2009\u2007]"
 
 _AMOUNT = re.compile(
     r"(?<![\w/.,])"                 # pas collé à un mot, une date ou un autre nombre

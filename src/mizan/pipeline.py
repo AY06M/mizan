@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .checks import ECHEC, NON_VERIFIABLE, OK, CheckResult, run_checks
-from .extract import Figures, extract_figures, report_unit
+from .extract import LECTURE_MISE_EN_PAGE, Figures, extract_figures, report_unit
 from .locate import StatementPages, find_statement_pages, normalize
 from .pdftext import read_page_layout, read_pages
 from .positions import PositionReader
@@ -172,7 +172,7 @@ def analyse_report(path: str | Path, kind: str | None = None) -> ReportResult:
         ]
         for p in useful:
             reread[p - 1] = read_page_layout(path, p)
-        figures2 = extract_figures(reread, where, reader, {p: "pdfplumber" for p in useful})
+        figures2 = extract_figures(reread, where, reader, {p: LECTURE_MISE_EN_PAGE for p in useful})
         checks2 = run_checks(figures2)
         merged = combine(figures, figures2)
         checks3 = run_checks(merged)

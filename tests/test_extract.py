@@ -196,7 +196,7 @@ def test_ambiguous_net_income_is_not_verifiable():
     actif = "BILAN ACTIF\nTOTAL GÉNÉRAL 1 000 000,00 400 000,00 600 000,00 500 000,00\n"
     fig = extract_figures([actif, page], StatementPages(bilan=[1, 2]), _AmbiguousReader())
     assert fig.resultat_net_bilan is not None and fig.resultat_net_bilan.n is None
-    assert fig.resultat_net_bilan.lecture == "pdfplumber"
+    assert fig.resultat_net_bilan.lecture == "pdfplumber positions"
     assert fig.resultat_net_bilan.regles == "séparation ambiguë"
 
 
@@ -241,9 +241,9 @@ def test_trace_of_clean_line_is_fast_text_without_rule():
 
 def test_trace_of_relayout_page():
     fig = extract_figures([BILAN_CTM_2025, CPC_CTM_2025], StatementPages(bilan=[1], cpc=[2]),
-                          lecture={2: "pdfplumber"})
+                          lecture={2: "pdfplumber mise en page"})
     assert fig.total_actif.lecture == "pypdfium2"
-    assert fig.resultat_net_cpc.lecture == "pdfplumber"
+    assert fig.resultat_net_cpc.lecture == "pdfplumber mise en page"
 
 
 def test_trace_of_position_rules_and_dated_header():
@@ -253,5 +253,5 @@ def test_trace_of_position_rules_and_dated_header():
     page = "XVI- RÉSULTAT NET (TOTAL DES PRODUITS-TOTAL DES CHARGES) 6 248 419 3259293 6 300 721\n"
     fig = extract_figures([page], StatementPages(cpc=[1]), reader)
     assert fig.resultat_net_cpc.n1 == pytest.approx(3_259_293)
-    assert fig.resultat_net_cpc.lecture == "pdfplumber"
+    assert fig.resultat_net_cpc.lecture == "pdfplumber positions"
     assert fig.resultat_net_cpc.regles == "en-tête daté ; sans séparateurs"
