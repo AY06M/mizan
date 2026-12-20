@@ -1,0 +1,91 @@
+"""Classifieur de pages : régression logistique sur le texte (TF-IDF).
+
+Modèle choisi à l'étape C (eval/classifieur_pages.md) : un TF-IDF commun
+(mots d'au moins deux lettres, chiffres ignorés, unigrammes et bigrammes,
+min_df = 2, échelle sous-linéaire) et une régression logistique par état
+(bilan actif, bilan passif, CPC), classes équilibrées, C = 1. Le TF-IDF ne
+dépend pas des étiquettes : un seul vectoriseur sert aux trois états, ce qui
+revient exactement aux trois pipelines évalués.
+
+scikit-learn est une dépendance optionnelle (extra [ml]) : ce module ne
+l'importe qu'à l'usage, et lève ClassifierUnavailable s'il manque.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from pathlib import Path
+
+ETATS = ("actif", "passif", "cpc")
+MODELE_PAR_DEFAUT = Path(__file__).resolve().parents[2] / "models" / "pages_tfidf.joblib"
+
+
+class ClassifierUnavailable(RuntimeError):
+    """scikit-learn absent ou modèle introuvable."""
+
+
+def _sklearn():
+    try:
+        import joblib
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.linear_model import LogisticRegression
+    except ImportError as exc:  # pragma: no cover - dépend de l'environnement
+        raise ClassifierUnavailable(
+            "Le repérage par classifieur demande scikit-learn. "
+            "Installez l'extra : pip install -e \".[ml]\""
+        ) from exc
+    return joblib, TfidfVectorizer, LogisticRegression
+
+
+def sans_chiffres(text: str) -> str:
+    """Texte en minuscules, sans accents ni chiffres (prétraitement du TF-IDF)."""
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"\d", " ", text)
+
+
+def nouveau_vectoriseur():
+    _, TfidfVectorizer, _ = _sklearn()
+    return TfidfVectorizer(preprocessor=sans_chiffres, token_pattern=r"(?u)\b[a-z]{2,}\b",
+                           ngram_range=(1, 2), min_df=2, sublinear_tf=True)
+
+
+def nouvelle_logistique():
+    _, _, LogisticRegression = _sklearn()
+    return LogisticRegression(C=1.0, class_weight="balanced", max_iter=5000)
+
+
+class PageClassifier:
+    """Probabilité, pour chaque page, d'être le bilan actif, le bilan passif ou le CPC."""
+
+    def __init__(self, vectorizer, models: dict):
+        self.vectorizer = vectorizer
+        self.models = models
+
+    @classmethod
+    def train(cls, texts: list[str], labels: dict[str, list[int]]) -> "PageClassifier":
+        vectorizer = nouveau_vectoriseur()
+        X = vectorizer.fit_transform(texts)
+        models = {e: nouvelle_logistique().fit(X, labels[e]) for e in ETATS}
+        return cls(vectorizer, models)
+
+    def scores(self, pages: list[str]) -> dict[str, list[float]]:
+        X = self.vectorizer.transform(pages)
+        return {e: [float(p) for p in self.models[e].predict_proba(X)[:, 1]] for e in ETATS}
+
+    def save(self, path: str | Path) -> None:
+        joblib, _, _ = _sklearn()
+        import sklearn
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump({"vectorizer": self.vectorizer, "models": self.models,
+                     "sklearn": sklearn.__version__}, path, compress=3)
+
+    @classmethod
+    def load(cls, path: str | Path | None = None) -> "PageClassifier":
+        joblib, _, _ = _sklearn()
+        path = Path(path or MODELE_PAR_DEFAUT)
+        if not path.is_file():
+            raise ClassifierUnavailable(
+                f"Modèle introuvable : {path}. Régénérez-le : python scripts/train_page_model.py")
+        data = joblib.load(path)
+        return cls(data["vectorizer"], data["models"])

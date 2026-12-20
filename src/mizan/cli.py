@@ -3,6 +3,7 @@
 Exemple :
     mizan analyse data/raw
     mizan analyse data/raw --csv eval/resultats.csv --json eval/resultats.json
+    mizan analyse data/raw --reperage classifieur   (demande l'extra [ml])
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .checks import ECHEC, OK, check_continuite
-from .pipeline import ReportResult, analyse_report, company_key
+from .pipeline import REPERAGE_CLASSIFIEUR, REPERAGE_REGLES, ReportResult, analyse_report, company_key
 
 _ICON = {OK: "OK", ECHEC: "ÉCHEC"}
 
@@ -57,6 +58,18 @@ def _row(r: ReportResult) -> dict:
         row[f"{name}_n1"] = value.n1 if value else None
         row[f"{name}_lecture"] = value.lecture if value else None
         row[f"{name}_regles"] = value.regles if value else None
+    t = r.reperage
+    row["reperage"] = t.mode if t else None
+    row["combinaisons_essayees"] = t.combinaisons if t else None
+    for etat in ("actif", "passif", "cpc"):
+        kept = t.retenues.get(etat) if t else None
+        row[f"page_{etat}_rang"] = kept.rang if kept else None
+        row[f"page_{etat}_probabilite"] = kept.probabilite if kept else None
+    if t:
+        for etat, tried in t.essayees.items():
+            row[f"pages_essayees_{etat}"] = " ; ".join(
+                str(e.page) if e.probabilite is None else f"{e.page} ({e.probabilite:.2f})"
+                for e in tried)
     for c in r.checks:
         row[f"controle: {c.name}"] = c.status
     return row
@@ -88,10 +101,22 @@ def cmd_analyse(args: argparse.Namespace) -> int:
     if not pdfs:
         print(f"Aucun PDF dans {folder}", file=sys.stderr)
         return 1
+    options = {}
+    if args.reperage == REPERAGE_CLASSIFIEUR:
+        from .page_classifier import ClassifierUnavailable, PageClassifier
+        try:
+            options = {"reperage": REPERAGE_CLASSIFIEUR, "classifier": PageClassifier.load()}
+        except ClassifierUnavailable as exc:
+            print(f"Erreur : {exc}", file=sys.stderr)
+            return 2
     results = []
     for pdf in pdfs:
         print(f"Analyse de {pdf.name}…", flush=True)
-        results.append(analyse_report(pdf))
+        try:
+            results.append(analyse_report(pdf, **options))
+        except RuntimeError as exc:  # ClassifierUnavailable : comptes consolidés en mode classifieur
+            print(f"Erreur : {exc}", file=sys.stderr)
+            return 2
     _add_continuity(results)
     _print_table(results)
 
@@ -124,6 +149,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("dossier", help="dossier contenant les rapports PDF")
     p.add_argument("--csv", help="fichier CSV de sortie (séparateur ;)")
     p.add_argument("--json", help="fichier JSON détaillé de sortie")
+    p.add_argument("--reperage", choices=[REPERAGE_REGLES, REPERAGE_CLASSIFIEUR],
+                   default=REPERAGE_REGLES,
+                   help="repérage des pages : règles (par défaut) ou classifieur (extra [ml])")
     p.set_defaults(func=cmd_analyse)
     args = parser.parse_args(argv)
     return args.func(args)

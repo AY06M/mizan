@@ -719,3 +719,78 @@ Mesure du repérage actuel (comptes sociaux), en pages distinctes :
 - L'estimation est un peu optimiste : les variables ont été conçues en
   voyant le dev, et le modèle a été choisi sur cette même validation
   croisée. Seul le jeu de test dira la performance réelle.
+
+## Étape D : classifieur branché dans le pipeline (dev)
+
+- Option `mizan analyse --reperage classifieur` ; les règles restent le mode
+  par défaut. Sans scikit-learn (extra `[ml]`) ou sans modèle, message
+  d'erreur clair. Le classifieur ne repère que les comptes sociaux.
+- Modèle final : `models/pages_tfidf.joblib` (2,2 Mo), entraîné sur les
+  1 768 pages du dev, régénéré par `scripts/train_page_model.py`.
+  Entraîné avec scikit-learn 1.9.1 ; empreinte SHA-256 :
+  `eb2cf05ac543b027d786e9a83a8c832bcd1ffe3206116520b3c2fe1f2056db28`.
+- Mode classifieur :
+  - candidates : pages lisibles (au moins 200 caractères) ;
+  - exclusion conservée des règles : une page dont le titre indique des
+    comptes consolidés n'est jamais candidate ;
+  - pour chaque état (actif, passif, CPC), les 3 pages les mieux classées ;
+  - le CPC est lu avec ses voisines candidates, car le modèle normal tient
+    souvent sur deux pages ;
+  - les contrôles choisissent la combinaison. Ordre de préférence : jeu
+    cohérent, puis nombre de contrôles principaux OK, puis moins d'échecs,
+    puis la plus petite somme des rangs.
+- Sécurité, dans les deux modes :
+  - un jeu est cohérent si actif = passif et si le résultat net du bilan
+    égale celui du CPC, sans aucun échec ;
+  - si plusieurs jeux cohérents donnent des chiffres différents, on préfère
+    celui dont le plus de pages retenues portent en en-tête (10 premières
+    lignes) le nom de l'émetteur (sources.csv) ;
+  - si l'égalité reste, le statut est « non vérifiable : plusieurs jeux
+    d'états cohérents », avec les pages de chaque jeu ;
+  - en mode règles, les jeux comparés sont formés des pages repérées qui
+    portent un total de l'actif, un total du passif ou le résultat net du
+    CPC.
+- Traçabilité : pour chaque état retenu, la page, son rang et sa
+  probabilité ; pages essayées ; nombre de combinaisons ; jeux cohérents.
+  Ces informations figurent dans le CSV et le JSON.
+- Mesure hors pli (`scripts/eval_reperage.py` → `eval/reperage_hors_pli.csv`) :
+  chaque rapport est analysé avec un classifieur entraîné sans sa société.
+
+| Contrôle (22 rapports) | Règles | Classifieur |
+|---|---|---|
+| actif = passif | 17 | 17 |
+| résultat net bilan = CPC | 17 | 17 |
+| actif N-1 = passif N-1 | 17 | 17 |
+| résultat net N-1 | 17 | 17 |
+| combinaisons essayées | 52 | 393 |
+| ambiguïtés | 0 | 0 |
+
+- Mêmes chiffres dans les deux modes pour les 22 rapports.
+- Jet Contractors 2025 :
+  - l'actif consolidé au modèle CGNC (p. 60, sans le mot « consolidé » dans
+    son titre) est classé premier (0,96) ;
+  - les contrôles retiennent la p. 50 (rang 2).
+- Jet Contractors 2024 et Label'Vie : les états sociaux sont classés
+  premiers ; les pages consolidées ne sont pas parmi les 3 premières.
+- Microdata :
+  - les 3 premières pages de l'actif sont 20, 44 (copie) et 26 (DGSM) ;
+  - la copie donne les mêmes chiffres, donc pas d'ambiguïté ;
+  - DGSM (p. 26, 27, 29, 30) ne forme pas un jeu cohérent : ses lignes de
+    total n'ont pas de montants dans le texte, donc l'ambiguïté ne peut pas
+    se produire avec les lecteurs actuels ;
+  - les en-têtes des p. 20, 21 et 23 portent « MICRODATA SA », celles de
+    DGSM non ; le départage aurait choisi les comptes sociaux.
+- Disway :
+  - les règles prennent le passif consolidé p. 18, ce qui donne un échec ;
+  - le classifieur retient la bonne page 29, mais son libellé
+    « TOTAL I+II+III » n'est pas lu, ce qui donne « non vérifiable ».
+  - Le score ne change pas, mais il n'y a plus de faux échec.
+- Colorado : en mode classifieur, aucun bilan n'est lu, donc le statut
+  devient « états scannés » (pages 24-44, 46-56). En mode règles, les
+  fausses pages 7 et 61 bloquaient ce statut.
+- Non-régression du mode règles : 0 écart face à `eval/resultats_v0.4C.csv`
+  (22 rapports, toutes colonnes) ; aucune ambiguïté détectée.
+- La règle d'ambiguïté produit une abstention : elle n'a pas encore été vue
+  sur des données réelles. Le départage par l'en-tête produit un chiffre :
+  il n'a été vérifié que sur les en-têtes de Microdata, sans cas réel de
+  départage.
