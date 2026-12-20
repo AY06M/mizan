@@ -1067,3 +1067,26 @@ Mesure du repérage actuel (comptes sociaux), en pages distinctes :
 - Les combinaisons ne sont plus un avantage du classifieur : le chiffre du
   test (49 contre 146) date d'avant la correction de sécurité. En dev, il
   est maintenant à 124 contre 142 (54 contre 46 sans Risma).
+
+## Critère de choix du moteur de lecture par l'image (étape E1)
+
+Écrit avant tout lancement d'un moteur d'OCR, sur le dev uniquement.
+
+- Vérité terrain : `eval/verite_terrain_scans.csv`, lue sur les images des
+  pages de référence de Dari Couspate, HPS, Maghreb Steel, Colorado et ALM
+  (p. 28). Une valeur n'est acceptée que si les égalités tiennent sur les
+  valeurs transcrites (brut − amortissements = net, actif = passif,
+  bilan = CPC) ; sinon elle est marquée « à revoir ».
+- Moteurs comparés : Tesseract 5 (langue fra) et docTR. Rendu à 300 DPI
+  avec pypdfium2. Les mots et leurs positions passent par le lecteur par
+  position existant (`positions.py`), sans règle nouvelle.
+- **Critère : docTR n'est retenu que s'il lit strictement plus de chiffres
+  exacts que Tesseract ; sinon Tesseract, plus léger.**
+
+**Note pour l'étape d'intégration.** Un chiffre lu par OCR ne pourra donner
+« OK » que si au moins un contrôle arithmétique sur des nombres différents
+passe aussi : brut − amortissements = net, ou la somme des sous-totaux. Une
+erreur systématique de l'OCR (le même chiffre mal lu de la même façon
+partout) tromperait les deux égalités principales : actif = passif et
+résultat du bilan = résultat du CPC, puisque chaque égalité compare deux
+copies du même nombre.
