@@ -433,3 +433,96 @@ contrôles du résultat net).
 - Jeu de développement (18) : actif = passif 15/18 ; résultat net 15/18 ;
   actif N-1 15/18 ; résultat net N-1 15/18. Plus aucun ÉCHEC. Résultats :
   `eval/resultats_v0.4B.csv`.
+
+## Évaluation v0.4 sur le jeu de test (2026-12-20)
+
+### Protocole
+
+- 4 nouveaux rapports ajoutés à `data/sources.csv` (jeu = test), sans les
+  ouvrir, d'après le nom du fichier : AFG 2023, ALM 2025, Colorado 2024,
+  Taqa Morocco 2025.
+- Analyse lancée une seule fois : `mizan analyse data/test --csv
+  eval/test_v0.4.csv --json eval/test_v0.4.json` (19 rapports). Aucun code
+  modifié, rien corrigé.
+- v0.3 (commit 3fc477d) relancée dans un worktree temporaire, sur une copie
+  des 6 rapports neufs seulement. Worktree supprimé ensuite.
+- Les rapports neufs n'ont pas été examinés au-delà du CSV et du JSON
+  produits par l'analyse, pour ne pas les faire passer en développement.
+
+### a) 13 rapports déjà testés en v0.3 : v0.3 → v0.4
+
+- **Aucune régression.** 0 écart sur les chiffres, les pages, les unités,
+  les statuts et les contrôles.
+- Seuls 8 libellés de lecture changent : « pdfplumber » devient « pdfplumber
+  mise en page » (Fenie Brossette et UNIMER, 4 chiffres chacun).
+- Scores : actif = passif 13/13 ; résultat net 13/13 ; actif N-1 13/13 ;
+  résultat net N-1 13/13. Colonnes du CPC : 8 OK, 5 non vérifiables.
+
+### b) 6 rapports neufs : Cimar, Disway, AFG, ALM, Colorado, Taqa Morocco
+
+| Rapport | actif = passif | résultat net | actif N-1 | résultat net N-1 | colonnes CPC |
+|---|---|---|---|---|---|
+| AFG 2023 | OK | OK | OK | OK | non vérif. |
+| ALM 2025 | OK | non vérif. | OK | non vérif. | non vérif. |
+| Cimar 2025 | OK | OK | OK | OK | **ÉCHEC** |
+| Colorado 2024 | non vérif. | non vérif. | non vérif. | non vérif. | non vérif. |
+| Disway 2024 | **ÉCHEC** | OK | **ÉCHEC** | OK | non vérif. |
+| Taqa Morocco 2025 | OK | OK | OK | OK | non vérif. |
+
+- Scores : actif = passif 4/6 ; résultat net 4/6 ; actif N-1 4/6 ;
+  résultat net N-1 4/6.
+- **v0.3 sur les mêmes 6 rapports : résultat identique** (0 écart, y compris
+  les libellés de lecture, tous « pypdfium2 »). La v0.4 n'apporte aucun gain
+  de généralisation sur ce lot ; ses règles ne s'y déclenchent pas.
+
+### Constats (non corrigés, à analyser ensemble)
+
+- **Disway, ÉCHEC actif = passif (N et N-1)** : le total de l'actif est lu
+  p. 28 (« TOTAL GENERAL I+II+III », 1 170 994 480,62). Le total du passif
+  retenu vient de la p. 18 (« TOTAL PASSIF 1 280 910 577,39 »), avant le
+  bilan : vraisemblablement un tableau hors des comptes sociaux. Aucun total
+  du passif n'a été retenu p. 28 ou 29. Le contrôle joue son rôle : l'erreur
+  d'extraction est signalée, pas de faux « OK ».
+- **Cimar, ÉCHEC des colonnes du CPC** : ligne « RÉSULTAT NET (XI-XII)
+  1 245 682 101,94 - 3 007 221,79 1 242 674 880,15 899 492 066,58 ». La
+  colonne (2) est négative (« - 3 007 221,79 », signe séparé par une
+  espace) mais lue positive. Avec le signe, 1 245 682 101,94 − 3 007 221,79
+  = 1 242 674 880,15 : l'égalité tient. Faux ÉCHEC dû à la lecture du signe.
+- **ALM, résultat net du CPC introuvable** : pages CPC repérées 3, 27 et 32,
+  mais aucune ligne de résultat net reconnue. Libellé non vu dans le JSON.
+- **Colorado, aucun chiffre** : pages « bilan » repérées 7 et 61, aucune
+  page CPC, aucun total lu. Statut « analysé » : la règle des scans
+  partiels ne s'applique pas puisqu'un bilan est repéré. Cause inconnue
+  sans examiner le PDF.
+
+### Faux positifs
+
+- Les 19 rapports sont en dirhams, avec des centimes sur chaque ligne lue :
+  cohérent avec des états sociaux en DH.
+- 13 rapports conservés : chiffres identiques à la v0.3, déjà vérifiés
+  (TotalEnergies Marketing Maroc : résultat net 2023 confirmé par une source
+  externe).
+- Rapports neufs, ordres de grandeur plausibles (résultat net / total du
+  bilan entre 5 et 16 %) : AFG 7,9 Md DH / 521 M ; ALM 1,25 Md / 62 M ;
+  Taqa Morocco 11,3 Md / 951 M ; Disway résultat net 67 M.
+- **Doute, Cimar** : total du bilan en hausse de 64 % (4,80 → 7,89 Md DH),
+  résultat net + 38 % (899 M → 1 243 M). Les quatre contrôles passent et la
+  ligne du CPC est cohérente : la lecture semble juste, mais la hausse est
+  forte. À confirmer par une source externe (opération de fusion ou
+  d'apport ?).
+- Aucun faux « OK » constaté.
+
+### Déclenchements des règles (19 rapports)
+
+| Règle | Déclenchements |
+|---|---|
+| en-tête daté | 0 |
+| sans séparateurs | 0 |
+| séparation par position | 0 |
+| libellé pluriel | 0 |
+| colonnes non détaillées | 0 |
+| scans partiels | 0 |
+
+- Modes de lecture des 71 chiffres lus : pypdfium2 63, pdfplumber mise en
+  page 8 (Fenie Brossette, UNIMER), pdfplumber positions 0.
+- Méthode par rapport : 17 « pypdfium2 », 2 « pypdfium2 puis pdfplumber ».

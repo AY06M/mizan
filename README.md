@@ -157,6 +157,10 @@ Les règles sont écrites sur le jeu de développement. Le jeu de test est scell
 | v0.3 | test, 9 rapports conservés | 9 | 9/9 | 9/9 |
 | v0.2 | test, 6 nouveaux rapports | 6 | 5/6 | 4/6 |
 | v0.3 | test, 6 nouveaux rapports | 6 | 5/6 | 4/6 |
+| v0.4 | développement | 18 | 15/18 | 15/18 |
+| v0.4 | test, 13 rapports conservés | 13 | 13/13 | 13/13 |
+| v0.3 | test, 6 nouveaux rapports (2e lot) | 6 | 4/6 | 4/6 |
+| v0.4 | test, 6 nouveaux rapports (2e lot) | 6 | 4/6 | 4/6 |
 
 Sur les 6 nouveaux rapports, la v0.3 n'améliore pas les deux contrôles principaux par rapport à la v0.2. Elle ajoute les contrôles N-1 et remplace un ÉCHEC trompeur (Microdata, chiffre pris hors des états) par "non vérifiable".
 
