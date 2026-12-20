@@ -1090,3 +1090,8 @@ erreur systématique de l'OCR (le même chiffre mal lu de la même façon
 partout) tromperait les deux égalités principales : actif = passif et
 résultat du bilan = résultat du CPC, puisque chaque égalité compare deux
 copies du même nombre.
+
+**Précision du critère (écrite avant la mesure de Tesseract).** La mesure du
+critère est le nombre de chiffres de la vérité terrain lus exactement par le
+lecteur par position (10/48 pour docTR). Les valeurs présentes sur une ligne
+et les erreurs systématiques sont des diagnostics, pas des critères.
