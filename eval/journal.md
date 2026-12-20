@@ -900,3 +900,99 @@ Mesure du repérage actuel (comptes sociaux), en pages distinctes :
    règles ; en mode classifieur, toute différence est expliquée. Ces
    rapports avantagent les règles, puisqu'ils ont été conservés parce que
    les règles les réussissaient.
+
+## Évaluation v0.5 sur le jeu de test : règles contre classifieur
+
+- 6 PDF neufs ajoutés à `data/sources.csv` (jeu = test) d'après leur nom,
+  sans les ouvrir : Addoha 2025, Auto Nejma 2025, Lydec 2024, OCP 2022,
+  Oulmès 2025, S2M 2025. Modèle vérifié avant le lancement : SHA-256
+  `eb2cf05a…56db28`, inchangé.
+- Un seul lancement par mode, aucun code modifié : règles 34 s, classifieur
+  28 s (25 rapports).
+
+### Résultats
+
+| Groupe | Contrôle | v0.4 | Règles v0.5 | Classifieur v0.5 |
+|---|---|---|---|---|
+| 15 conservés | actif = passif | 15 | 14 | 15 |
+| 15 conservés | résultat net | 15 | 14 | 15 |
+| 15 conservés | actif N-1 = passif N-1 | 15 | 14 | 15 |
+| 15 conservés | résultat net N-1 | 15 | 14 | 15 |
+| 10 neufs | actif = passif | — | 4 | 5 |
+| 10 neufs | résultat net | — | 4 | 4 |
+| 10 neufs | actif N-1 = passif N-1 | — | 4 | 5 |
+| 10 neufs | résultat net N-1 | — | 4 | 4 |
+
+- **Régression du mode règles : Risma 2024.**
+  - En v0.4, Risma était OK sur les 4 contrôles. En v0.5, le statut est
+    « non vérifiable : plusieurs jeux d'états cohérents ».
+  - Jeu 1 : actif et passif p. 50, CPC p. 51, total 3 553 360 407,47,
+    résultat 111 006 261,33. Ce sont les chiffres de v0.4.
+  - Jeu 2 : p. 77-78, total général 22 273 132,13, résultat 3 140 574,46.
+    D'après l'ordre de grandeur, ce sont les états d'une autre entité,
+    présentés sous le bandeau du rapport de Risma. Les deux jeux portent ce
+    bandeau en en-tête (2 pages chacun).
+  - C'est un effet de l'étape D : la recherche de jeux cohérents en mode
+    règles. Le mode règles de v0.4 prenait le premier total de l'actif.
+  - L'abstention est juste au sens de la sécurité, mais c'est une
+    régression sur les rapports conservés.
+- **Classifieur, différences avec les règles sur les conservés :**
+  - Risma OK, avec les chiffres de v0.4. Les candidates de l'actif sont
+    p. 50, 71 et 74, à probabilité égale (0,9858) : le TF-IDF ignore les
+    chiffres, et des états au même modèle ont le même texte. La p. 77 n'est
+    pas parmi les 3 premières. **Doute :** le classifieur échappe à
+    l'ambiguïté par la coupure à 3 candidates entre pages à égalité, et non
+    par une preuve.
+  - AFG : le CPC est lu p. 71 (copie des états, en-tête « AFRIQUIA GAZ »)
+    au lieu de la p. 34, avec les mêmes chiffres.
+- **Rapports neufs :**
+  - S2M : le classifieur repère le passif p. 18, que les règles ne
+    repèrent pas (page sans titre dans le texte). D'où actif = passif OK
+    (297 032 298,41) ; le résultat net reste introuvable dans les deux
+    modes.
+  - Addoha : le statut devient « états scannés (pages 76-125) » en mode
+    classifieur ; non vérifiable sans statut en mode règles.
+  - Lydec : actif p. 28 et passif p. 29 repérés dans les deux modes, mais
+    totaux non lus.
+  - OCP 2022 : rien de lu dans les deux modes ; probabilités du
+    classifieur au plus 0,24.
+  - Promopharm et Stroc : états scannés dans les deux modes.
+- **Faux positifs.** Vérification de chaque « OK » d'après le titre et les
+  premières lignes des seules pages retenues : unité en dirhams partout,
+  ordres de grandeur plausibles, comptes sociaux de l'émetteur (titre
+  « comptes sociaux », nom de l'émetteur ou titre d'état CGNC). Aucun faux
+  « OK » constaté. Doutes signalés :
+  - S2M p. 18 : passif sans titre dans le texte. Elle suit la p. 17, sous
+    « 5.1 Comptes sociaux ».
+  - Oulmès : le contrôle des colonnes du CPC est en échec dans les deux
+    modes. La ligne du résultat net a été lue par position. Les 4
+    contrôles principaux sont OK.
+  - Risma (classifieur) : voir ci-dessus.
+- **Compteurs :**
+  - règles de lecture : en mode règles, « séparation par position » 1
+    (Oulmès), « signe détaché » et « séparation ambiguë » 1 (Addoha) ; en
+    mode classifieur, « séparation par position » 1 (Oulmès). Aucune règle
+    « à confirmer » déclenchée (TOTAL I+II+III, libellé pluriel, colonnes
+    non détaillées) ;
+  - exclusions par les termes de consolidation : 38 pages que les règles
+    auraient repérées sans ces termes. Aucune page exclue par les termes
+    n'aurait dépassé 0,5 pour le classifieur (mesure faite après coup, sur
+    le texte et avec le modèle, sans relancer d'analyse) ;
+  - combinaisons essayées : règles 146, classifieur 49 ;
+  - ambiguïtés : règles 1 (Risma), classifieur 0.
+
+### Application du critère
+
+1. Sécurité : aucun faux « OK » constaté, dans aucun mode. Aucun mode
+   n'est invalidé.
+2. 10 rapports neufs : le classifieur a 5 rapports OK contre 4 sur
+   actif = passif, et 4 contre 4 sur le résultat net. Il a donc
+   strictement plus sur l'un sans avoir moins sur l'autre. **Le critère
+   donne : le classifieur devient le mode par défaut.** L'écart tient à un
+   seul rapport (S2M) et à un seul contrôle.
+3. 15 rapports conservés : le mode règles a une régression (Risma), que le
+   critère ne tolère pas. Le mode classifieur n'a que des différences
+   expliquées (Risma OK, AFG même chiffres sur une copie).
+- Le changement du mode par défaut dans le code n'est pas fait : aucun code
+  modifié pendant cette évaluation. Risma est examiné en détail : selon le
+  protocole, il passe en développement et doit être remplacé.

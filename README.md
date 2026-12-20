@@ -168,6 +168,42 @@ Sur les 6 nouveaux rapports, la v0.3 n'améliore pas les deux contrôles princip
 
 Les 9 rapports conservés avaient tous réussi en v0.2 : ils mesurent la non-régression, pas la généralisation, qui se lit sur les 6 nouveaux rapports. En v0.2, une erreur silencieuse avait été trouvée (Maroc Telecom : unité en KDH et colonne N-1) ; elle a motivé l'ajout de la détection d'unité et des contrôles N-1. Aucun faux « OK » constaté en v0.3 : unités et ordres de grandeur vérifiés, et la seule valeur douteuse (résultat net 2023 de TotalEnergies Marketing Maroc, en baisse de 88 %) est confirmée par une source externe.
 
+### Règles ou classifieur (v0.5)
+
+La v0.5 ajoute un repérage des pages par classifieur (régression logistique sur TF-IDF, option `--reperage classifieur`), à côté des règles. Les deux modes ont été lancés une seule fois sur le jeu de test (25 rapports), avec un critère de décision écrit et commité avant le lancement (voir `eval/journal.md`).
+
+**15 rapports conservés** (tous réussis par les règles en v0.4 : ils avantagent les règles)
+
+| Mode | Actif = passif | Résultat net bilan = CPC | Différence avec v0.4 |
+|---|---|---|---|
+| v0.4 (règles) | 15/15 | 15/15 | — |
+| v0.5 règles | 14/15 | 14/15 | Risma : non vérifiable (deux jeux d'états cohérents) |
+| v0.5 classifieur | 15/15 | 15/15 | mêmes chiffres ; AFG : CPC lu sur sa copie (mêmes chiffres) |
+
+**10 rapports neufs** (actif = passif / résultat net bilan = CPC)
+
+| Rapport | Règles | Classifieur |
+|---|---|---|
+| Addoha 2025 | NV / NV | NV / NV (états scannés) |
+| Auto Nejma 2025 | OK / OK | OK / OK |
+| DHO 2025 | OK / OK | OK / OK |
+| Lydec 2024 | NV / NV | NV / NV |
+| Mutandis 2025 | OK / OK | OK / OK |
+| OCP 2022 | NV / NV | NV / NV |
+| Oulmès 2025 | OK / OK | OK / OK |
+| Promopharm 2025 | NV / NV (états scannés) | NV / NV (états scannés) |
+| S2M 2025 | NV / NV | OK / NV |
+| Stroc 2025 | NV / NV (états scannés) | NV / NV (états scannés) |
+| **Total** | **4/10 / 4/10** | **5/10 / 4/10** |
+
+NV : non vérifiable. Les contrôles N-1 suivent les mêmes scores.
+
+Aucun faux "OK" constaté dans aucun mode. Pour chaque OK, l'unité, l'ordre de grandeur et le titre des pages retenues ont été vérifiés : ce sont tous des comptes sociaux de l'émetteur.
+
+**Décision selon le critère écrit avant le test :** le classifieur a strictement plus de rapports OK sur actif = passif (5 contre 4) et autant sur le résultat net (4 contre 4). Il remplit donc la condition pour devenir le mode par défaut.
+
+L'écart tient à un seul rapport (S2M), et sur un seul des deux contrôles. Le mode règles a une régression sur les rapports conservés (Risma), ce que le critère ne tolère pas. C'est une abstention et non un faux chiffre. Le changement du mode par défaut reste à faire.
+
 **Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.
 
 **Trois approches comparées sur les mêmes rapports :**
