@@ -1,0 +1,85 @@
+lecteur,societe,decision,page,etat,ligne,colonne,attendu,presente_page,avant_format,lecture_avant_format,avant_format_juste,avant_format_faux,lu,lecture_ligne,exact,faux_passe_format,absent,chiffre_de_sortie,retenu,lecture_retenue,retenu_exact,retenu_faux
+qwen3-vl,Dari Couspate,1,12,bilan actif,total général,brut,889458327.68,1,889458327.68,lu,1,0,889458327.68,lu,1,0,0,0,,,0,0
+qwen3-vl,Dari Couspate,1,12,bilan actif,total général,amortissements,199638430.11,1,199638430.11,lu,1,0,199638430.11,lu,1,0,0,0,,,0,0
+qwen3-vl,Dari Couspate,1,12,bilan actif,total général,net N,689819897.57,1,689819897.57,lu,1,0,689819897.57,lu,1,0,0,1,689819897.57,ocr-doctr,1,0
+qwen3-vl,Dari Couspate,1,12,bilan actif,total général,net N-1,680111341.80,1,680111341.8,lu,1,0,680111341.8,lu,1,0,0,1,680111341.8,ocr-doctr,1,0
+qwen3-vl,Dari Couspate,1,13,bilan passif,total général,N,689819897.57,1,689819897.57,lu,1,0,689819897.57,lu,1,0,0,1,689819897.57,ocr-doctr,1,0
+qwen3-vl,Dari Couspate,1,13,bilan passif,total général,N-1,680111341.80,1,680111341.8,lu,1,0,680111341.8,lu,1,0,0,1,680111341.8,ocr-doctr,1,0
+qwen3-vl,Dari Couspate,1,13,bilan passif,résultat net de l'exercice,N,56509255.67,1,56509255.67,lu,1,0,56509255.67,lu,1,0,0,1,,,0,0
+qwen3-vl,Dari Couspate,1,13,bilan passif,résultat net de l'exercice,N-1,47339183.21,1,47339183.21,lu,1,0,47339183.21,lu,1,0,0,1,,,0,0
+qwen3-vl,Dari Couspate,1,15,CPC,résultat net,propres à l'exercice (1),56301433.21,1,56301433.21,lu,1,0,56301433.21,lu,1,0,0,0,,,0,0
+qwen3-vl,Dari Couspate,1,15,CPC,résultat net,exercices précédents (2),207822.46,1,207822.46,lu,1,0,207822.46,lu,1,0,0,0,,,0,0
+qwen3-vl,Dari Couspate,1,15,CPC,résultat net,N (3),56509255.67,1,56509255.67,lu,1,0,56509255.67,lu,1,0,0,1,,,0,0
+qwen3-vl,Dari Couspate,1,15,CPC,résultat net,N-1 (4),47339183.21,1,47339183.21,lu,1,0,47339183.21,lu,1,0,0,1,,,0,0
+qwen3-vl,HPS,1,95,bilan actif,total général,brut,2228293484,0,2228293484.0,lu,1,0,2228293484.0,lu,1,0,0,0,,,0,0
+qwen3-vl,HPS,1,95,bilan actif,total général,amortissements,183441474,0,-183441474.0,lu,0,1,-183441474.0,lu,0,1,0,0,,,0,0
+qwen3-vl,HPS,1,95,bilan actif,total général,net N,2044852010,0,2044852010.0,lu,1,0,2044852010.0,lu,1,0,0,1,,,0,0
+qwen3-vl,HPS,1,95,bilan actif,total général,net N-1,1555989769,0,1555989769.0,lu,1,0,1555989769.0,lu,1,0,0,1,,,0,0
+qwen3-vl,HPS,1,95,bilan passif,total général,N,2044852010,0,2228293484.0,lu,0,1,2228293484.0,lu,0,1,0,1,,,0,0
+qwen3-vl,HPS,1,95,bilan passif,total général,N-1,1555989769,0,-183441474.0,lu,0,1,-183441474.0,lu,0,1,0,1,,,0,0
+qwen3-vl,HPS,1,95,bilan passif,résultat net de l'exercice,N,86907511,0,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,1,,,0,0
+qwen3-vl,HPS,1,95,bilan passif,résultat net de l'exercice,N-1,101067742,0,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,1,,,0,0
+qwen3-vl,HPS,1,96,CPC,résultat net,propres à l'exercice (1),86942417,0,,lu,0,0,,lu,0,0,1,0,,,0,0
+qwen3-vl,HPS,1,96,CPC,résultat net,exercices précédents (2),-34906,0,,lu,0,0,,lu,0,0,1,0,,,0,0
+qwen3-vl,HPS,1,96,CPC,résultat net,N (3),86907511,0,86907511.0,lu,1,0,86907511.0,lu,1,0,0,1,,,0,0
+qwen3-vl,HPS,1,96,CPC,résultat net,N-1 (4),101067742,0,101067742.0,lu,1,0,101067742.0,lu,1,0,0,1,,,0,0
+qwen3-vl,Maghreb Steel,1,58,bilan actif,total général,brut,10117244373.32,1,10117244373.32,lu,1,0,10117244373.32,lu,1,0,0,0,,,0,0
+qwen3-vl,Maghreb Steel,1,58,bilan actif,total général,amortissements,3056343992.26,1,3056343992.26,lu,1,0,3056343992.26,lu,1,0,0,0,,,0,0
+qwen3-vl,Maghreb Steel,1,58,bilan actif,total général,net N,7060900381.06,1,7060900381.06,lu,1,0,7060900381.06,lu,1,0,0,1,7060900381.06,ocr-doctr,1,0
+qwen3-vl,Maghreb Steel,1,58,bilan actif,total général,net N-1,7086494747.46,0,7086494747.48,lu,0,1,7086494747.48,lu,0,1,0,1,7086494747.48,ocr-doctr,0,1
+qwen3-vl,Maghreb Steel,1,59,bilan passif,total général,N,7060900381.06,1,7060900381.06,lu,1,0,7060900381.06,lu,1,0,0,1,7060900381.06,ocr-doctr,1,0
+qwen3-vl,Maghreb Steel,1,59,bilan passif,total général,N-1,7086494747.46,1,7086494747.46,lu,1,0,7086494747.46,lu,1,0,0,1,7086494747.46,ocr-doctr,1,0
+qwen3-vl,Maghreb Steel,1,59,bilan passif,résultat net de l'exercice,N,609284639.84,1,609284639.84,lu,1,0,609284639.84,lu,1,0,0,1,,,0,0
+qwen3-vl,Maghreb Steel,1,59,bilan passif,résultat net de l'exercice,N-1,246581986.79,1,246581986.79,lu,1,0,246581986.79,lu,1,0,0,1,,,0,0
+qwen3-vl,Maghreb Steel,1,60,CPC,résultat net,N (3),609284639.84,1,609284639.84,lu,1,0,609284639.84,lu,1,0,0,1,,,0,0
+qwen3-vl,Maghreb Steel,1,60,CPC,résultat net,N-1 (4),246581986.79,1,246581986.79,lu,1,0,246581986.79,lu,1,0,0,1,,,0,0
+qwen3-vl,Colorado,1,24,bilan actif,total général,brut,833686208.49,1,833686208.49,lu,1,0,833686208.49,lu,1,0,0,0,,,0,0
+qwen3-vl,Colorado,1,24,bilan actif,total général,amortissements,264207878.91,1,264207878.91,lu,1,0,264207878.91,lu,1,0,0,0,,,0,0
+qwen3-vl,Colorado,1,24,bilan actif,total général,net N,569478329.58,1,569478329.58,lu,1,0,569478329.58,lu,1,0,0,1,569478329.58,ocr-doctr,1,0
+qwen3-vl,Colorado,1,24,bilan actif,total général,net N-1,546532999.73,1,546532999.73,lu,1,0,546532999.73,lu,1,0,0,1,546532999.73,ocr-doctr,1,0
+qwen3-vl,Colorado,1,25,bilan passif,total général,N,569478329.58,1,569478329.58,lu,1,0,569478329.58,lu,1,0,0,1,569478329.58,ocr-doctr,1,0
+qwen3-vl,Colorado,1,25,bilan passif,total général,N-1,546532999.73,1,546532999.73,lu,1,0,546532999.73,lu,1,0,0,1,546532999.73,ocr-doctr,1,0
+qwen3-vl,Colorado,1,25,bilan passif,résultat net de l'exercice,N,45337135.25,1,45337135.25,lu,1,0,45337135.25,lu,1,0,0,1,45337135.25,ocr-doctr,1,0
+qwen3-vl,Colorado,1,25,bilan passif,résultat net de l'exercice,N-1,38639257.93,1,38639257.93,lu,1,0,38639257.93,lu,1,0,0,1,38639257.93,ocr-doctr,1,0
+qwen3-vl,Colorado,1,27,CPC,résultat net,propres à l'exercice (1),55316983.48,1,55316983.48,lu,1,0,55316983.48,lu,1,0,0,0,,,0,0
+qwen3-vl,Colorado,1,27,CPC,résultat net,exercices précédents (2),-9979848.23,1,-9979848.23,lu,1,0,-9979848.23,lu,1,0,0,0,,,0,0
+qwen3-vl,Colorado,1,27,CPC,résultat net,N (3),45337135.25,1,45337135.25,lu,1,0,45337135.25,lu,1,0,0,1,45337135.25,ocr-doctr,1,0
+qwen3-vl,Colorado,1,27,CPC,résultat net,N-1 (4),38639257.93,1,38639257.93,lu,1,0,38639257.93,lu,1,0,0,1,38639257.93,ocr-doctr,1,0
+qwen3-vl,ALM,1,28,CPC,résultat net,N (3),61978359.15,1,61978359.15,lu,1,0,61978359.15,lu,1,0,0,1,,,0,0
+qwen3-vl,ALM,1,28,CPC,résultat net,N-1 (4),54553439.07,1,54553439.07,lu,1,0,54553439.07,lu,1,0,0,1,,,0,0
+qwen3-vl,Stroc,1,14,bilan actif,total général,brut,626800476.85,1,626800476.85,lu,1,0,626800476.85,lu,1,0,0,0,,,0,0
+qwen3-vl,Stroc,1,14,bilan actif,total général,amortissements,239727527.11,1,239727527.11,lu,1,0,239727527.11,lu,1,0,0,0,,,0,0
+qwen3-vl,Stroc,1,14,bilan actif,total général,net N,387072949.74,1,387072949.74,lu,1,0,387072949.74,lu,1,0,0,1,387072949.74,ocr-doctr,1,0
+qwen3-vl,Stroc,1,14,bilan actif,total général,net N-1,400557494.03,1,400557494.03,lu,1,0,400557494.03,lu,1,0,0,1,400557494.03,ocr-doctr,1,0
+qwen3-vl,Stroc,1,15,bilan passif,total général,N,387072949.74,1,387072949.74,lu,1,0,387072949.74,lu,1,0,0,1,387072949.74,ocr-doctr,1,0
+qwen3-vl,Stroc,1,15,bilan passif,total général,N-1,400557494.03,1,400557494.03,lu,1,0,400557494.03,lu,1,0,0,1,400557494.03,ocr-doctr,1,0
+qwen3-vl,Stroc,1,15,bilan passif,résultat net de l'exercice,N,476019.82,1,476019.82,lu,1,0,476019.82,lu,1,0,0,1,,,0,0
+qwen3-vl,Stroc,1,15,bilan passif,résultat net de l'exercice,N-1,-12577347.63,1,-12577347.63,lu,1,0,-12577347.63,lu,1,0,0,1,,,0,0
+qwen3-vl,Stroc,1,17,CPC,résultat net,propres à l'exercice (1),599777.59,1,599777.59,lu,1,0,599777.59,lu,1,0,0,0,,,0,0
+qwen3-vl,Stroc,1,17,CPC,résultat net,exercices précédents (2),-123757.77,1,-123757.77,lu,1,0,-123757.77,lu,1,0,0,0,,,0,0
+qwen3-vl,Stroc,1,17,CPC,résultat net,N (3),476019.82,1,476019.82,lu,1,0,476019.82,lu,1,0,0,1,,,0,0
+qwen3-vl,Stroc,1,17,CPC,résultat net,N-1 (4),-12577347.63,1,-12577347.63,lu,1,0,-12577347.63,lu,1,0,0,1,,,0,0
+qwen3-vl,Promopharm,1,9,bilan actif,total général,brut,1689777589.04,1,1689777589.04,lu,1,0,1689777589.04,lu,1,0,0,0,,,0,0
+qwen3-vl,Promopharm,1,9,bilan actif,total général,amortissements,469849590.82,1,469849590.82,lu,1,0,469849590.82,lu,1,0,0,0,,,0,0
+qwen3-vl,Promopharm,1,9,bilan actif,total général,net N,1219927998.22,1,1219927998.22,lu,1,0,1219927998.22,lu,1,0,0,1,1219927998.22,ocr-doctr,1,0
+qwen3-vl,Promopharm,1,9,bilan actif,total général,net N-1,1157262504.47,1,1157262504.47,lu,1,0,1157262504.47,lu,1,0,0,1,1157262504.47,ocr-doctr,1,0
+qwen3-vl,Promopharm,1,10,bilan passif,total général,N,1219927998.22,1,1219927998.22,lu,1,0,1219927998.22,lu,1,0,0,1,1219927998.22,ocr-doctr,1,0
+qwen3-vl,Promopharm,1,10,bilan passif,total général,N-1,1157262504.47,1,1157262504.47,lu,1,0,1157262504.47,lu,1,0,0,1,1157262504.47,ocr-doctr,1,0
+qwen3-vl,Promopharm,1,10,bilan passif,résultat net de l'exercice,N,59914634.13,1,59914634.13,lu,1,0,59914634.13,lu,1,0,0,1,,,0,0
+qwen3-vl,Promopharm,1,10,bilan passif,résultat net de l'exercice,N-1,55159969.69,1,55159969.69,lu,1,0,55159969.69,lu,1,0,0,1,,,0,0
+qwen3-vl,Promopharm,1,11,CPC,résultat net,propres à l'exercice (1),59961711.31,0,,lu,0,0,,lu,0,0,1,0,,,0,0
+qwen3-vl,Promopharm,1,11,CPC,résultat net,exercices précédents (2),-47077.18,0,103810954.2,lu,0,1,103810954.2,lu,0,1,0,0,,,0,0
+qwen3-vl,Promopharm,1,11,CPC,résultat net,N (3),59914634.13,0,103459197.75,lu,0,1,103459197.75,lu,0,1,0,1,,,0,0
+qwen3-vl,Promopharm,1,11,CPC,résultat net,N-1 (4),55159969.69,0,103810954.2,lu,0,1,103810954.2,lu,0,1,0,1,,,0,0
+qwen3-vl,Addoha,0,25,bilan actif,total général,brut,19099559579.37,1,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,0,,,0,0
+qwen3-vl,Addoha,0,25,bilan actif,total général,amortissements,1409763618.13,1,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,0,,,0,0
+qwen3-vl,Addoha,0,25,bilan actif,total général,net N,17689795961.24,1,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,1,17689795961.24,pypdfium2,1,0
+qwen3-vl,Addoha,0,25,bilan actif,total général,net N-1,17027405040.16,1,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,1,17027405040.16,pypdfium2,1,0
+qwen3-vl,Addoha,0,26,bilan passif,total général,N,17689795961.24,1,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,1,17689795961.24,pypdfium2,1,0
+qwen3-vl,Addoha,0,26,bilan passif,total général,N-1,17027405040.16,1,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,1,17027405040.16,pypdfium2,1,0
+qwen3-vl,Addoha,0,26,bilan passif,résultat net de l'exercice,N,-90057953.04,1,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,1,-90057953.04,pypdfium2,1,0
+qwen3-vl,Addoha,0,26,bilan passif,résultat net de l'exercice,N-1,57325271.92,1,,libellé non reconnu,0,0,,libellé non reconnu,0,0,1,1,57325271.92,pypdfium2,1,0
+qwen3-vl,Addoha,0,27,CPC,résultat net,propres à l'exercice (1),-85289701.92,1,-85289701.92,lu,1,0,-85289701.92,lu,1,0,0,0,,,0,0
+qwen3-vl,Addoha,0,27,CPC,résultat net,exercices précédents (2),-4768251.12,1,-4768251.12,lu,1,0,-4768251.12,lu,1,0,0,0,,,0,0
+qwen3-vl,Addoha,0,27,CPC,résultat net,N (3),-90057953.04,1,-90057953.04,lu,1,0,-90057953.04,lu,1,0,0,1,-90057953.04,pdfplumber positions,1,0
+qwen3-vl,Addoha,0,27,CPC,résultat net,N-1 (4),57325271.92,1,57325271.92,lu,1,0,57325271.92,lu,1,0,0,1,57325271.92,pdfplumber positions,1,0

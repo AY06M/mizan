@@ -221,3 +221,59 @@ Les égalités vérifiées sur les valeurs transcrites sont : brut − amortisse
 Pour Addoha, la mesure fait lire par docTR l'image des pages, bien qu'elles aient du texte, pour mesurer docTR seul : il n'y lit aucune valeur (8 libellés non reconnus, 4 lignes au format invalide ou ambigu). Dans le pipeline, l'OCR n'est pas déclenché pour Addoha : ses 8 chiffres de sortie sont lus par le texte (pypdfium2 pour 6, pdfplumber par positions pour 2) et sont exacts.
 
 Les autres rapports avec texte n'ont pas de vérité terrain séparée : leurs chiffres sont jugés par les contrôles comptables. **Prévu :** une vérité terrain sur des rapports avec texte, pour la comparaison des approches (voir [cadrage.md](cadrage.md)).
+
+## Trois lecteurs d'images (étape E3, dev, décembre 2026)
+
+Comparaison de trois lecteurs sur les 24 pages de la vérité terrain, sans rien brancher dans le pipeline ni rien lancer sur le test. Le critère a été commité avant toute mesure ([journal](../eval/journal.md), commits 7684f65 et a1baa64) :
+- **docTR**, le lecteur gelé (commit 4378dda), à 300 DPI ;
+- **Granite-Docling 258M** via docling 2.159.1 (révision cfc93c2), sortie DocTags, à 300 DPI ;
+- **Qwen3-VL 8B instruct** via Ollama 0.40.25 (Q4_K_M, empreinte 70e58e37…), à 200 DPI, température 0, seed 0.
+
+Les tableaux obtenus passent par le même lecteur de lignes et les mêmes contrôles de format et de calcul que docTR. Le repérage des pages (150 DPI) reste celui de docTR pour les trois lecteurs. Machine : Intel Core Ultra 7 165H, 64 Go, CPU seul.
+
+**Réserve.** Qwen reçoit une consigne limitée aux lignes utiles (total général, résultat net de l'exercice, résultat avant impôts, impôts sur les résultats, résultat net). Les deux autres lecteurs lisent toute la page. On compare donc le résultat utile à Mizan, pas la qualité de l'OCR en général.
+
+**Réglage de Qwen.** Un premier essai sur une page hors vérité terrain (Cimar p. 46), avec la consigne « chaque ligne du tableau » à 300 DPI, a pris 3 036 s (50 min) pour la page. Le second et seul essai de réglage autorisé, avec la consigne limitée et 200 DPI, a pris 236 s et lu justes les totaux et le résultat net. Ses réglages ont alors été gelés.
+
+| Lecteur | Exactes /72 | Fausses | Absentes | Fausses passant le format | Fausses retenues | Faux OK | Retenues exactes /50 | Contrôles OK /35 | Temps moyen / max par page |
+|---|---|---|---|---|---|---|---|---|---|
+| docTR | 35 | 2 | 35 | 2 | 0 | 0 | 18 | 12 | 6,6 s / 18 s |
+| Granite-Docling | **0** | 0 | 72 | 0 | 0 | 0 | 0 | 2 | 155 s / 311 s (+ 7,5 s de chargement) |
+| Qwen3-VL | **60** | 7 | 5 | 7 | **1** | **1** | 23 | 16 | 384 s / 3 028 s (183 s / 405 s hors pauses) |
+
+Les contrôles OK comptent les 5 contrôles principaux des 7 rapports scannés, hors continuité.
+
+**Diagnostic avant le contrôle de format :**
+- **72 valeurs scannées :** justes 35 (docTR), 0 (Granite-Docling), 60 (Qwen3-VL). Aucune valeur n'est arrêtée par le format chez Qwen : ses 7 fausses sont bien formées.
+- **Addoha (12 valeurs, hors décision) :** justes 0, 0 et 4. Chez Granite-Docling et Qwen, les montants sortent au point décimal (« 19.099.559.579.37 »), que le lecteur de lignes ne sait pas séparer. Dans le pipeline, les 8 chiffres de sortie d'Addoha restent lus par le texte, exacts, quel que soit le lecteur.
+
+**Granite-Docling : 0/72.** Sur la plupart des scans, le modèle repère le tableau mais n'écrit rien dedans (`<otsl></otsl>`). Ailleurs, il s'arrête avant les lignes utiles. Les images reçues ont été contrôlées : même rendu que docTR, lisibles, droites, complètes, en couleur RGB comme la page Cimar qu'il avait lue à l'essai. Le 0/72 est donc dû au lecteur, pas à un défaut d'image.
+
+**Les 7 valeurs fausses de Qwen3-VL :**
+
+| Rapport, valeur | Lue | Vraie | Type | Arrêtée par |
+|---|---|---|---|---|
+| Maghreb Steel, total actif net N-1 | 7 086 494 747,48 | 7 086 494 747,46 | chiffre | **rien** : retenue, et « actif N-1 = passif N-1 » OK car l'écart (0,02) est sous la tolérance de 1 DH |
+| HPS, total actif, amortissements | −183 441 474 | 183 441 474 | signe : tiret décoratif de la cellule lu comme un moins | calcul (brut − amortissements = net) |
+| HPS, total passif N | 2 228 293 484 | 2 044 852 010 | ligne | calcul (actif = passif) |
+| HPS, total passif N-1 | −183 441 474 | 1 555 989 769 | ligne | calcul (actif = passif) |
+| Promopharm, CPC résultat net (2) | 103 810 954,20 | −47 077,18 | ligne et colonne | calcul (bilan = CPC) |
+| Promopharm, CPC résultat net (3) | 103 459 197,75 | 59 914 634,13 | ligne, colonne et chiffre | calcul (bilan = CPC) |
+| Promopharm, CPC résultat net (4) | 103 810 954,20 | 55 159 969,69 | ligne et colonne | calcul (bilan = CPC) |
+
+- **Aucune erreur identique au bilan et au CPC.** Le résultat net de Promopharm est lu juste au bilan et faux au CPC, donc le contrôle bilan = CPC l'arrête.
+- **HPS, total passif :** la moitié passif de la double page est bien transcrite par Qwen. Le lecteur de lignes de Mizan joint les deux moitiés et prend la première ligne « TOTAL GENERAL » de la page, celle de l'actif. Pour le passif, il en garde les deux premières cellules. La règle est la même pour les trois lecteurs.
+- **Promopharm :** Qwen a pris la ligne « RÉSULTAT COURANT » (103 810 954,20 et 103 659 197,75) et répété le libellé en première cellule, ce qui décale les colonnes. Il a aussi mal lu un chiffre (459 au lieu de 659).
+
+**Temps de Qwen3-VL.** La mesure a tourné sur batterie, et le système s'est mis en pause pendant trois pages :
+- **Maghreb Steel p. 60 :** 227 jetons écrits en 2 839 s, contre environ 0,17 s par jeton ailleurs ;
+- **Colorado p. 26 et Stroc p. 14 :** lecture de l'image en 1 652 s et 672 s, contre environ 125 s ailleurs.
+
+Le relevé d'alimentation, lancé toutes les 5 minutes, s'est arrêté pendant ces intervalles. Les temps bruts sont gardés pour le critère. Hors ces trois pages, la moyenne est de 183 s par page.
+
+**Décision selon le critère.** Un lecteur remplace docTR s'il a a) au moins 45/72, b) 0 fausse retenue et aucun faux OK, c) au plus 10 minutes par page en moyenne.
+- **Granite-Docling :** a) non (0/72), b) oui, c) oui (155 s). Il n'est pas retenu.
+- **Qwen3-VL :** a) oui (60/72), b) **non** (1 fausse retenue, 1 faux OK), c) oui (384 s). Il n'est pas retenu.
+- **docTR reste le lecteur d'images de Mizan.**
+
+Résultats détaillés : `eval/e3_granite_docling.csv`, `eval/e3_qwen3_vl.csv` (et `_temps.csv`) ; scripts `scripts/e3_lecteurs.py`, `scripts/e3_docling_worker.py`, `scripts/eval_e3.py`.
