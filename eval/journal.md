@@ -1584,3 +1584,16 @@ Protocole :
 - Mesure unique, en arrière-plan, avec cache et log. Pour chaque lecteur :
   exactes, fausses, absentes ; fausses qui passent le format ; fausses
   retenues ; contrôles OK par rapport ; temps par page.
+
+Complément au critère E3 (après l'essai sur Cimar p. 46, avant tout nouvel
+essai de Qwen) : premier essai de Qwen3-VL sur la page entière, consigne
+« chaque ligne du tableau », 300 DPI : 3 036 s pour la page (deux moitiés,
+1 311 s et 1 724 s, 100 % CPU). Granite-Docling : 328 s pour la page, plus
+392 s de chargement du modèle.
+
+« Qwen a droit à un seul second essai de réglage, sur Cimar p. 46, avec
+une consigne limitée aux lignes utiles et des images à 200 DPI. S'il
+prend au plus 10 minutes pour la page entière et lit justes les totaux
+et le résultat net, ces réglages sont gelés et il est mesuré. Sinon, il
+est éliminé par la condition c). Une mesure pourra alors être faite
+hors décision, pour connaître son niveau de lecture. »
