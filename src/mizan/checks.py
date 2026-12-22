@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .extract import LECTURE_OCR, REGLE_COLONNES_NON_DETAILLEES, Figures, Value
+from .extract import (LECTURE_OCR, LECTURE_QWEN, LECTURES_IMAGE, REGLE_COLONNES_NON_DETAILLEES,
+                      TOL_CENTIME, Figures, Value)
 
 TOLERANCE = 1.0  # écart accepté, en unités de présentation (1 DH, ou 1 KDH pour des milliers)
 
@@ -28,46 +29,73 @@ def _equal(a: float, b: float, facteur: float = 1.0) -> bool:
     return abs(a - b) <= TOLERANCE * facteur
 
 
+def lu_par_image(*values: Value | None) -> bool:
+    """Vrai si un des chiffres est lu par l'image (docTR ou Qwen)."""
+    return any(v is not None and v.lecture in LECTURES_IMAGE for v in values)
+
+
+NOMS_LECTEURS = {LECTURE_OCR: "docTR", LECTURE_QWEN: "Qwen"}
+EGALITE_MIXTE = "égalité entre un chiffre de docTR et un de Qwen"
+
+
+def lecteurs_mixtes(a: Value | None, b: Value | None) -> bool:
+    """Vrai si les deux chiffres sont lus par l'image, l'un par docTR et l'autre par Qwen."""
+    return (a is not None and b is not None and {a.lecture, b.lecture} == {LECTURE_OCR, LECTURE_QWEN})
+
+
 def _pair(name: str, a: Value | None, b: Value | None, attr: str,
           labels: tuple[str, str], missing: str) -> CheckResult:
-    """Compare la même colonne (n ou n1) de deux chiffres."""
+    """Compare la même colonne (n ou n1) de deux chiffres.
+
+    Un chiffre lu par l'image : l'égalité doit tenir au centime ; tout écart non nul,
+    même supérieur à la tolérance, laisse le contrôle non vérifiable, avec l'écart
+    (une lecture fausse ne fait pas un échec du rapport).
+    """
     x = getattr(a, attr) if a is not None else None
     y = getattr(b, attr) if b is not None else None
     if x is None or y is None:
         return CheckResult(name, NON_VERIFIABLE, missing)
     facteur = max(a.facteur, b.facteur)  # un arrondi d'une unité affichée
+    detail = f"{labels[0]} {_fmt(x)} / {labels[1]} {_fmt(y)}"
+    if lecteurs_mixtes(a, b):
+        detail += f" ; {EGALITE_MIXTE} ({labels[0]} : {NOMS_LECTEURS[a.lecture]}, " \
+                  f"{labels[1]} : {NOMS_LECTEURS[b.lecture]})"
+    ecart = abs(x - y)
+    if lu_par_image(a, b) and ecart > TOL_CENTIME * facteur:
+        return CheckResult(name, NON_VERIFIABLE,
+                           f"écart de {_fmt(ecart)} DH, non tenu au centime (chiffre lu par "
+                           f"l'image) ({detail})")
     status = OK if _equal(x, y, facteur) else ECHEC
-    return CheckResult(name, status, f"{labels[0]} {_fmt(x)} / {labels[1]} {_fmt(y)}")
+    return CheckResult(name, status, detail)
 
 
 NON_CONFIRME_OCR = "non vérifiable : lecture OCR non confirmée par un calcul"
 
 
-CONFIRMATION_INDIRECTE = "confirmation indirecte (ligne N confirmée)"
-
-
 def _gate_ocr(result: CheckResult, fig: Figures, key: str, a: Value | None, b: Value | None,
-              attr: str, quoi: str, indirecte: bool = False) -> CheckResult:
+              attr: str, quoi: str) -> CheckResult:
     """Un contrôle qui porte sur un chiffre lu par OCR ne conclut que si un autre calcul
     (fig.ocr_confirmation[key]) confirme la lecture ; sinon il n'est pas vérifiable.
 
-    Un échec non confirmé garde l'écart constaté dans le détail. indirecte : la
-    confirmation porte sur une autre colonne de la même ligne (N pour N-1), et le
-    détail le dit.
+    Un échec non confirmé garde l'écart constaté dans le détail.
     """
     if result.status == NON_VERIFIABLE:
         return result
-    if not any(v is not None and v.lecture == LECTURE_OCR for v in (a, b)):
+    if not any(v is not None and v.lecture in LECTURES_IMAGE for v in (a, b)):
         return result
     if not fig.ocr_confirmation.get(key, False):
+        if key in fig.ocr_ecarts:
+            calcul = "brut − amortissements = net" if key == "bilan" else \
+                "résultat avant impôts − impôts = résultat net"
+            return CheckResult(result.name, NON_VERIFIABLE,
+                               f"{NON_CONFIRME_OCR} : {calcul} ne tient pas au centime "
+                               f"(écart de {_fmt(fig.ocr_ecarts[key])} DH) ({result.detail})")
         if result.status == ECHEC:
             ecart = abs(getattr(a, attr) - getattr(b, attr))
             return CheckResult(result.name, NON_VERIFIABLE,
                                f"{quoi} lus différents de {_fmt(ecart)} DH, lecture OCR non confirmée "
                                f"({result.detail})")
         return CheckResult(result.name, NON_VERIFIABLE, f"{NON_CONFIRME_OCR} ({result.detail})")
-    if indirecte:
-        return CheckResult(result.name, result.status, f"{result.detail} ; {CONFIRMATION_INDIRECTE}")
     return result
 
 
@@ -101,7 +129,7 @@ def check_actif_passif_n1(fig: Figures) -> CheckResult:
     r = _pair("actif N-1 = passif N-1", fig.total_actif, fig.total_passif, "n1",
               ("actif", "passif"), "colonne N-1 du total de l'actif ou du passif introuvable")
     return _gate_ocr(r, fig, "bilan", fig.total_actif, fig.total_passif, "n1",
-                     "actif et passif N-1", indirecte=True)
+                     "actif et passif N-1")
 
 
 def check_resultat_net_n1(fig: Figures) -> CheckResult:
@@ -119,6 +147,10 @@ def check_cpc_colonnes(fig: Figures) -> CheckResult:
         return CheckResult(name, NON_VERIFIABLE,
                            f"{REGLE_COLONNES_NON_DETAILLEES} (règle à confirmer, vue chez une seule société)")
     if fig.cpc_colonnes_ok is None:
+        if fig.cpc_colonnes_ecart is not None and lu_par_image(fig.resultat_net_cpc):
+            return CheckResult(name, NON_VERIFIABLE,
+                               f"(1) + (2) = (3) : écart de {_fmt(fig.cpc_colonnes_ecart)} DH, non tenu "
+                               "au centime (chiffres lus par l'image)")
         return CheckResult(name, NON_VERIFIABLE, "colonnes (1) et (2) non séparées sur cette ligne")
     return CheckResult(name, OK if fig.cpc_colonnes_ok else ECHEC, "(1) + (2) = (3)")
 
@@ -139,17 +171,13 @@ def check_continuite(current: Figures, previous: Figures) -> list[CheckResult]:
     return results
 
 
-MENTION_N1_INDIRECTE = "N-1 : " + CONFIRMATION_INDIRECTE
-
-
 def retenir_confirmes(fig: Figures, checks: list[CheckResult]) -> None:
     """Ne garde, parmi les chiffres lus par OCR, que ceux qu'un calcul ou un contrôle OK
     confirme ; les autres passent dans fig.non_confirmes (colonne par colonne).
 
-    - total de l'actif : brut − amortissements = net sur la ligne (N ; N-1 par
-      confirmation indirecte, mentionnée) ;
-    - total du passif : « actif = passif » OK (N), « actif N-1 = passif N-1 » OK
-      (N-1, confirmation indirecte, mentionnée) ;
+    - total de l'actif : brut − amortissements = net sur la ligne (N) ;
+      « actif N-1 = passif N-1 » OK (N-1 : la colonne N-1 n'a pas de calcul propre) ;
+    - total du passif : « actif = passif » OK (N), « actif N-1 = passif N-1 » OK (N-1) ;
     - résultat net du CPC : résultat avant impôts − impôts = résultat net, ou le
       contrôle du résultat net OK, colonne par colonne ;
     - résultat net du bilan : le contrôle du résultat net OK, colonne par colonne.
@@ -160,18 +188,17 @@ def retenir_confirmes(fig: Figures, checks: list[CheckResult]) -> None:
     ok = {c.name: c.status == OK for c in checks}
     conf = fig.ocr_confirmation
     regles = {
-        "total_actif": ((conf.get("bilan", False), False), (conf.get("bilan", False), True)),
-        "total_passif": ((ok.get("actif = passif", False), False),
-                         (ok.get("actif N-1 = passif N-1", False), True)),
-        "resultat_net_cpc": ((conf.get("resultat_n", False) or ok.get("résultat net bilan = CPC", False), False),
-                             (conf.get("resultat_n1", False)
-                              or ok.get("résultat net N-1 : bilan = CPC", False), False)),
-        "resultat_net_bilan": ((ok.get("résultat net bilan = CPC", False), False),
-                               (ok.get("résultat net N-1 : bilan = CPC", False), False)),
+        "total_actif": (conf.get("bilan", False), ok.get("actif N-1 = passif N-1", False)),
+        "total_passif": (ok.get("actif = passif", False), ok.get("actif N-1 = passif N-1", False)),
+        "resultat_net_cpc": (conf.get("resultat_n", False) or ok.get("résultat net bilan = CPC", False),
+                             conf.get("resultat_n1", False)
+                             or ok.get("résultat net N-1 : bilan = CPC", False)),
+        "resultat_net_bilan": (ok.get("résultat net bilan = CPC", False),
+                               ok.get("résultat net N-1 : bilan = CPC", False)),
     }
-    for nom, ((ok_n, _), (ok_n1, indirect_n1)) in regles.items():
+    for nom, (ok_n, ok_n1) in regles.items():
         v = getattr(fig, nom)
-        if v is None or v.lecture != LECTURE_OCR:
+        if v is None or v.lecture not in LECTURES_IMAGE:
             continue
         for col, confirme in (("n", ok_n), ("n1", ok_n1)):
             valeur = getattr(v, col)
@@ -179,10 +206,8 @@ def retenir_confirmes(fig: Figures, checks: list[CheckResult]) -> None:
                 continue
             fig.non_confirmes.append({"chiffre": nom, "colonne": "N" if col == "n" else "N-1",
                                       "valeur": valeur, "page": v.page, "confiance": v.confiance,
-                                      "ligne": v.line})
+                                      "ligne": v.line, "lecture": v.lecture})
             setattr(v, col, None)
-        if v.n1 is not None and indirect_n1 and MENTION_N1_INDIRECTE not in v.regles:
-            v.regles = " ; ".join(x for x in (v.regles, MENTION_N1_INDIRECTE) if x)
         if v.n is None and v.n1 is None:
             setattr(fig, nom, None)
 

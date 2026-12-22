@@ -92,7 +92,7 @@ pip install -e ".[ocr]" --extra-index-url https://download.pytorch.org/whl/cpu
 set MIZAN_OCR_CACHE=.cache\ocr    # facultatif : garde les pages lues (macOS / Linux : export)
 ```
 
-Sans cet extra, un rapport scanné reste « états scannés : lecture par l'image nécessaire ».
+Sans cet extra, un rapport scanné reste « états scannés : lecture par l'image nécessaire ». Option `--second-lecteur qwen` (désactivée par défaut) : Qwen3-VL 8B, via Ollama, relit les mêmes pages quand docTR laisse un chiffre principal manquant ou non confirmé ; un chiffre de Qwen n'est retenu qu'avec les mêmes confirmations, au centime. Sans Ollama, docTR seul.
 
 ## Limites
 
@@ -104,7 +104,7 @@ Sans cet extra, un rapport scanné reste « états scannés : lecture par l'imag
 
 ## Prévu
 
-- E3 : comparer trois lecteurs d'images (docTR, Granite-Docling, Qwen3-VL) sur les pages scannées.
+- Lecteurs d'images : E3 a comparé docTR, Granite-Docling et Qwen3-VL (docTR conservé) ; E4 essaie Qwen en second lecteur, score de développement à confirmer sur le test.
 - Comparer, sur les mêmes rapports, les règles seules, un LLM seul et le pipeline de Mizan.
 - Autres chiffres clés (chiffre d'affaires, capitaux propres, créances…) et contrôle des sous-totaux.
 - Ratios, variations atypiques, contrôle ESG du quota de femmes administratrices.

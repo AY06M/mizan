@@ -277,3 +277,41 @@ Le relevé d'alimentation, lancé toutes les 5 minutes, s'est arrêté pendant c
 - **docTR reste le lecteur d'images de Mizan.**
 
 Résultats détaillés : `eval/e3_granite_docling.csv`, `eval/e3_qwen3_vl.csv` (et `_temps.csv`) ; scripts `scripts/e3_lecteurs.py`, `scripts/e3_docling_worker.py`, `scripts/eval_e3.py`.
+
+## Qwen en second lecteur (étape E4, dev, décembre 2026)
+
+**Score de développement.** Les corrections de E4 viennent des erreurs vues sur ces mêmes 72 valeurs à l'étape E3. Le score ci-dessous mesure donc ces corrections sur les données qui les ont inspirées ; il reste à confirmer sur le test.
+
+Qwen n'a pas été relancé : ses lectures viennent du cache de E3 (`.cache/e3/qwen3-vl/`, mode « cache seul »), avec la consigne et les réglages gelés.
+
+**Ce qui change dans Mizan :**
+1. **Égalités au centime pour les images.** Si un chiffre est lu par l'image, les égalités (actif = passif, résultat du bilan = résultat du CPC, colonnes du CPC) doivent tenir au centime près : tout écart non nul, même supérieur à 1 DH, laisse le contrôle non vérifiable, avec l'écart affiché (une lecture fausse ne fait pas un échec du rapport). Les calculs de confirmation (brut − amortissements = net, résultat avant impôts − impôts = résultat net) tiennent au centime pour des montants écrits avec centimes. La tolérance de 1 DH reste pour les pages avec texte. Avant ce changement, aucun contrôle OK du dev n'avait d'écart non nul : 0 sur 10 avec des chiffres lus par l'image, 0 sur 80 avec du texte (même résultat dans les deux modes de repérage ; des écarts de calcul en virgule flottante de 10⁻⁷ DH au plus ne comptent pas).
+2. **Double page.** Le total du passif n'est jamais pris dans la moitié qui porte l'actif : celle qui contient au moins deux masses de l'actif du modèle CGNC, ou une ligne « TOTAL GÉNÉRAL » qui respecte brut − amortissements = net. Les moitiés sont reconnues sur la lecture de docTR, puis appliquées aux lignes de Qwen. Chez HPS, le total du passif vient désormais de la moitié droite.
+3. **Libellé répété.** Une première cellule de Qwen qui répète le libellé n'est pas un montant et ne décale pas les colonnes (Promopharm, HPS).
+4. **Actif N-1 lu par l'image.** Il n'est retenu que si « actif N-1 = passif N-1 » est OK : la colonne N-1 n'a pas de calcul propre. La « confirmation indirecte » par la ligne N est supprimée. Le contrôle actif N-1 = passif N-1 reste conditionné au calcul de la ligne N de l'actif.
+5. **Second lecteur** (option `--second-lecteur qwen`, désactivée par défaut). Il est appelé seulement si un chiffre principal manque ou n'est pas confirmé après docTR, et seulement sur les pages d'états déjà lues par l'image.
+   - Un chiffre de docTR confirmé reste.
+   - Pour chaque autre chiffre, Mizan essaie celui de docTR et celui de Qwen. Il garde le jeu qui confirme le plus de colonnes, avec les mêmes confirmations qu'en OCR ; à égalité, celui qui prend le moins à Qwen.
+   - Une égalité entre un chiffre de docTR et un de Qwen est acceptée et tracée comme telle. L'accord des deux lecteurs sur un même chiffre est affiché, mais ne donne pas OK.
+   - Sans Ollama ou sans le modèle, un message le dit et l'analyse se fait avec docTR seul.
+
+**Mesure sur les 7 rapports scannés** (`scripts/eval_e4.py`, `eval/e4_second_lecteur.csv`) :
+
+| | Retenus exacts /50 | Retenus faux | Faux OK | Contrôles OK /35 | Pages envoyées à Qwen |
+|---|---|---|---|---|---|
+| docTR seul (v0.6-C, E3) | 18 | 0 | 0 | 12 | — |
+| docTR seul (E4) | 17 | 0 | 0 | 12 | 0 |
+| docTR + Qwen (E4) | 26 | 0 | 0 | 17 | 13 (Dari 4, HPS 2, Maghreb Steel 3, ALM 1, Promopharm 3) |
+
+**Une valeur fausse retenue avant la règle 4.** Chez Maghreb Steel, Qwen lit le total de l'actif net N-1 7 086 494 747,48 au lieu de ,46. Le contrôle actif N-1 = passif N-1 le refuse au centime (écart de 0,02 DH), mais la confirmation indirecte par la ligne N le retenait : 26 exacts et 1 faux avec Qwen. La règle 4 le laisse de côté. Elle coûte à docTR seul l'actif N-1 de Dari (exact, mais sans passif lu pour le confirmer) : 17 exacts au lieu de 18.
+
+**Par rapport, avec Qwen :**
+- **Dari :** le passif (N et N-1) de Qwen est confirmé par l'actif de docTR (égalité docTR / Qwen). L'actif est aussi lu à l'identique par les deux lecteurs (accord affiché). Le résultat net reste non vérifiable : Qwen ne renvoie pas les lignes résultat avant impôts et impôts, qui le confirmeraient.
+- **Maghreb Steel :** actif et passif N de Qwen, confirmés par actif = passif ; l'actif N-1 faux n'est pas retenu (écart de 0,02 DH avec le passif N-1).
+- **Promopharm :** l'actif de Qwen confirme le passif de docTR (égalité docTR / Qwen). Le résultat net du CPC de Qwen (ligne du résultat courant) est refusé par le contrôle bilan = CPC.
+- **HPS :** rien de plus. L'actif de Qwen porte le tiret lu comme un moins, et le passif N n'a que l'accord des deux lecteurs, sans total de l'actif pour le confirmer.
+- **ALM :** les deux lecteurs lisent le même résultat net du CPC (accord affiché), mais sans calcul de confirmation il reste non vérifiable.
+
+**Non-régression** (dev, 26 rapports, deux modes de repérage) :
+- **Sans second lecteur :** les 19 rapports avec texte sont identiques à la version précédente. Sur les 7 rapports lus par l'image, aucun statut de contrôle ne change et aucun contrôle OK n'est perdu à cause des égalités au centime. Les seules différences : la mention « confirmation indirecte » disparaît (Colorado, Stroc), l'actif N-1 de Dari passe en « lu, non confirmé » (règle 4), et les chiffres « lu, non confirmé » indiquent leur lecteur.
+- **Avec le second lecteur :** les rapports avec texte sont identiques ; seuls Dari, Maghreb Steel et Promopharm changent.

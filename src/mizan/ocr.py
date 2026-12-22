@@ -8,7 +8,8 @@ Chaque mot lu garde sa position, ramenée en points PDF comme pour pdfplumber,
 et la confiance donnée par docTR. Les lignes sont formées par recouvrement
 vertical des mots. Une page plus large que haute (double page) est coupée en
 deux moitiés, lues séparément : les lignes de la moitié gauche précèdent
-celles de la moitié droite.
+celles de la moitié droite, et chaque mot garde sa moitié (clé « moitie », 0 à
+gauche, 1 à droite).
 
 Libellés (texte OCR seulement) : comparaison approximative, après la table des
 confusions classiques de l'OCR, avec un seuil fixé avant la mesure (journal,
@@ -120,8 +121,8 @@ def _regroupe(rows: list[list[dict]], milieu: float | None) -> list[list[dict]]:
     words = [w for row in rows for w in row]
     if milieu is None:
         return rows_from_words(words)
-    gauche = [w for w in words if (w["x0"] + w["x1"]) / 2 < milieu]
-    droite = [w for w in words if (w["x0"] + w["x1"]) / 2 >= milieu]
+    gauche = [{**w, "moitie": 0} for w in words if (w["x0"] + w["x1"]) / 2 < milieu]
+    droite = [{**w, "moitie": 1} for w in words if (w["x0"] + w["x1"]) / 2 >= milieu]
     return rows_from_words(gauche) + rows_from_words(droite)
 
 
@@ -166,7 +167,7 @@ def read_page(pdf_path: str | Path, page: int, dpi: int) -> list[list[dict]]:
     halves = [(0, W)] if W <= _RAPPORT_DOUBLE_PAGE * H else [(0, W // 2), (W // 2, W)]
     scale = dpi / 72
     rows: list[list[dict]] = []
-    for x_start, x_end in halves:
+    for index, (x_start, x_end) in enumerate(halves):
         part = image.crop((x_start, 0, x_end, H))
         result = _modele()([np.array(part)]).pages[0]
         w, h = part.size
@@ -181,6 +182,8 @@ def read_page(pdf_path: str | Path, page: int, dpi: int) -> list[list[dict]]:
                         "top": y0 * h / scale, "bottom": y1 * h / scale,
                         "confiance": float(word.confidence),
                     })
+                    if len(halves) > 1:
+                        words[-1]["moitie"] = index
         rows.extend(rows_from_words(words))
     _CACHE[key] = rows
     TEMPS[key] = round(time.perf_counter() - t0, 2)

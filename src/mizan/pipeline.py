@@ -8,14 +8,17 @@ La lecture de l'image de la page viendra comme troisième tentative.
 
 from __future__ import annotations
 
+import copy
 import csv
+import itertools
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from .checks import ECHEC, NON_VERIFIABLE, OK, CheckResult, retenir_confirmes, run_checks
-from .extract import LECTURE_MISE_EN_PAGE, LECTURE_OCR, Figures, extract_figures, report_unit
+from .checks import EGALITE_MIXTE, ECHEC, NON_VERIFIABLE, OK, CheckResult, retenir_confirmes, run_checks
+from .extract import (LECTURE_MISE_EN_PAGE, LECTURE_OCR, LECTURE_QWEN, TOL_CENTIME, Figures,
+                      extract_figures, moities_actif_de, report_unit)
 from .locate import StatementPages, classify_page, find_statement_pages, normalize
 from .pdftext import read_pages
 from .positions import PositionReader
@@ -62,6 +65,26 @@ OCR_SANS_OK = "lecture par l'image sans contrôle principal OK"
 # Lignes du haut de page lues comme en-tête (même convention que classify_page).
 LIGNES_EN_TETE = 10
 
+# Second lecteur d'images (étape E4), désactivé par défaut.
+SECOND_QWEN = "qwen"
+FIGURES_PRINCIPALES = ("total_actif", "total_passif", "resultat_net_bilan", "resultat_net_cpc")
+ACCORD_NON_PROBANT = "accord des deux lecteurs : affiché, ne vaut pas confirmation"
+
+
+@dataclass
+class SecondLecteur:
+    """Traçabilité du second lecteur : appel, pages, chiffres retenus, égalités, accords."""
+
+    lecteur: str
+    appele: bool = False
+    raison: str = ""
+    pages_envoyees: list[int] = field(default_factory=list)
+    pages_lues: list[int] = field(default_factory=list)
+    message: str = ""  # indisponibilité d'Ollama, pages absentes du cache
+    retenus: list[str] = field(default_factory=list)  # chiffres retenus lus par le second lecteur
+    egalites_mixtes: list[str] = field(default_factory=list)  # contrôles OK entre docTR et Qwen
+    accords: list[str] = field(default_factory=list)  # même chiffre lu par les deux lecteurs
+
 
 @dataclass
 class PageEssayee:
@@ -98,6 +121,7 @@ class ReportResult:
     statut: str = ANALYSE
     unite: str | None = None
     reperage: Reperage | None = None
+    second_lecteur: SecondLecteur | None = None
 
 
 def parse_filename(path: Path) -> tuple[str, int | None]:
@@ -201,6 +225,11 @@ def combine(first: Figures, second: Figures) -> Figures:
         resultat_net_cpc=income.resultat_net_cpc,
         cpc_colonnes_ok=income.cpc_colonnes_ok,
         cpc_colonnes_non_detaillees=income.cpc_colonnes_non_detaillees,
+        cpc_colonnes_ecart=income.cpc_colonnes_ecart,
+        ocr_ecarts={k: v for k, v in (
+            ("bilan", balance.ocr_ecarts.get("bilan")),
+            ("resultat_n", income.ocr_ecarts.get("resultat_n")),
+            ("resultat_n1", income.ocr_ecarts.get("resultat_n1"))) if v is not None},
         ocr_confirmation={k: v for k, v in (
             ("bilan", balance.ocr_confirmation.get("bilan")),
             ("resultat_n", income.ocr_confirmation.get("resultat_n")),
@@ -411,11 +440,14 @@ def _ambiguous_result(base: dict, statut_detail: list[str], reperage: Reperage) 
 
 
 def analyse_report(path: str | Path, kind: str | None = None,
-                   reperage: str = REPERAGE_CLASSIFIEUR, classifier=None) -> ReportResult:
+                   reperage: str = REPERAGE_CLASSIFIEUR, classifier=None,
+                   second_lecteur: str | None = None) -> ReportResult:
     """Analyse un rapport.
 
     reperage : « classifieur » (par défaut depuis la v0.5) ou « regles ». classifier : un
-    PageClassifier déjà chargé (sinon le modèle de models/ est chargé).
+    PageClassifier déjà chargé (sinon le modèle de models/ est chargé). second_lecteur :
+    « qwen » pour relire avec Qwen les pages d'états lues par docTR quand un chiffre
+    principal manque ou n'est pas confirmé (désactivé par défaut).
     """
     path = Path(path)
     societe, annee, source_kind = identify(path)
@@ -445,8 +477,139 @@ def analyse_report(path: str | Path, kind: str | None = None,
     out.reperage.ocr_pages = sorted(ocr & (set(out.pages.bilan) | set(out.pages.cpc)))
     if out.statut == ANALYSE and not any(out.checks[i].status == OK for i in _PRINCIPAUX):
         out.statut = ocr_status(out, sorted(ocr))
+    brut = copy.deepcopy(out.figures)
     retenir_confirmes(out.figures, out.checks)
+    if second_lecteur == SECOND_QWEN:
+        _second_lecteur(path, pages_ocr, out, brut)
     return out
+
+
+def _manquants(fig: Figures) -> list[str]:
+    """Colonnes des chiffres principaux absentes (non lues, ou écartées faute de confirmation)."""
+    out = []
+    for nom in FIGURES_PRINCIPALES:
+        v = getattr(fig, nom)
+        for col, lab in (("n", "N"), ("n1", "N-1")):
+            if v is None or getattr(v, col) is None:
+                out.append(f"{nom} {lab}")
+    return out
+
+
+def _assemble(choix: dict[str, str | None], sources: dict[str, Figures]) -> Figures:
+    """Jeu de chiffres pris chacun chez un lecteur, avec les confirmations de ce lecteur.
+
+    Le calcul qui confirme l'actif (brut − amortissements = net) suit le total de
+    l'actif ; celui qui confirme le résultat net (résultat avant impôts − impôts) et
+    les colonnes du CPC suivent le résultat net du CPC.
+    """
+    fig = Figures()
+    for nom, src in choix.items():
+        setattr(fig, nom, copy.deepcopy(getattr(sources[src], nom)) if src else None)
+    actif = sources[choix["total_actif"] or "doctr"]
+    cpc = sources[choix["resultat_net_cpc"] or "doctr"]
+    for key, src in (("bilan", actif), ("resultat_n", cpc), ("resultat_n1", cpc)):
+        if key in src.ocr_confirmation:
+            fig.ocr_confirmation[key] = src.ocr_confirmation[key]
+        if key in src.ocr_ecarts:
+            fig.ocr_ecarts[key] = src.ocr_ecarts[key]
+    fig.cpc_colonnes_ok = cpc.cpc_colonnes_ok
+    fig.cpc_colonnes_non_detaillees = cpc.cpc_colonnes_non_detaillees
+    fig.cpc_colonnes_ecart = cpc.cpc_colonnes_ecart
+    fig.unite = report_unit(fig)
+    return fig
+
+
+def _second_lecteur(path: Path, pages: list[str], out: ReportResult, brut: Figures) -> None:
+    """Relit avec Qwen les pages d'états lues par docTR, si un chiffre principal manque.
+
+    Un chiffre de docTR confirmé reste. Pour chaque autre chiffre principal, on
+    essaie le chiffre lu par docTR et celui lu par Qwen : on garde le jeu qui
+    confirme le plus de colonnes avec les mêmes confirmations qu'en OCR (au centime
+    pour des chiffres avec centimes), à égalité celui qui prend le moins à Qwen.
+    Une égalité entre un chiffre de docTR et un de Qwen est acceptée et tracée ;
+    l'accord des deux lecteurs sur un même chiffre est affiché, sans valoir
+    confirmation.
+    """
+    from . import second_lecteur as qwen
+    from .ocr import DPI_EXTRACTION, read_page
+
+    info = SecondLecteur(lecteur=SECOND_QWEN)
+    out.second_lecteur = info
+    manquants = _manquants(out.figures)
+    if not manquants:
+        info.raison = "chiffres principaux tous confirmés après docTR"
+        return
+    etats = out.reperage.ocr_pages if out.reperage else []
+    if not etats:
+        info.raison = "aucune page d'état lue par l'image"
+        return
+    info.appele = True
+    info.raison = "manquants ou non confirmés après docTR : " + ", ".join(manquants)
+    info.pages_envoyees = list(etats)
+    lignes, hors_cache = {}, []
+    for p in etats:
+        try:
+            r = qwen.lire_page(path, p)
+        except qwen.Indisponible as exc:
+            info.message = f"second lecteur indisponible ({exc}) : docTR seul"
+            break
+        if r is None:
+            hors_cache.append(p)
+        else:
+            lignes[p] = r
+    if hors_cache:
+        info.message = f"pages absentes du cache, non lues : {_ranges(hors_cache)}"
+    info.pages_lues = sorted(lignes)
+    if not lignes:
+        return
+    doctr = {p: read_page(path, p, DPI_EXTRACTION) for p in etats}
+    reader = PositionReader(path)
+    try:
+        fq = extract_figures(pages, out.pages, reader, {p: LECTURE_QWEN for p in lignes},
+                             {**doctr, **lignes}, {p: moities_actif_de(doctr[p]) for p in lignes})
+    finally:
+        reader.close()
+
+    sources = {"doctr": brut, "qwen": fq}
+    choix: dict[str, list[str | None]] = {}
+    for nom in FIGURES_PRINCIPALES:
+        if f"{nom} N" not in manquants and f"{nom} N-1" not in manquants:
+            choix[nom] = ["doctr"]
+            continue
+        c: list[str | None] = ["doctr"] if getattr(brut, nom) is not None else []
+        q = getattr(fq, nom)
+        if q is not None and q.lecture == LECTURE_QWEN:
+            c.append("qwen")
+        choix[nom] = c or [None]
+    meilleur = None
+    for combo in itertools.product(*(choix[n] for n in FIGURES_PRINCIPALES)):
+        sel = dict(zip(FIGURES_PRINCIPALES, combo))
+        fig = _assemble(sel, sources)
+        checks = run_checks(fig)
+        retenir_confirmes(fig, checks)
+        score = (2 * len(FIGURES_PRINCIPALES) - len(_manquants(fig)), -combo.count("qwen"))
+        if meilleur is None or score > meilleur[0]:
+            meilleur = (score, fig, checks, sel)
+    _, fig, checks, sel = meilleur
+    out.figures, out.checks = fig, checks
+    for nom, src in sel.items():
+        v = getattr(fig, nom)
+        if src == "qwen" and v is not None:
+            info.retenus += [f"{nom} {lab}" for col, lab in (("n", "N"), ("n1", "N-1"))
+                             if getattr(v, col) is not None]
+    info.egalites_mixtes = [c.name for c in checks if c.status == OK and EGALITE_MIXTE in c.detail]
+    for nom in FIGURES_PRINCIPALES:
+        d, q = getattr(brut, nom), getattr(fq, nom)
+        if d is None or q is None or q.lecture != LECTURE_QWEN:
+            continue
+        for col, lab in (("n", "N"), ("n1", "N-1")):
+            x, y = getattr(d, col), getattr(q, col)
+            if x is not None and y is not None and abs(x - y) <= TOL_CENTIME:
+                info.accords.append(f"{nom} {lab} = {x:,.2f}".replace(",", " "))
+    if info.retenus:
+        out.methode = f"{out.methode} ; second lecteur {LECTURE_QWEN}"
+    if out.statut.startswith(OCR_SANS_OK) and any(checks[i].status == OK for i in _PRINCIPAUX):
+        out.statut = ANALYSE
 
 
 def _ranges(pages: list[int]) -> str:

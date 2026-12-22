@@ -4,6 +4,7 @@ Exemple :
     mizan analyse data/raw
     mizan analyse data/raw --csv eval/resultats.csv --json eval/resultats.json
     mizan analyse data/raw --reperage regles   (le classifieur est le mode par défaut)
+    mizan analyse data/raw --second-lecteur qwen   (Qwen3-VL via Ollama, si docTR ne suffit pas)
 """
 
 from __future__ import annotations
@@ -16,7 +17,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .checks import ECHEC, OK, check_continuite
-from .pipeline import REPERAGE_CLASSIFIEUR, REPERAGE_REGLES, ReportResult, analyse_report, company_key
+from .extract import LECTURE_QWEN
+from .pipeline import (ACCORD_NON_PROBANT, REPERAGE_CLASSIFIEUR, REPERAGE_REGLES, SECOND_QWEN,
+                       ReportResult, analyse_report, company_key)
 
 _ICON = {OK: "OK", ECHEC: "ÉCHEC"}
 
@@ -76,6 +79,14 @@ def _row(r: ReportResult) -> dict:
             row[f"pages_essayees_{etat}"] = " ; ".join(
                 str(e.page) if e.probabilite is None else f"{e.page} ({e.probabilite:.2f})"
                 for e in tried)
+    s = r.second_lecteur
+    if s is not None:
+        row["second_lecteur_appele"] = "oui" if s.appele else "non"
+        row["second_lecteur_pages"] = " ; ".join(map(str, s.pages_lues)) or None
+        row["second_lecteur_retenus"] = " ; ".join(s.retenus) or None
+        row["egalites_docTR_Qwen"] = " ; ".join(s.egalites_mixtes) or None
+        row["accords_docTR_Qwen"] = " ; ".join(s.accords) or None
+        row["second_lecteur_message"] = s.message or None
     for c in r.checks:
         row[f"controle: {c.name}"] = c.status
     return row
@@ -84,7 +95,8 @@ def _row(r: ReportResult) -> dict:
 def non_confirmes(f) -> str:
     """Chiffres lus par OCR et non confirmés, pour le CSV et le terminal."""
     return " ; ".join(
-        f"{x['chiffre']} {x['colonne']} = {_fmt(x['valeur'])} (p. {x['page']}, confiance {x['confiance']})"
+        f"{x['chiffre']} {x['colonne']} = {_fmt(x['valeur'])} (p. {x['page']}, "
+        + (f"confiance {x['confiance']})" if x.get("lecture") != LECTURE_QWEN else "lu par Qwen)")
         for x in f.non_confirmes)
 
 
@@ -103,6 +115,16 @@ def _print_table(results: list[ReportResult]) -> None:
             print(f"   [{_ICON.get(c.status, 'NON VÉRIFIABLE')}] {c.name} : {c.detail}")
         if f.non_confirmes:
             print(f"   lu, non confirmé : {non_confirmes(f)}")
+        s = r.second_lecteur
+        if s is not None and s.appele:
+            print(f"   second lecteur Qwen : pages {', '.join(map(str, s.pages_lues)) or 'aucune'} ; "
+                  f"retenus : {', '.join(s.retenus) or 'aucun'}")
+            if s.egalites_mixtes:
+                print(f"   égalités entre docTR et Qwen : {', '.join(s.egalites_mixtes)}")
+            if s.accords:
+                print(f"   {ACCORD_NON_PROBANT} : {', '.join(s.accords)}")
+            if s.message:
+                print(f"   {s.message}")
     total = len(results)
     for name in ("actif = passif", "résultat net bilan = CPC",
                  "actif N-1 = passif N-1", "résultat net N-1 : bilan = CPC"):
@@ -124,6 +146,14 @@ def cmd_analyse(args: argparse.Namespace) -> int:
         except ClassifierUnavailable as exc:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 2
+    if args.second_lecteur == SECOND_QWEN:
+        from .second_lecteur import disponible
+        message = disponible()
+        if message:
+            print(f"Second lecteur Qwen indisponible : {message}. Analyse avec docTR seul.",
+                  file=sys.stderr)
+        else:
+            options["second_lecteur"] = SECOND_QWEN
     results = []
     for pdf in pdfs:
         print(f"Analyse de {pdf.name}…", flush=True)
@@ -167,6 +197,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--reperage", choices=[REPERAGE_REGLES, REPERAGE_CLASSIFIEUR],
                    default=REPERAGE_CLASSIFIEUR,
                    help="repérage des pages : classifieur (par défaut) ou règles")
+    p.add_argument("--second-lecteur", choices=[SECOND_QWEN], default=None,
+                   help="second lecteur d'images si docTR laisse un chiffre principal manquant ou "
+                        "non confirmé : qwen (Qwen3-VL via Ollama ; désactivé par défaut)")
     p.set_defaults(func=cmd_analyse)
     args = parser.parse_args(argv)
     return args.func(args)

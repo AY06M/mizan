@@ -1,7 +1,7 @@
 """Lecture OCR (étape E2) : libellés approchés, zone et format des montants,
 confirmation par un calcul. Sans docTR : les lignes de mots sont fabriquées."""
 
-from mizan.checks import CONFIRMATION_INDIRECTE, NON_CONFIRME_OCR, NON_VERIFIABLE, OK, run_checks
+from mizan.checks import NON_CONFIRME_OCR, NON_VERIFIABLE, OK, run_checks
 from mizan.extract import (LECTURE_OCR, _OCR_BILAN, _OCR_CPC, _ocr_line, extract_figures,
                            format_ok)
 from mizan.locate import StatementPages
@@ -120,14 +120,13 @@ def test_unconfirmed_failure_shows_gap():
     fig.resultat_net_cpc.n += 1000.0  # bilan et CPC lus différents, sans confirmation
     c = {c.name: c for c in run_checks(fig)}["résultat net bilan = CPC"]
     assert c.status == NON_VERIFIABLE
-    assert c.detail.startswith("résultats nets du bilan et du CPC lus différents de 1 000.00 DH, "
-                               "lecture OCR non confirmée")
+    assert c.detail.startswith("écart de 1 000.00 DH, non tenu au centime (chiffre lu par l'image)")
 
 
-def test_n1_balance_traced_as_indirect_confirmation():
+def test_n1_balance_without_indirect_mention():
     c = {c.name: c for c in run_checks(_figures())}["actif N-1 = passif N-1"]
     assert c.status == OK
-    assert c.detail.endswith(CONFIRMATION_INDIRECTE)
+    assert "indirecte" not in c.detail
 
 
 def test_ocr_status_gives_pages_and_reason():
@@ -146,13 +145,18 @@ def test_ocr_status_gives_pages_and_reason():
 
 
 def test_unconfirmed_ocr_figures_are_set_apart():
-    from mizan.checks import MENTION_N1_INDIRECTE, retenir_confirmes
+    from mizan.checks import retenir_confirmes
 
     fig = _figures()  # tout est confirmé
     retenir_confirmes(fig, run_checks(fig))
     assert fig.non_confirmes == []
-    assert MENTION_N1_INDIRECTE in fig.total_actif.regles
-    assert MENTION_N1_INDIRECTE in fig.total_passif.regles
+    assert "indirecte" not in fig.total_actif.regles
+
+    fig = _figures()  # actif N-1 lu par l'image : retenu seulement si actif N-1 = passif N-1
+    fig.total_passif.n1 += 1000.0
+    retenir_confirmes(fig, run_checks(fig))
+    moved = {(x["chiffre"], x["colonne"]) for x in fig.non_confirmes}
+    assert ("total_actif", "N-1") in moved and ("total_passif", "N-1") in moved
 
     fig = _figures(_cpc_rows(impots="4 000 000,00"))  # résultat N non confirmé
     retenir_confirmes(fig, run_checks(fig))

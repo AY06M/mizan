@@ -1,0 +1,101 @@
+config,societe,page,etat,ligne,colonne,attendu,retenu,lecture,retenu_exact,retenu_faux
+docTR seul,Dari Couspate,12,bilan actif,total général,net N,689819897.57,689819897.57,ocr-doctr,1,0
+docTR seul,Dari Couspate,12,bilan actif,total général,net N-1,680111341.80,,,0,0
+docTR seul,Dari Couspate,13,bilan passif,total général,N,689819897.57,,,0,0
+docTR seul,Dari Couspate,13,bilan passif,total général,N-1,680111341.80,,,0,0
+docTR seul,Dari Couspate,13,bilan passif,résultat net de l'exercice,N,56509255.67,,,0,0
+docTR seul,Dari Couspate,13,bilan passif,résultat net de l'exercice,N-1,47339183.21,,,0,0
+docTR seul,Dari Couspate,15,CPC,résultat net,N (3),56509255.67,,,0,0
+docTR seul,Dari Couspate,15,CPC,résultat net,N-1 (4),47339183.21,,,0,0
+docTR seul,HPS,95,bilan actif,total général,net N,2044852010,,,0,0
+docTR seul,HPS,95,bilan actif,total général,net N-1,1555989769,,,0,0
+docTR seul,HPS,95,bilan passif,total général,N,2044852010,,,0,0
+docTR seul,HPS,95,bilan passif,total général,N-1,1555989769,,,0,0
+docTR seul,HPS,95,bilan passif,résultat net de l'exercice,N,86907511,,,0,0
+docTR seul,HPS,95,bilan passif,résultat net de l'exercice,N-1,101067742,,,0,0
+docTR seul,HPS,96,CPC,résultat net,N (3),86907511,,,0,0
+docTR seul,HPS,96,CPC,résultat net,N-1 (4),101067742,,,0,0
+docTR seul,Maghreb Steel,58,bilan actif,total général,net N,7060900381.06,,,0,0
+docTR seul,Maghreb Steel,58,bilan actif,total général,net N-1,7086494747.46,,,0,0
+docTR seul,Maghreb Steel,59,bilan passif,total général,N,7060900381.06,,,0,0
+docTR seul,Maghreb Steel,59,bilan passif,total général,N-1,7086494747.46,,,0,0
+docTR seul,Maghreb Steel,59,bilan passif,résultat net de l'exercice,N,609284639.84,,,0,0
+docTR seul,Maghreb Steel,59,bilan passif,résultat net de l'exercice,N-1,246581986.79,,,0,0
+docTR seul,Maghreb Steel,60,CPC,résultat net,N (3),609284639.84,,,0,0
+docTR seul,Maghreb Steel,60,CPC,résultat net,N-1 (4),246581986.79,,,0,0
+docTR seul,Colorado,24,bilan actif,total général,net N,569478329.58,569478329.58,ocr-doctr,1,0
+docTR seul,Colorado,24,bilan actif,total général,net N-1,546532999.73,546532999.73,ocr-doctr,1,0
+docTR seul,Colorado,25,bilan passif,total général,N,569478329.58,569478329.58,ocr-doctr,1,0
+docTR seul,Colorado,25,bilan passif,total général,N-1,546532999.73,546532999.73,ocr-doctr,1,0
+docTR seul,Colorado,25,bilan passif,résultat net de l'exercice,N,45337135.25,45337135.25,ocr-doctr,1,0
+docTR seul,Colorado,25,bilan passif,résultat net de l'exercice,N-1,38639257.93,38639257.93,ocr-doctr,1,0
+docTR seul,Colorado,27,CPC,résultat net,N (3),45337135.25,45337135.25,ocr-doctr,1,0
+docTR seul,Colorado,27,CPC,résultat net,N-1 (4),38639257.93,38639257.93,ocr-doctr,1,0
+docTR seul,ALM,28,CPC,résultat net,N (3),61978359.15,,,0,0
+docTR seul,ALM,28,CPC,résultat net,N-1 (4),54553439.07,,,0,0
+docTR seul,Stroc,14,bilan actif,total général,net N,387072949.74,387072949.74,ocr-doctr,1,0
+docTR seul,Stroc,14,bilan actif,total général,net N-1,400557494.03,400557494.03,ocr-doctr,1,0
+docTR seul,Stroc,15,bilan passif,total général,N,387072949.74,387072949.74,ocr-doctr,1,0
+docTR seul,Stroc,15,bilan passif,total général,N-1,400557494.03,400557494.03,ocr-doctr,1,0
+docTR seul,Stroc,15,bilan passif,résultat net de l'exercice,N,476019.82,476019.82,ocr-doctr,1,0
+docTR seul,Stroc,15,bilan passif,résultat net de l'exercice,N-1,-12577347.63,-12577347.63,ocr-doctr,1,0
+docTR seul,Stroc,17,CPC,résultat net,N (3),476019.82,476019.82,ocr-doctr,1,0
+docTR seul,Stroc,17,CPC,résultat net,N-1 (4),-12577347.63,-12577347.63,ocr-doctr,1,0
+docTR seul,Promopharm,9,bilan actif,total général,net N,1219927998.22,,,0,0
+docTR seul,Promopharm,9,bilan actif,total général,net N-1,1157262504.47,,,0,0
+docTR seul,Promopharm,10,bilan passif,total général,N,1219927998.22,,,0,0
+docTR seul,Promopharm,10,bilan passif,total général,N-1,1157262504.47,,,0,0
+docTR seul,Promopharm,10,bilan passif,résultat net de l'exercice,N,59914634.13,,,0,0
+docTR seul,Promopharm,10,bilan passif,résultat net de l'exercice,N-1,55159969.69,,,0,0
+docTR seul,Promopharm,11,CPC,résultat net,N (3),59914634.13,,,0,0
+docTR seul,Promopharm,11,CPC,résultat net,N-1 (4),55159969.69,,,0,0
+docTR + Qwen,Dari Couspate,12,bilan actif,total général,net N,689819897.57,689819897.57,ocr-doctr,1,0
+docTR + Qwen,Dari Couspate,12,bilan actif,total général,net N-1,680111341.80,680111341.8,ocr-doctr,1,0
+docTR + Qwen,Dari Couspate,13,bilan passif,total général,N,689819897.57,689819897.57,ocr-qwen,1,0
+docTR + Qwen,Dari Couspate,13,bilan passif,total général,N-1,680111341.80,680111341.8,ocr-qwen,1,0
+docTR + Qwen,Dari Couspate,13,bilan passif,résultat net de l'exercice,N,56509255.67,,,0,0
+docTR + Qwen,Dari Couspate,13,bilan passif,résultat net de l'exercice,N-1,47339183.21,,,0,0
+docTR + Qwen,Dari Couspate,15,CPC,résultat net,N (3),56509255.67,,,0,0
+docTR + Qwen,Dari Couspate,15,CPC,résultat net,N-1 (4),47339183.21,,,0,0
+docTR + Qwen,HPS,95,bilan actif,total général,net N,2044852010,,,0,0
+docTR + Qwen,HPS,95,bilan actif,total général,net N-1,1555989769,,,0,0
+docTR + Qwen,HPS,95,bilan passif,total général,N,2044852010,,,0,0
+docTR + Qwen,HPS,95,bilan passif,total général,N-1,1555989769,,,0,0
+docTR + Qwen,HPS,95,bilan passif,résultat net de l'exercice,N,86907511,,,0,0
+docTR + Qwen,HPS,95,bilan passif,résultat net de l'exercice,N-1,101067742,,,0,0
+docTR + Qwen,HPS,96,CPC,résultat net,N (3),86907511,,,0,0
+docTR + Qwen,HPS,96,CPC,résultat net,N-1 (4),101067742,,,0,0
+docTR + Qwen,Maghreb Steel,58,bilan actif,total général,net N,7060900381.06,7060900381.06,ocr-qwen,1,0
+docTR + Qwen,Maghreb Steel,58,bilan actif,total général,net N-1,7086494747.46,,,0,0
+docTR + Qwen,Maghreb Steel,59,bilan passif,total général,N,7060900381.06,7060900381.06,ocr-qwen,1,0
+docTR + Qwen,Maghreb Steel,59,bilan passif,total général,N-1,7086494747.46,,,0,0
+docTR + Qwen,Maghreb Steel,59,bilan passif,résultat net de l'exercice,N,609284639.84,,,0,0
+docTR + Qwen,Maghreb Steel,59,bilan passif,résultat net de l'exercice,N-1,246581986.79,,,0,0
+docTR + Qwen,Maghreb Steel,60,CPC,résultat net,N (3),609284639.84,,,0,0
+docTR + Qwen,Maghreb Steel,60,CPC,résultat net,N-1 (4),246581986.79,,,0,0
+docTR + Qwen,Colorado,24,bilan actif,total général,net N,569478329.58,569478329.58,ocr-doctr,1,0
+docTR + Qwen,Colorado,24,bilan actif,total général,net N-1,546532999.73,546532999.73,ocr-doctr,1,0
+docTR + Qwen,Colorado,25,bilan passif,total général,N,569478329.58,569478329.58,ocr-doctr,1,0
+docTR + Qwen,Colorado,25,bilan passif,total général,N-1,546532999.73,546532999.73,ocr-doctr,1,0
+docTR + Qwen,Colorado,25,bilan passif,résultat net de l'exercice,N,45337135.25,45337135.25,ocr-doctr,1,0
+docTR + Qwen,Colorado,25,bilan passif,résultat net de l'exercice,N-1,38639257.93,38639257.93,ocr-doctr,1,0
+docTR + Qwen,Colorado,27,CPC,résultat net,N (3),45337135.25,45337135.25,ocr-doctr,1,0
+docTR + Qwen,Colorado,27,CPC,résultat net,N-1 (4),38639257.93,38639257.93,ocr-doctr,1,0
+docTR + Qwen,ALM,28,CPC,résultat net,N (3),61978359.15,,,0,0
+docTR + Qwen,ALM,28,CPC,résultat net,N-1 (4),54553439.07,,,0,0
+docTR + Qwen,Stroc,14,bilan actif,total général,net N,387072949.74,387072949.74,ocr-doctr,1,0
+docTR + Qwen,Stroc,14,bilan actif,total général,net N-1,400557494.03,400557494.03,ocr-doctr,1,0
+docTR + Qwen,Stroc,15,bilan passif,total général,N,387072949.74,387072949.74,ocr-doctr,1,0
+docTR + Qwen,Stroc,15,bilan passif,total général,N-1,400557494.03,400557494.03,ocr-doctr,1,0
+docTR + Qwen,Stroc,15,bilan passif,résultat net de l'exercice,N,476019.82,476019.82,ocr-doctr,1,0
+docTR + Qwen,Stroc,15,bilan passif,résultat net de l'exercice,N-1,-12577347.63,-12577347.63,ocr-doctr,1,0
+docTR + Qwen,Stroc,17,CPC,résultat net,N (3),476019.82,476019.82,ocr-doctr,1,0
+docTR + Qwen,Stroc,17,CPC,résultat net,N-1 (4),-12577347.63,-12577347.63,ocr-doctr,1,0
+docTR + Qwen,Promopharm,9,bilan actif,total général,net N,1219927998.22,1219927998.22,ocr-qwen,1,0
+docTR + Qwen,Promopharm,9,bilan actif,total général,net N-1,1157262504.47,1157262504.47,ocr-qwen,1,0
+docTR + Qwen,Promopharm,10,bilan passif,total général,N,1219927998.22,1219927998.22,ocr-doctr,1,0
+docTR + Qwen,Promopharm,10,bilan passif,total général,N-1,1157262504.47,1157262504.47,ocr-doctr,1,0
+docTR + Qwen,Promopharm,10,bilan passif,résultat net de l'exercice,N,59914634.13,,,0,0
+docTR + Qwen,Promopharm,10,bilan passif,résultat net de l'exercice,N-1,55159969.69,,,0,0
+docTR + Qwen,Promopharm,11,CPC,résultat net,N (3),59914634.13,,,0,0
+docTR + Qwen,Promopharm,11,CPC,résultat net,N-1 (4),55159969.69,,,0,0

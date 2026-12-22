@@ -59,6 +59,7 @@ class Amount:
     x0: float
     x1: float
     year: int | None = None
+    centimes: bool = False  # écrit avec une partie décimale (« ,45 »)
 
 
 @dataclass
@@ -167,7 +168,7 @@ def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | s
         value = float(m.group(3).replace(" ", "").replace(".", "") + "." + (m.group(4) or "0"))
         if m.group(2) or (m.group(1) and m.group(5)):
             value = -value
-        amounts.append(Amount(value, current[0].x0, current[-1].x1))
+        amounts.append(Amount(value, current[0].x0, current[-1].x1, centimes=m.group(4) is not None))
         current.clear()
         return True
 

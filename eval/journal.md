@@ -1619,3 +1619,21 @@ et `QWEN_OPTIONS` de `scripts/e3_lecteurs.py`, commit 307d089).
 
 Condition du second essai remplie : ces réglages sont gelés et Qwen est
 mesuré.
+
+## Étape E4 : Qwen en second lecteur (dev, 2026-12-22)
+
+Sur les 7 rapports scannés du dev, avec les lectures de Qwen en cache (E3), sans relancer Qwen ; rien sur `data/test/`. Score de développement : les corrections viennent des erreurs vues sur ces mêmes 72 valeurs.
+
+Changements :
+- **Égalités au centime :** pour un chiffre lu par l'image, tout écart non nul (même supérieur à 1 DH) donne non vérifiable avec l'écart ; calculs de confirmation au centime pour des montants avec centimes. Avant le changement, 0 contrôle OK du dev avait un écart non nul (0/10 image, 0/80 texte).
+- **Actif N-1 lu par l'image :** retenu seulement si actif N-1 = passif N-1 est OK ; la confirmation indirecte par la ligne N est supprimée.
+- **Double page :** le total du passif n'est jamais pris dans la moitié de l'actif (HPS).
+- **Libellé répété :** une première cellule de Qwen qui répète le libellé est retirée.
+- **Second lecteur :** option `--second-lecteur qwen`, désactivée par défaut. Il est appelé si un chiffre principal manque ou n'est pas confirmé après docTR, sur les mêmes pages, avec les mêmes confirmations. Les égalités docTR / Qwen sont tracées ; un accord des deux lecteurs est affiché, sans valoir OK. Sans Ollama : docTR seul, avec un message.
+
+Mesure (`eval/e4_second_lecteur.csv`) :
+- **Avant la règle sur l'actif N-1 :** docTR + Qwen donnait 26/50 et 1 faux retenu (Maghreb Steel, actif net N-1 7 086 494 747,48 au lieu de ,46, gardé par la confirmation indirecte).
+- **docTR seul :** 17/50 retenus exacts (l'actif N-1 de Dari n'est plus retenu), 0 faux, 0 faux OK, 12 contrôles OK.
+- **docTR + Qwen :** 26/50, 0 faux, 0 faux OK, 17 contrôles OK, 13 pages envoyées à Qwen.
+
+Non-régression sur le dev, deux modes : rapports avec texte identiques, avec ou sans second lecteur ; aucun contrôle OK perdu sur les rapports lus par l'image.
