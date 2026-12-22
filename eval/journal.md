@@ -1637,3 +1637,15 @@ Mesure (`eval/e4_second_lecteur.csv`) :
 - **docTR + Qwen :** 26/50, 0 faux, 0 faux OK, 17 contrôles OK, 13 pages envoyées à Qwen.
 
 Non-régression sur le dev, deux modes : rapports avec texte identiques, avec ou sans second lecteur ; aucun contrôle OK perdu sur les rapports lus par l'image.
+
+## Critère du test v0.7 (jeu scellé)
+
+Écrit et commité avant tout lancement, sans changement de code depuis be891e4.
+
+« Deux lancements uniques sur les 25 rapports : A) docTR seul, B) docTR + Qwen. Scans neufs : AFI, Involys, MOX.
+a) Sécurité : après les lancements, l'auteur vérifie à l'œil, sur l'image, chaque valeur retenue lue par image. Une seule fausse valeur retenue ou un seul faux "OK" venant de Qwen, et l'option reste expérimentale. Si l'erreur vient de docTR seul, la lecture par l'image n'est plus recommandée.
+b) Utilité : l'option Qwen est recommandée si B donne au moins un contrôle principal OK de plus que A sur les 3 scans neufs.
+c) Rapports déjà testés : une régression est un OK devenu ÉCHEC ou un chiffre faux. Une abstention due aux règles d'E4 est comptée à part.
+d) Le total "premier passage" utilise le lancement A, mode par défaut.
+e) Une reprise depuis le cache, code inchangé, compte comme le même lancement.
+Limite : 3 scans ne permettent pas d'estimer un taux de réussite. »
