@@ -1542,3 +1542,45 @@ réussite.
     Dans le pipeline, l'OCR n'est pas déclenché pour Addoha : ses 8 chiffres
     de sortie sont lus par le texte (pypdfium2 6, pdfplumber positions 2),
     tous exacts.
+
+## Critère de décision de l'étape E3 (trois lecteurs d'images, dev)
+
+Écrit et commité avant toute mesure. Candidats : docTR (lecteur gelé, commit
+4378dda), Granite-Docling 258M via docling, Qwen3-VL 8B instruct via Ollama.
+Rien n'est branché dans le pipeline ; rien n'est lancé sur `data/test/`.
+
+Mesure : valeurs lues exactes sur les 72 valeurs des 7 rapports scannés.
+Addoha est donné à part, sans compter dans la décision.
+Un candidat ne remplace docTR que s'il remplit trois conditions :
+a) au moins 10 valeurs exactes de plus que docTR sur ces 72 ;
+b) 0 valeur fausse retenue après les sécurités, et aucun faux "OK" ;
+c) au plus 10 minutes par page en moyenne.
+Si les deux y arrivent, le plus exact gagne ; à moins de 5 valeurs
+d'écart, le plus léger. Les valeurs fausses lues sont publiées pour
+chaque lecteur, même rejetées ensuite.
+
+Compléments :
+- Référence docTR (`eval/ocr_verite_v0.6C.csv`) : 35 valeurs lues exactes
+  sur les 72 scannées, 2 fausses lues, 0 fausse retenue. Le seuil de la
+  condition a) est donc de 45/72.
+- Addoha est hors décision : son point décimal est refusé en OCR par le
+  contrôle de format, quel que soit le lecteur. Diagnostic donné à titre
+  indicatif : nombre de ses 12 valeurs transcrites correctement avant ce
+  contrôle.
+- Même diagnostic avant contrôle pour les 72 valeurs : il sépare les
+  erreurs de lecture des refus dus aux sécurités.
+
+Protocole :
+- Mêmes pages de référence pour tous les lecteurs.
+- Consigne fixe pour Qwen : transcrire chaque ligne du tableau en JSON
+  (libellé, cellules telles qu'écrites, signes compris), null si illisible ;
+  ni valeurs attendues, ni égalités comptables ; température 0, contexte
+  suffisant pour une page entière.
+- Les tableaux obtenus passent par les mêmes contrôles de format et de
+  calcul que docTR.
+- Essai de chaque nouveau lecteur sur une page d'un rapport absent de la
+  vérité terrain ; sortie brute et temps montrés avant la mesure, consigne
+  gelée ensuite.
+- Mesure unique, en arrière-plan, avec cache et log. Pour chaque lecteur :
+  exactes, fausses, absentes ; fausses qui passent le format ; fausses
+  retenues ; contrôles OK par rapport ; temps par page.
