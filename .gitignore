@@ -18,3 +18,6 @@ eval/*.json
 # Éditeur et système
 .DS_Store
 Thumbs.db
+
+# PDF mis de côté, hors dev et test
+data/attente/
