@@ -104,7 +104,8 @@ Sans cet extra, un rapport scanné reste « états scannés : lecture par l'imag
 
 ## Prévu
 
-- E3 : comparer, sur les mêmes rapports, les règles seules, un LLM seul et le pipeline de Mizan.
+- E3 : comparer trois lecteurs d'images (docTR, Granite-Docling, Qwen3-VL) sur les pages scannées.
+- Comparer, sur les mêmes rapports, les règles seules, un LLM seul et le pipeline de Mizan.
 - Autres chiffres clés (chiffre d'affaires, capitaux propres, créances…) et contrôle des sous-totaux.
 - Ratios, variations atypiques, contrôle ESG du quota de femmes administratrices.
 - Publication d'un jeu de données ouvert.

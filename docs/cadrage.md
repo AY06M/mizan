@@ -134,7 +134,8 @@ Prévue, non utilisée à ce jour : LLM local avec Ollama (les données ne sorte
 - [x] v0.2 à v0.4 : jeu de test scellé, unités, contrôles N-1, relecture par positions, recherche d'ambiguïté
 - [x] v0.5 : classifieur de pages, mode par défaut
 - [x] v0.6 : lecture par l'image (docTR), confirmation des chiffres OCR par un calcul
-- [ ] E3 : comparaison des approches sur les mêmes rapports
+- [ ] E3 : comparaison de trois lecteurs d'images (docTR, Granite-Docling, Qwen3-VL)
+- [ ] Comparaison des approches (règles, LLM seul, Mizan) sur les mêmes rapports
 - [ ] Autres chiffres clés et sous-totaux
 - [ ] Ratios, variations atypiques, contrôle ESG
 - [ ] Publication du jeu de données
