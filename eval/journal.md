@@ -1294,3 +1294,21 @@ pas montrés.
     plus probable : la machine a été ralentie ou mise en veille pendant ce
     lancement. Ce n'est pas démontré : il faudrait relire les pages de HPS,
     ce que le cache évite. Pas d'optimisation à ce stade.
+
+## Référence dev v0.6 (après l'étape E2, commit 9ec02cc)
+
+Scores des 23 rapports du dev, OCR compris (pages lues depuis le cache,
+code inchangé) : `eval/resultats_v0.6_classifieur.csv` et
+`eval/resultats_v0.6_regles.csv`. Mêmes scores dans les deux modes :
+
+| Contrôle | Classifieur | Règles | v0.5 |
+|---|---|---|---|
+| actif = passif | 19/23 | 19/23 | 18/23 |
+| résultat net bilan = CPC | 18/23 | 18/23 | 17/23 |
+| actif N-1 = passif N-1 | 19/23 | 19/23 | 18/23 |
+| résultat net N-1 : bilan = CPC | 18/23 | 18/23 | 17/23 |
+
+Gain : Colorado (lu par OCR, entièrement confirmé). Aucun ÉCHEC. Non OK, tous
+« non vérifiable » : ALM (résultat net non confirmé par le calcul), Dari
+Couspate, HPS, Maghreb Steel (lecture OCR rejetée ou non confirmée), Risma
+(plusieurs jeux d'états cohérents).

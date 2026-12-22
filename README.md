@@ -249,7 +249,7 @@ Sur le texte OCR seulement, les libellés sont comparés de façon approchée. L
 Sur le texte OCR, le classifieur met les pages de référence au rang 1 (CPC : rang 1 ou 2). Sur les 18 rapports avec texte, rien ne change.
 
 **Limites :**
-- **Temps.** Une page coûte environ 5 s à 150 DPI et 5 à 9 s à 300 DPI sur CPU, soit 2 à 7 minutes par rapport scanné, contre quelques secondes pour un rapport avec texte.
+- **Temps.** L'OCR coûte environ 5 s par page sur CPU, soit 2 à 7 minutes par rapport scanné, contre quelques secondes pour un rapport avec texte.
 - **Scans flous.** Chez HPS, le libellé du total lu « TOTAL GENERALIHIHI » reste sous le seuil, et une ligne du passif est mêlée à d'autres montants. Le rapport reste non vérifiable.
 - **Chiffres insérés par docTR.** docTR insère parfois un chiffre (« 473391 183,21 » pour 47 339 183,21) ou en double un (« 6801 111 341,80 »). Le contrôle de format les rejette : on perd le chiffre, mais on ne retient rien de faux.
 - **Montants sans séparateurs.** Un montant lu sans séparateurs ne peut pas être jugé par le format. Seule la confirmation par un calcul le protège.
