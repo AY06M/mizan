@@ -35,13 +35,17 @@ AMBIGU = "ambigu"
 # Noms des règles, enregistrés avec chaque chiffre pour la traçabilité.
 REGLE_POSITION = "séparation par position"
 REGLE_SANS_SEPARATEURS = "sans séparateurs"
+REGLE_POINTS_MILLIERS = "points de milliers"
 REGLE_EN_TETE_DATE = "en-tête daté"
 REGLE_SIGNE_DETACHE = "signe détaché"
 REGLE_TIRET_CELLULE_VIDE = "tiret de cellule vide"
 
 _ALPHA_WORD = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 _DASH = {"-", "–", "—", "−"}
-_PIECE = re.compile(r"(?P<open>\()?(?P<sign>[-−])?(?P<int>\d+)(?:,(?P<dec>\d{1,2}))?(?P<close>\))?")
+# Partie entière : des chiffres, ou des groupes séparés par des points de milliers
+# (« 1.219.927.998 ») : premier groupe de 1 à 3 chiffres, puis groupes de 3 exactement.
+_PIECE = re.compile(r"(?P<open>\()?(?P<sign>[-−])?(?P<int>\d{1,3}(?:\.\d{3})+|\d+)"
+                    r"(?:,(?P<dec>\d{1,2}))?(?P<close>\))?")
 _DATE = re.compile(r"\d{1,2}/\d{1,2}/(20\d{2})")
 
 # Seuils en largeurs de chiffre.
@@ -157,10 +161,10 @@ def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | s
         if not current:
             return True
         text = " ".join(p.text for p in current)
-        m = re.fullmatch(r"(\()?([-−])?([\d ]+)(?:,(\d{1,2}))?(\))?", text)
+        m = re.fullmatch(r"(\()?([-−])?([\d .]+)(?:,(\d{1,2}))?(\))?", text)
         if not m:
             return False
-        value = float(m.group(3).replace(" ", "") + "." + (m.group(4) or "0"))
+        value = float(m.group(3).replace(" ", "").replace(".", "") + "." + (m.group(4) or "0"))
         if m.group(2) or (m.group(1) and m.group(5)):
             value = -value
         amounts.append(Amount(value, current[0].x0, current[-1].x1))
@@ -178,7 +182,9 @@ def segment(zone: list[dict], rules: set[str] | None = None) -> list[Amount] | s
         m = _PIECE.fullmatch(piece.text)
         if not m:
             return AMBIGU
-        if len(m["int"]) > 3:
+        if "." in m["int"]:
+            rules.add(REGLE_POINTS_MILLIERS)
+        elif len(m["int"]) > 3:
             rules.add(REGLE_SANS_SEPARATEURS)
         if current:
             last = _PIECE.fullmatch(current[-1].text)

@@ -1396,3 +1396,58 @@ données le donne, d'après une lecture du rapport lui-même).
 Décision : **la lecture par l'image est recommandée** (extra [ocr]).
 Limite : 3 scans, dont 1 réussi, ne suffisent pas pour estimer un taux de
 réussite.
+
+## Étape v0.6-B (dev)
+
+- Protocole (commit 07fdce4) : Stroc, Promopharm et Addoha, examinés en détail,
+  passent en dev. AFI 2025, Involys 2025 et MOX 2023 entrent au test sans être
+  ouverts : 46, 78 et 179 pages, dont 31, 55 et 92 sous 200 caractères ; les
+  trois semblent en grande partie scannés.
+- README : à côté de 21/25 et 19/25, deux réserves (rapports conservés parce
+  qu'ils réussissaient déjà ; OCR : un OK sur 1 scan sur 3).
+- Points de milliers : le lecteur par position accepte « 1.219.927.998,22 »
+  (premier groupe de 1 à 3 chiffres, puis groupes de 3 ; règle tracée « points
+  de milliers »). Vu chez au moins deux sociétés (Marsa Maroc et Label'Vie en
+  texte, Promopharm en OCR). Tests sur une ligne réelle de Marsa et une de
+  Promopharm. Effet sur Promopharm : le total du passif est lu ; le rapport
+  reste non vérifiable (libellé de l'actif « TOTAL GENERALIHIHII » à 0,81 sous
+  le seuil, comme HPS ; résultat net N-1 du bilan mal formé ; libellé du
+  résultat net du CPC illisible).
+- Statut : si l'OCR s'est déclenché et qu'aucun contrôle principal n'est OK,
+  le statut est « lecture par l'image sans contrôle principal OK », avec les
+  pages lues à 150 DPI, les états lus à 300 DPI et la raison (détail des deux
+  contrôles principaux).
+- Diagnostic Stroc (image p. 15) : « Résultat net de l'exercice » et « Total
+  des capitaux propres » sont deux lignes distinctes. Elles sont fusionnées par
+  le regroupement des mots en lignes : la lettre « N » de l'intitulé vertical
+  de la marge (« CAPITAUX PROPRES » écrit lettre par lettre) chevauche les deux
+  lignes, et une ligne s'agrandit de chaque mot qui la rejoint. Correction
+  générale proposée : rattacher un mot à une ligne d'après la distance de son
+  centre au centre de la ligne, avec une tolérance fixe (la moitié de la
+  hauteur médiane des mots), sans agrandir la ligne. Les intitulés verticaux
+  de marge sont vus chez Stroc, Dari Couspate, Promopharm et Addoha.
+- Diagnostic Addoha (image p. 25) : le choix des pages 25 à 27 est juste
+  (« 1. COMPTES SOCIAUX », bilan actif, passif, CPC). L'échec vient des
+  montants : le point sert à la fois aux milliers et aux décimales
+  (« 19.099.559.579.37 » ; au CPC aussi « 15 593 839.45 »). Corrections
+  générales proposées : (1) accepter un point décimal quand le dernier groupe
+  a exactement 2 chiffres et que les groupes précédents sont bien formés
+  (vu chez une seule société pour l'instant : « à confirmer ») ; (2) ne
+  déclencher l'OCR que si les pages d'états retenues ou candidates sont
+  elles-mêmes scannées (ici, 58 pages lues pour rien, environ 206 s).
+- Vérité terrain : Stroc (p. 14, 15, 17), Promopharm (p. 9, 10, 11) et Addoha
+  (p. 25, 26, 27, texte) ajoutés à `eval/pages_reference.csv` et
+  `eval/verite_terrain_scans.csv` (36 valeurs). Égalités vérifiées : brut −
+  amortissements = net, actif = passif, résultat bilan = CPC, (1) + (2) = (3),
+  résultat avant impôts − impôts = résultat net (N et N-1). Valeurs relues sur
+  l'image pour Stroc et Promopharm (dont la colonne (2) de Promopharm,
+  −47 077,18). Page de vérification locale : `.cache/verif/index.html`
+  (`scripts/verif_verite_terrain.py`).
+- Non-régression, 23 anciens rapports, deux modes, face à
+  `eval/resultats_v0.6_*.csv` : 0 écart sur les chiffres, pages et contrôles.
+  Seul changement : le statut de Dari Couspate, HPS et Maghreb Steel devient
+  « lecture par l'image sans contrôle principal OK (…) ».
+- Scores dev, 26 rapports (`eval/resultats_v0.6B_*.csv`), identiques dans les
+  deux modes : actif = passif 20/26, résultat net bilan = CPC 18/26, N-1
+  20/26 et 18/26, aucun ÉCHEC. Stroc : actif = passif OK ; Promopharm et
+  Addoha : non vérifiables.

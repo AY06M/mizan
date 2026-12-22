@@ -55,6 +55,10 @@ SEUIL_CANDIDAT = 0.5
 # nom de l'émetteur dans l'en-tête des pages est seulement affichée.
 ETATS_AMBIGUS = "non vérifiable : plusieurs jeux d'états cohérents"
 
+# Lecture par l'image tentée sans qu'aucun contrôle principal passe : le statut
+# le dit, avec les pages lues et la raison (détail des deux contrôles principaux).
+OCR_SANS_OK = "lecture par l'image sans contrôle principal OK"
+
 # Lignes du haut de page lues comme en-tête (même convention que classify_page).
 LIGNES_EN_TETE = 10
 
@@ -439,7 +443,29 @@ def analyse_report(path: str | Path, kind: str | None = None,
                  for i, text in enumerate(pages)]
     out = _analyse(path, pages_ocr, base, kind, reperage, classifier, ocr)
     out.reperage.ocr_pages = sorted(ocr & (set(out.pages.bilan) | set(out.pages.cpc)))
+    if out.statut == ANALYSE and not any(out.checks[i].status == OK for i in _PRINCIPAUX):
+        out.statut = ocr_status(out, sorted(ocr))
     return out
+
+
+def _ranges(pages: list[int]) -> str:
+    out, start = [], None
+    for i, p in enumerate(pages):
+        start = p if start is None else start
+        if i + 1 == len(pages) or pages[i + 1] != p + 1:
+            out.append(f"{start}-{p}" if p != start else str(p))
+            start = None
+    return ", ".join(out)
+
+
+def ocr_status(result: ReportResult, scanned: list[int]) -> str:
+    """Statut d'un rapport lu par l'image sans contrôle principal OK : pages et raison."""
+    lues = f"pages lues à 150 DPI : {_ranges(scanned)}"
+    etats = result.reperage.ocr_pages
+    lues += (f" ; états lus à 300 DPI : {_ranges(etats)}" if etats
+             else " ; aucune page scannée retenue pour les états")
+    raisons = " ; ".join(dict.fromkeys(f"{c.name} : {c.detail}" for c in result.checks[:2]))
+    return f"{OCR_SANS_OK} ({lues}) : {raisons}"
 
 
 def _analyse(path, pages, base, kind, reperage, classifier, ocr=None) -> ReportResult:

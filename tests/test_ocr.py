@@ -128,3 +128,18 @@ def test_n1_balance_traced_as_indirect_confirmation():
     c = {c.name: c for c in run_checks(_figures())}["actif N-1 = passif N-1"]
     assert c.status == OK
     assert c.detail.endswith(CONFIRMATION_INDIRECTE)
+
+
+def test_ocr_status_gives_pages_and_reason():
+    from mizan.checks import run_checks as rc
+    from mizan.extract import Figures
+    from mizan.pipeline import OCR_SANS_OK, Reperage, ReportResult, _ranges, ocr_status
+
+    assert _ranges([5, 6, 7, 9, 12, 13]) == "5-7, 9, 12-13"
+    r = ReportResult(file="x.pdf", societe="X", annee=2025, nb_pages=20, methode="m",
+                     pages=StatementPages(bilan=[9, 10], cpc=[11]), figures=Figures(),
+                     checks=rc(Figures()), reperage=Reperage(ocr_pages=[9, 10, 11]))
+    s = ocr_status(r, [5, 6, 7, 8, 9, 10, 11])
+    assert s.startswith(OCR_SANS_OK)
+    assert "pages lues à 150 DPI : 5-11 ; états lus à 300 DPI : 9-11" in s
+    assert "actif = passif : total de l'actif ou du passif introuvable" in s

@@ -175,6 +175,10 @@ Les règles sont écrites sur le jeu de développement. Le jeu de test est scell
 | v0.6 (OCR) | test, 24 rapports conservés | 24 | 20/24 | 18/24 |
 | v0.6 (OCR) | test, 1 rapport neuf (AL Darna 2024) | 1 | 1/1 | 1/1 |
 
+**Test v0.6 complet : actif = passif 21/25, résultat net bilan = CPC 19/25.** À lire avec deux réserves :
+- une partie de ces rapports a été conservée d'une version à l'autre parce qu'elle réussissait déjà, ce qui flatte le score ;
+- l'OCR n'a donné un OK que sur 1 scan sur 3 (Stroc ; Promopharm et Addoha restent non vérifiables).
+
 Sur les 12 rapports neufs des deux lots, mesurés à leur premier passage : actif = passif 9/12, résultat net bilan = CPC 8/12, aucun faux "OK" constaté. Ni la v0.3 ni la v0.4 n'ont amélioré ces scores par rapport à la version précédente : les échecs restants sont propres à chaque société (repérage des pages, scans, présentation des montants). Mizan privilégie la précision : quand il ne peut pas vérifier, il le dit.
 
 Sur les 6 nouveaux rapports, la v0.3 n'améliore pas les deux contrôles principaux par rapport à la v0.2. Elle ajoute les contrôles N-1 et remplace un ÉCHEC trompeur (Microdata, chiffre pris hors des états) par "non vérifiable".
@@ -263,7 +267,7 @@ Sur le texte OCR, le classifieur met les pages de référence au rang 1 (CPC : r
 - **Temps.** L'OCR coûte environ 5 s par page sur CPU, soit 2 à 7 minutes par rapport scanné, contre quelques secondes pour un rapport avec texte.
 - **Scans flous.** Chez HPS, le libellé du total lu « TOTAL GENERALIHIHI » reste sous le seuil, et une ligne du passif est mêlée à d'autres montants. Le rapport reste non vérifiable.
 - **Chiffres insérés par docTR.** docTR insère parfois un chiffre (« 473391 183,21 » pour 47 339 183,21) ou en double un (« 6801 111 341,80 »). Le contrôle de format les rejette : on perd le chiffre, mais on ne retient rien de faux.
-- **Points comme séparateurs de milliers** (Promopharm) : non reconnus en OCR.
+- **Points comme séparateurs de milliers** (« 1.219.927.998,22 ») : acceptés depuis la v0.6-B, avec le même contrôle de format. Un point utilisé aussi comme séparateur décimal (Addoha, « 19.099.559.579.37 ») n'est pas lu.
 - **Montants sans séparateurs.** Un montant lu sans séparateurs ne peut pas être jugé par le format. Seule la confirmation par un calcul le protège.
 
 **Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.
