@@ -189,10 +189,11 @@ Après ce test, Stroc, Promopharm et Addoha sont passés en développement, remp
 - v0.6-C : lignes OCR regroupées par distance au centre de la ligne, point décimal accepté sur les pages avec texte (jamais en OCR, règle tracée « à confirmer », vue chez une seule société), OCR déclenché seulement si une page d'état est scannée. Scores : actif = passif 21/26, résultat net 20/26, N-1 21/26 et 20/26, aucun ÉCHEC, dans les deux modes.
 - Une régression est apparue pendant la v0.6-C : un chiffre faux, le total du passif N-1 de HPS lu « 1545389769 » pour 1 555 989 769, sans séparateurs donc hors du contrôle de format. Aucun contrôle ne le portait en OK. Il est désormais rangé « lu, non confirmé ».
 
-**Mesure sur la vérité terrain des scans** (`scripts/eval_ocr_verite.py`, `eval/ocr_verite_v0.6C.csv`, 84 valeurs) :
+**Mesure sur la vérité terrain** (`scripts/eval_ocr_verite.py`, `eval/ocr_verite_v0.6C.csv`, 84 valeurs) :
 - lus exacts 35/84, lus faux 2 (HPS, passif N-1) ;
 - retenus exacts 26/58 chiffres de sortie (18 lus par OCR : Colorado, ALM, Stroc ; 8 par le texte : Addoha) ;
-- **retenus faux 0**.
+- **retenus faux 0** ;
+- séparément : 35/72 lus exacts sur les rapports scannés, 0/12 sur Addoha (voir « Vérité terrain » ci-dessous).
 
 **Limites de la lecture par l'image :**
 - **Temps.** L'OCR coûte environ 5 s par page sur CPU, soit 2 à 7 minutes par rapport scanné, contre quelques secondes pour un rapport avec texte.
@@ -204,6 +205,19 @@ Après ce test, Stroc, Promopharm et Addoha sont passés en développement, remp
 
 ## Vérité terrain
 
-`eval/verite_terrain_scans.csv` contient **84 valeurs tirées de 8 rapports scannés** : Dari Couspate, HPS, Maghreb Steel, Colorado, ALM, Stroc, Promopharm et Addoha. Elles ont été transcrites depuis les images des pages avec une assistance IA, puis validées par des égalités comptables sur les valeurs transcrites : brut − amortissements = net, actif = passif, résultat net du bilan = résultat net du CPC, somme I + II + III, résultat avant impôts − impôts = résultat net, et pour certains rapports la somme des capitaux propres et (1) + (2) = (3). `scripts/verif_verite_terrain.py` produit une page HTML locale qui met chaque valeur à côté de l'extrait d'image dont elle vient, pour une relecture humaine.
+`eval/verite_terrain_scans.csv` contient **84 valeurs transcrites avec assistance IA, validées par des égalités comptables, puis toutes vérifiées à l'œil par l'auteur** :
+- **72 valeurs de 7 rapports aux états scannés** : Dari Couspate, HPS, Maghreb Steel, Colorado, ALM (CPC p. 28 seul), Stroc et Promopharm ;
+- **12 valeurs d'un rapport avec texte**, Addoha (pages 25 à 27).
 
-Les rapports avec texte n'ont pas de vérité terrain séparée : leurs chiffres sont jugés par les contrôles comptables. **Prévu :** une vérité terrain sur des rapports avec texte, pour la comparaison des approches (voir [cadrage.md](cadrage.md)).
+Les égalités vérifiées sur les valeurs transcrites sont : brut − amortissements = net, actif = passif, résultat net du bilan = résultat net du CPC, somme I + II + III, résultat avant impôts − impôts = résultat net, et pour certains rapports la somme des capitaux propres et (1) + (2) = (3). L'auteur a ensuite comparé les 84 valeurs aux images des pages le 22 décembre 2026, sans trouver d'écart ; la colonne `verification_humaine` vaut « ok » pour chacune. `scripts/verif_verite_terrain.py` produit la page HTML locale qui met chaque valeur à côté de l'extrait d'image dont elle vient.
+
+**Score de docTR, séparé** (`eval/ocr_verite_v0.6C.csv`) :
+
+| Valeurs | Lues par | Lus exacts | Lus faux | Chiffres de sortie | Retenus exacts | Retenus faux |
+|---|---|---|---|---|---|---|
+| 72 des rapports scannés | docTR (images à 300 DPI) | 35/72 | 2 | 50 | 18 (tous lus par OCR) | 0 |
+| 12 d'Addoha | docTR, pour la mesure seulement | 0/12 | 0 | 8 | 8 (lus par le texte) | 0 |
+
+Pour Addoha, la mesure fait lire par docTR l'image des pages, bien qu'elles aient du texte, pour mesurer docTR seul : il n'y lit aucune valeur (8 libellés non reconnus, 4 lignes au format invalide ou ambigu). Dans le pipeline, l'OCR n'est pas déclenché pour Addoha : ses 8 chiffres de sortie sont lus par le texte (pypdfium2 pour 6, pdfplumber par positions pour 2) et sont exacts.
+
+Les autres rapports avec texte n'ont pas de vérité terrain séparée : leurs chiffres sont jugés par les contrôles comptables. **Prévu :** une vérité terrain sur des rapports avec texte, pour la comparaison des approches (voir [cadrage.md](cadrage.md)).

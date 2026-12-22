@@ -99,7 +99,7 @@ Sans cet extra, un rapport scanné reste « états scannés : lecture par l'imag
 - Seuls le total du bilan et le résultat net sont extraits, et seuls les comptes sociaux au format CGNC sont traités. Les banques, assurances et sociétés de financement sont exclues.
 - Les jeux sont petits : 26 rapports de développement, 25 de test.
 - La lecture par l'image est lente (2 à 7 minutes par rapport scanné) et échoue sur les scans flous ou inclinés (HPS, Maghreb Steel).
-- La vérité terrain se limite à 84 valeurs de 8 rapports scannés, transcrites avec assistance IA et validées par des égalités comptables. Les rapports avec texte sont jugés par les seuls contrôles.
+- La vérité terrain se limite à 84 valeurs : 72 de 7 rapports aux états scannés et 12 d'un rapport avec texte (Addoha). Elles ont été transcrites avec assistance IA, validées par des égalités comptables, puis toutes vérifiées à l'œil par l'auteur. Les autres rapports avec texte sont jugés par les seuls contrôles.
 - Mizan est un outil d'aide à l'analyse. Ce n'est ni un avis d'audit ni un conseil en investissement.
 
 ## Prévu

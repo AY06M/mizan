@@ -1521,3 +1521,24 @@ réussite.
   contrôle n'était OK avant ; aucun ne l'est après. Une correction de
   l'inclinaison n'est pas faite : le lecteur OCR est gelé pour E3.
 - Lecteur OCR gelé à partir de ce commit, jusqu'à la fin de E3.
+
+## Vérité terrain vérifiée à la main (2026-12-22)
+
+- `eval/verite_terrain_scans.csv` : 84 valeurs transcrites avec assistance IA,
+  validées par des égalités comptables, puis toutes vérifiées à l'œil par
+  l'auteur. L'auteur a comparé les 84 valeurs aux images des pages le
+  22 décembre 2026 : aucun écart. Nouvelle colonne `verification_humaine`,
+  « ok » pour les 84 valeurs ; aucune autre valeur modifiée.
+- Composition : 7 rapports aux états scannés (72 valeurs : Dari Couspate,
+  HPS, Maghreb Steel, Colorado, ALM, Stroc, Promopharm) et 1 rapport avec
+  texte, Addoha (12 valeurs, pages 25 à 27).
+- Score de docTR séparé (`eval/ocr_verite_v0.6C.csv`, inchangé) :
+  - 72 valeurs scannées : lus exacts 35/72, lus faux 2 (HPS, passif N-1) ;
+    50 chiffres de sortie, retenus exacts 18 (tous lus par OCR), retenus
+    faux 0 ;
+  - 12 valeurs d'Addoha : la mesure fait lire l'image des pages par docTR
+    bien qu'elles aient du texte, pour mesurer docTR seul : lus exacts 0/12,
+    lus faux 0 (8 libellés non reconnus, 4 formats invalides ou ambigus).
+    Dans le pipeline, l'OCR n'est pas déclenché pour Addoha : ses 8 chiffres
+    de sortie sont lus par le texte (pypdfium2 6, pdfplumber positions 2),
+    tous exacts.
