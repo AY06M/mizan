@@ -1,5 +1,6 @@
 # Environnement Python
 .venv/
+.venv-docling/
 __pycache__/
 *.pyc
 *.egg-info/
