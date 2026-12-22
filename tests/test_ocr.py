@@ -143,3 +143,33 @@ def test_ocr_status_gives_pages_and_reason():
     assert s.startswith(OCR_SANS_OK)
     assert "pages lues à 150 DPI : 5-11 ; états lus à 300 DPI : 9-11" in s
     assert "actif = passif : total de l'actif ou du passif introuvable" in s
+
+
+def test_unconfirmed_ocr_figures_are_set_apart():
+    from mizan.checks import MENTION_N1_INDIRECTE, retenir_confirmes
+
+    fig = _figures()  # tout est confirmé
+    retenir_confirmes(fig, run_checks(fig))
+    assert fig.non_confirmes == []
+    assert MENTION_N1_INDIRECTE in fig.total_actif.regles
+    assert MENTION_N1_INDIRECTE in fig.total_passif.regles
+
+    fig = _figures(_cpc_rows(impots="4 000 000,00"))  # résultat N non confirmé
+    retenir_confirmes(fig, run_checks(fig))
+    moved = {(x["chiffre"], x["colonne"]) for x in fig.non_confirmes}
+    assert moved == {("resultat_net_cpc", "N"), ("resultat_net_bilan", "N")}
+    assert fig.resultat_net_cpc.n is None and fig.resultat_net_cpc.n1 == 47339183.21
+    assert all(x["page"] and x["confiance"] for x in fig.non_confirmes)
+
+
+def test_passif_without_actif_is_not_kept():
+    # HPS : total du passif lu par OCR, total de l'actif introuvable.
+    from mizan.checks import retenir_confirmes
+
+    fig = _figures()
+    fig.total_actif = None
+    fig.ocr_confirmation["bilan"] = False
+    retenir_confirmes(fig, run_checks(fig))
+    assert fig.total_passif is None
+    assert {(x["chiffre"], x["colonne"]) for x in fig.non_confirmes} >= {
+        ("total_passif", "N"), ("total_passif", "N-1")}

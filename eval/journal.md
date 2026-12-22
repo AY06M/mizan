@@ -1451,3 +1451,73 @@ réussite.
   deux modes : actif = passif 20/26, résultat net bilan = CPC 18/26, N-1
   20/26 et 18/26, aucun ÉCHEC. Stroc : actif = passif OK ; Promopharm et
   Addoha : non vérifiables.
+
+## Étape v0.6-C (dev)
+
+- Lignes OCR : un mot rejoint la ligne dont le centre est le plus proche du
+  sien, si l'écart ne dépasse pas la moitié de la hauteur médiane des mots de
+  la page ; le centre d'une ligne est celui de son premier mot et ne bouge
+  pas. Le cache disque garde les mots ; les lignes sont refaites au
+  chargement (aucune page relue). Une double page garde ses deux moitiés.
+- Point décimal (« 19.099.559.579.37 », « 15 593 839.45 ») : accepté sur les
+  pages avec texte seulement, si le dernier groupe a exactement 2 chiffres et
+  que les groupes précédents sont bien formés, avec au moins un séparateur de
+  milliers (sauf « 0.00 »). Jamais en OCR. Règle tracée « point décimal (à
+  confirmer) », vue chez une seule société (Addoha).
+- Déclenchement de l'OCR : seulement si un état manque (document ou états
+  scannés, ou aucune page repérée pour le bilan ou le CPC) et que des pages
+  scannées existent, ou si un chiffre principal manque et qu'une page d'état
+  retenue, ou sa voisine, est scannée. Première version sans le cas « aucune
+  page repérée pour le bilan ou le CPC » : Colorado, en mode règles, perdait
+  ses 5 OK (pages 7 et 61 prises pour le bilan, aucun CPC) ; cas ajouté,
+  conformément à la demande.
+- Chiffres exacts de docTR sur les 84 valeurs (`scripts/eval_ocr_verite.py`,
+  lecteur OCR du pipeline sur les pages lues à 300 DPI, Addoha compris ;
+  même convention de colonnes que le pipeline) : 32/84 et 0 faux avant la
+  correction des lignes, 35/84 et 2 faux après (`eval/ocr_verite_v0.6C.csv`).
+  Gains : Stroc 10 → 12, HPS 0 → 2. Perte : Maghreb Steel 2 → 1 (scan incliné :
+  sur la ligne du résultat net, le montant N-1 s'écarte de plus d'une
+  demi-hauteur du centre de la ligne et forme une ligne à part). Les 2 faux :
+  le total du passif N-1 de HPS, lu « 1545389769 » pour 1 555 989 769, sans
+  séparateurs donc hors du contrôle de format ; il était caché avant par la
+  fusion des lignes.
+- Non-régression face à `eval/resultats_v0.6B_*.csv` (23 anciens rapports et
+  3 nouveaux, deux modes) : aucun OK perdu, aucun ÉCHEC. **Un chiffre faux
+  nouveau** : HPS, total du passif N-1 = 1 545 389 769 (lecture ocr-doctr,
+  confiance 0,584), dans les deux modes ; aucun contrôle ne le porte en OK
+  (total de l'actif introuvable). C'est une régression au sens du journal
+  (« un chiffre faux »). Gains : Addoha 5 contrôles OK par le texte (point
+  décimal ; chiffres égaux à la vérité terrain ; OCR non déclenché), Stroc
+  résultat net bilan = CPC OK, N et N-1 (476 019,82 / −12 577 347,63, égaux à
+  la vérité terrain).
+- Scores dev, 26 rapports, identiques dans les deux modes : actif = passif
+  21/26, résultat net bilan = CPC 20/26, N-1 21/26 et 20/26, aucun ÉCHEC
+  (`eval/resultats_v0.6C_*.csv`).
+- Chiffres non confirmés (décision après la non-régression) : un chiffre lu
+  par OCR n'est retenu que si un calcul ou un contrôle OK le confirme,
+  colonne par colonne (actif : brut − amortissements = net ; passif :
+  actif = passif OK ; résultat net du CPC : résultat avant impôts − impôts,
+  ou le contrôle du résultat net OK ; résultat net du bilan : le contrôle du
+  résultat net OK). Sinon, il va dans `non_confirmes` (« lu, non confirmé » :
+  chiffre, colonne, valeur, page, confiance, ligne), visible dans le CSV
+  (`lus_non_confirmes`), le JSON et le terminal, hors de tout score. Un N-1
+  confirmé indirectement (actif, passif) garde la mention « N-1 : confirmation
+  indirecte (ligne N confirmée) ». Les contrôles gardent dans leur détail les
+  valeurs lues.
+- Mesure (`scripts/eval_ocr_verite.py`, `eval/ocr_verite_v0.6C.csv`) : lus
+  exacts 35/84, lus faux 2 (HPS, passif N-1) ; retenus exacts 26/58 chiffres
+  de sortie (18 lus par OCR : Colorado, ALM, Stroc ; 8 par le texte : Addoha),
+  **retenus faux 0**.
+- Non-régression face à v0.6-C (deux modes) : aucun OK perdu, aucun ÉCHEC,
+  mêmes scores (21/26, 20/26, 21/26, 20/26). Mis à part comme « lu, non
+  confirmé » : HPS (passif N et N-1, dont le N-1 faux), Promopharm (passif N et
+  N-1, justes), ALM (résultat net du CPC N et N-1, justes mais sans
+  confirmation par le calcul : libellé des impôts propre à ALM).
+  `eval/resultats_v0.6C_*.csv` remplacés par ces résultats.
+- **Limite connue, Maghreb Steel (scan incliné)** : avec les lignes par
+  distance au centre, le montant N-1 de la ligne du résultat net du bilan
+  (p. 59) s'écarte de plus d'une demi-hauteur du centre de la ligne et forme
+  une ligne à part ; le lecteur lit 1 chiffre exact sur 10 au lieu de 2. Aucun
+  contrôle n'était OK avant ; aucun ne l'est après. Une correction de
+  l'inclinaison n'est pas faite : le lecteur OCR est gelé pour E3.
+- Lecteur OCR gelé à partir de ce commit, jusqu'à la fin de E3.

@@ -15,6 +15,13 @@ permet pas de trancher. is_clean_zone rejette ces zones : la position du
 tiret décide (voir positions.py), pour ne jamais lire un tel montant positif
 en silence.
 
+Point décimal (règle à confirmer, vue chez une seule société : Addoha 2025) :
+« 19.099.559.579.37 » ou « 15 593 839.45 » se lisent avec un point décimal
+quand le dernier groupe a exactement deux chiffres et que les groupes
+précédents sont bien formés (1 à 3 chiffres, puis groupes de 3). Il faut au
+moins un séparateur de milliers, sauf pour « 0.00 ». Texte seulement : la
+lecture par l'image (positions.py, ocr.py) ne l'accepte jamais.
+
 Limite : deux montants entiers sans décimales, séparés par une seule espace
 (« 365 024 673 205 624 402 »), ne peuvent pas être distingués d'un seul grand
 nombre dans le texte brut. is_clean_zone repère ces zones ; elles sont alors
@@ -39,7 +46,8 @@ _AMOUNT = re.compile(
     r"(?P<sign>[-−])?"         # signe moins éventuel (tiret ou moins typographique)
     r"(?P<open>\()?"                # ou parenthèse ouvrante (montant négatif)
     r"(?P<body>"
-    r"\d{1,3}(?:" + _THOUSANDS + r"\d{3})+(?:,\d{1,2})?"   # 938 308 672,73 ou 5.876.223.646
+    r"(?P<pointdec>\d{1,3}(?:" + _THOUSANDS + r"\d{3})+\.\d{2}|0\.00)(?![.,]?\d)"  # 19.099.559.579.37
+    r"|\d{1,3}(?:" + _THOUSANDS + r"\d{3})+(?:,\d{1,2})?"   # 938 308 672,73 ou 5.876.223.646
     r"|\d+,\d{1,2}"                                         # 672,73
     r")"
     r"(?P<close>\))?"
@@ -85,10 +93,18 @@ def after_detached_dash(text: str) -> list[bool]:
 def _covered(text: str) -> bool:
     """Chaque montant a des décimales et tous les chiffres appartiennent à un montant."""
     matches = list(_AMOUNT.finditer(text))
-    if any(not re.search(r",\d{1,2}$", m.group("body")) for m in matches):
+    if any(not (re.search(r",\d{1,2}$", m.group("body")) or m.group("pointdec")) for m in matches):
         return False
     covered = "".join(re.sub(r"\D", "", m.group(0)) for m in matches)
     return covered == re.sub(r"\D", "", text)
+
+
+REGLE_POINT_DECIMAL = "point décimal (à confirmer)"
+
+
+def has_decimal_point(text: str) -> bool:
+    """Vrai si un montant de la zone est écrit avec un point décimal (« 17.689.795.961.24 »)."""
+    return any(m.group("pointdec") for m in _AMOUNT.finditer(text))
 
 
 def has_detached_dash(text: str) -> bool:
@@ -97,7 +113,11 @@ def has_detached_dash(text: str) -> bool:
 
 
 def _to_float(match: re.Match) -> float:
-    body = re.sub(_THOUSANDS, "", match.group("body")).replace(",", ".")
+    if match.group("pointdec"):
+        entier, dec = match.group("pointdec").rsplit(".", 1)
+        body = re.sub(_THOUSANDS, "", entier) + "." + dec
+    else:
+        body = re.sub(_THOUSANDS, "", match.group("body")).replace(",", ".")
     value = float(body)
     negative = bool(match.group("sign")) or bool(match.group("open") and match.group("close"))
     return -value if negative else value

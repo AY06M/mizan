@@ -1,0 +1,85 @@
+societe,page,etat,ligne,colonne,attendu,lu,exact,faux,lecture_ligne,chiffre_de_sortie,retenu,lecture_retenue,retenu_exact,retenu_faux
+Dari Couspate,12,bilan actif,total général,brut,889458327.68,889458327.68,1,0,lu,0,,,0,0
+Dari Couspate,12,bilan actif,total général,amortissements,199638430.11,199638430.11,1,0,lu,0,,,0,0
+Dari Couspate,12,bilan actif,total général,net N,689819897.57,689819897.57,1,0,lu,1,689819897.57,ocr-doctr,1,0
+Dari Couspate,12,bilan actif,total général,net N-1,680111341.80,680111341.8,1,0,lu,1,680111341.8,ocr-doctr,1,0
+Dari Couspate,13,bilan passif,total général,N,689819897.57,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Dari Couspate,13,bilan passif,total général,N-1,680111341.80,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Dari Couspate,13,bilan passif,résultat net de l'exercice,N,56509255.67,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Dari Couspate,13,bilan passif,résultat net de l'exercice,N-1,47339183.21,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Dari Couspate,15,CPC,résultat net,propres à l'exercice (1),56301433.21,,0,0,format invalide ou séparation ambiguë,0,,,0,0
+Dari Couspate,15,CPC,résultat net,exercices précédents (2),207822.46,,0,0,format invalide ou séparation ambiguë,0,,,0,0
+Dari Couspate,15,CPC,résultat net,N (3),56509255.67,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Dari Couspate,15,CPC,résultat net,N-1 (4),47339183.21,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+HPS,95,bilan actif,total général,brut,2228293484,,0,0,lu,0,,,0,0
+HPS,95,bilan actif,total général,amortissements,183441474,,0,0,lu,0,,,0,0
+HPS,95,bilan actif,total général,net N,2044852010,2044852010.0,1,0,lu,1,,,0,0
+HPS,95,bilan actif,total général,net N-1,1555989769,1545389769.0,0,1,lu,1,,,0,0
+HPS,95,bilan passif,total général,N,2044852010,2044852010.0,1,0,lu,1,,,0,0
+HPS,95,bilan passif,total général,N-1,1555989769,1545389769.0,0,1,lu,1,,,0,0
+HPS,95,bilan passif,résultat net de l'exercice,N,86907511,,0,0,libellé non reconnu,1,,,0,0
+HPS,95,bilan passif,résultat net de l'exercice,N-1,101067742,,0,0,libellé non reconnu,1,,,0,0
+HPS,96,CPC,résultat net,propres à l'exercice (1),86942417,,0,0,format invalide ou séparation ambiguë,0,,,0,0
+HPS,96,CPC,résultat net,exercices précédents (2),-34906,,0,0,format invalide ou séparation ambiguë,0,,,0,0
+HPS,96,CPC,résultat net,N (3),86907511,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+HPS,96,CPC,résultat net,N-1 (4),101067742,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Maghreb Steel,58,bilan actif,total général,brut,10117244373.32,,0,0,format invalide ou séparation ambiguë,0,,,0,0
+Maghreb Steel,58,bilan actif,total général,amortissements,3056343992.26,,0,0,format invalide ou séparation ambiguë,0,,,0,0
+Maghreb Steel,58,bilan actif,total général,net N,7060900381.06,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Maghreb Steel,58,bilan actif,total général,net N-1,7086494747.46,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Maghreb Steel,59,bilan passif,total général,N,7060900381.06,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Maghreb Steel,59,bilan passif,total général,N-1,7086494747.46,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Maghreb Steel,59,bilan passif,résultat net de l'exercice,N,609284639.84,609284639.84,1,0,lu,1,,,0,0
+Maghreb Steel,59,bilan passif,résultat net de l'exercice,N-1,246581986.79,,0,0,lu,1,,,0,0
+Maghreb Steel,60,CPC,résultat net,N (3),609284639.84,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Maghreb Steel,60,CPC,résultat net,N-1 (4),246581986.79,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Colorado,24,bilan actif,total général,brut,833686208.49,833686208.49,1,0,lu,0,,,0,0
+Colorado,24,bilan actif,total général,amortissements,264207878.91,264207878.91,1,0,lu,0,,,0,0
+Colorado,24,bilan actif,total général,net N,569478329.58,569478329.58,1,0,lu,1,569478329.58,ocr-doctr,1,0
+Colorado,24,bilan actif,total général,net N-1,546532999.73,546532999.73,1,0,lu,1,546532999.73,ocr-doctr,1,0
+Colorado,25,bilan passif,total général,N,569478329.58,569478329.58,1,0,lu,1,569478329.58,ocr-doctr,1,0
+Colorado,25,bilan passif,total général,N-1,546532999.73,546532999.73,1,0,lu,1,546532999.73,ocr-doctr,1,0
+Colorado,25,bilan passif,résultat net de l'exercice,N,45337135.25,45337135.25,1,0,lu,1,45337135.25,ocr-doctr,1,0
+Colorado,25,bilan passif,résultat net de l'exercice,N-1,38639257.93,38639257.93,1,0,lu,1,38639257.93,ocr-doctr,1,0
+Colorado,27,CPC,résultat net,propres à l'exercice (1),55316983.48,55316983.48,1,0,lu,0,,,0,0
+Colorado,27,CPC,résultat net,exercices précédents (2),-9979848.23,-9979848.23,1,0,lu,0,,,0,0
+Colorado,27,CPC,résultat net,N (3),45337135.25,45337135.25,1,0,lu,1,45337135.25,ocr-doctr,1,0
+Colorado,27,CPC,résultat net,N-1 (4),38639257.93,38639257.93,1,0,lu,1,38639257.93,ocr-doctr,1,0
+ALM,28,CPC,résultat net,N (3),61978359.15,61978359.15,1,0,lu,1,,,0,0
+ALM,28,CPC,résultat net,N-1 (4),54553439.07,54553439.07,1,0,lu,1,,,0,0
+Stroc,14,bilan actif,total général,brut,626800476.85,626800476.85,1,0,lu,0,,,0,0
+Stroc,14,bilan actif,total général,amortissements,239727527.11,239727527.11,1,0,lu,0,,,0,0
+Stroc,14,bilan actif,total général,net N,387072949.74,387072949.74,1,0,lu,1,387072949.74,ocr-doctr,1,0
+Stroc,14,bilan actif,total général,net N-1,400557494.03,400557494.03,1,0,lu,1,400557494.03,ocr-doctr,1,0
+Stroc,15,bilan passif,total général,N,387072949.74,387072949.74,1,0,lu,1,387072949.74,ocr-doctr,1,0
+Stroc,15,bilan passif,total général,N-1,400557494.03,400557494.03,1,0,lu,1,400557494.03,ocr-doctr,1,0
+Stroc,15,bilan passif,résultat net de l'exercice,N,476019.82,476019.82,1,0,lu,1,476019.82,ocr-doctr,1,0
+Stroc,15,bilan passif,résultat net de l'exercice,N-1,-12577347.63,-12577347.63,1,0,lu,1,-12577347.63,ocr-doctr,1,0
+Stroc,17,CPC,résultat net,propres à l'exercice (1),599777.59,599777.59,1,0,lu,0,,,0,0
+Stroc,17,CPC,résultat net,exercices précédents (2),-123757.77,-123757.77,1,0,lu,0,,,0,0
+Stroc,17,CPC,résultat net,N (3),476019.82,476019.82,1,0,lu,1,476019.82,ocr-doctr,1,0
+Stroc,17,CPC,résultat net,N-1 (4),-12577347.63,-12577347.63,1,0,lu,1,-12577347.63,ocr-doctr,1,0
+Promopharm,9,bilan actif,total général,brut,1689777589.04,,0,0,libellé non reconnu,0,,,0,0
+Promopharm,9,bilan actif,total général,amortissements,469849590.82,,0,0,libellé non reconnu,0,,,0,0
+Promopharm,9,bilan actif,total général,net N,1219927998.22,,0,0,libellé non reconnu,1,,,0,0
+Promopharm,9,bilan actif,total général,net N-1,1157262504.47,,0,0,libellé non reconnu,1,,,0,0
+Promopharm,10,bilan passif,total général,N,1219927998.22,1219927998.22,1,0,lu,1,,,0,0
+Promopharm,10,bilan passif,total général,N-1,1157262504.47,1157262504.47,1,0,lu,1,,,0,0
+Promopharm,10,bilan passif,résultat net de l'exercice,N,59914634.13,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Promopharm,10,bilan passif,résultat net de l'exercice,N-1,55159969.69,,0,0,format invalide ou séparation ambiguë,1,,,0,0
+Promopharm,11,CPC,résultat net,propres à l'exercice (1),59961711.31,,0,0,libellé non reconnu,0,,,0,0
+Promopharm,11,CPC,résultat net,exercices précédents (2),-47077.18,,0,0,libellé non reconnu,0,,,0,0
+Promopharm,11,CPC,résultat net,N (3),59914634.13,,0,0,libellé non reconnu,1,,,0,0
+Promopharm,11,CPC,résultat net,N-1 (4),55159969.69,,0,0,libellé non reconnu,1,,,0,0
+Addoha,25,bilan actif,total général,brut,19099559579.37,,0,0,libellé non reconnu,0,,,0,0
+Addoha,25,bilan actif,total général,amortissements,1409763618.13,,0,0,libellé non reconnu,0,,,0,0
+Addoha,25,bilan actif,total général,net N,17689795961.24,,0,0,libellé non reconnu,1,17689795961.24,pypdfium2,1,0
+Addoha,25,bilan actif,total général,net N-1,17027405040.16,,0,0,libellé non reconnu,1,17027405040.16,pypdfium2,1,0
+Addoha,26,bilan passif,total général,N,17689795961.24,,0,0,libellé non reconnu,1,17689795961.24,pypdfium2,1,0
+Addoha,26,bilan passif,total général,N-1,17027405040.16,,0,0,libellé non reconnu,1,17027405040.16,pypdfium2,1,0
+Addoha,26,bilan passif,résultat net de l'exercice,N,-90057953.04,,0,0,libellé non reconnu,1,-90057953.04,pypdfium2,1,0
+Addoha,26,bilan passif,résultat net de l'exercice,N-1,57325271.92,,0,0,libellé non reconnu,1,57325271.92,pypdfium2,1,0
+Addoha,27,CPC,résultat net,propres à l'exercice (1),-85289701.92,,0,0,format invalide ou séparation ambiguë,0,,,0,0
+Addoha,27,CPC,résultat net,exercices précédents (2),-4768251.12,,0,0,format invalide ou séparation ambiguë,0,,,0,0
+Addoha,27,CPC,résultat net,N (3),-90057953.04,,0,0,format invalide ou séparation ambiguë,1,-90057953.04,pdfplumber positions,1,0
+Addoha,27,CPC,résultat net,N-1 (4),57325271.92,,0,0,format invalide ou séparation ambiguë,1,57325271.92,pdfplumber positions,1,0

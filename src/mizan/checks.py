@@ -139,6 +139,54 @@ def check_continuite(current: Figures, previous: Figures) -> list[CheckResult]:
     return results
 
 
+MENTION_N1_INDIRECTE = "N-1 : " + CONFIRMATION_INDIRECTE
+
+
+def retenir_confirmes(fig: Figures, checks: list[CheckResult]) -> None:
+    """Ne garde, parmi les chiffres lus par OCR, que ceux qu'un calcul ou un contrôle OK
+    confirme ; les autres passent dans fig.non_confirmes (colonne par colonne).
+
+    - total de l'actif : brut − amortissements = net sur la ligne (N ; N-1 par
+      confirmation indirecte, mentionnée) ;
+    - total du passif : « actif = passif » OK (N), « actif N-1 = passif N-1 » OK
+      (N-1, confirmation indirecte, mentionnée) ;
+    - résultat net du CPC : résultat avant impôts − impôts = résultat net, ou le
+      contrôle du résultat net OK, colonne par colonne ;
+    - résultat net du bilan : le contrôle du résultat net OK, colonne par colonne.
+
+    checks : résultat de run_checks(fig), calculé avant ce tri (les contrôles
+    gardent les valeurs lues dans leur détail).
+    """
+    ok = {c.name: c.status == OK for c in checks}
+    conf = fig.ocr_confirmation
+    regles = {
+        "total_actif": ((conf.get("bilan", False), False), (conf.get("bilan", False), True)),
+        "total_passif": ((ok.get("actif = passif", False), False),
+                         (ok.get("actif N-1 = passif N-1", False), True)),
+        "resultat_net_cpc": ((conf.get("resultat_n", False) or ok.get("résultat net bilan = CPC", False), False),
+                             (conf.get("resultat_n1", False)
+                              or ok.get("résultat net N-1 : bilan = CPC", False), False)),
+        "resultat_net_bilan": ((ok.get("résultat net bilan = CPC", False), False),
+                               (ok.get("résultat net N-1 : bilan = CPC", False), False)),
+    }
+    for nom, ((ok_n, _), (ok_n1, indirect_n1)) in regles.items():
+        v = getattr(fig, nom)
+        if v is None or v.lecture != LECTURE_OCR:
+            continue
+        for col, confirme in (("n", ok_n), ("n1", ok_n1)):
+            valeur = getattr(v, col)
+            if valeur is None or confirme:
+                continue
+            fig.non_confirmes.append({"chiffre": nom, "colonne": "N" if col == "n" else "N-1",
+                                      "valeur": valeur, "page": v.page, "confiance": v.confiance,
+                                      "ligne": v.line})
+            setattr(v, col, None)
+        if v.n1 is not None and indirect_n1 and MENTION_N1_INDIRECTE not in v.regles:
+            v.regles = " ; ".join(x for x in (v.regles, MENTION_N1_INDIRECTE) if x)
+        if v.n is None and v.n1 is None:
+            setattr(fig, nom, None)
+
+
 def run_checks(fig: Figures, previous: Figures | None = None) -> list[CheckResult]:
     """Lance tous les contrôles disponibles sur un rapport."""
     results = [

@@ -24,7 +24,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .amounts import after_detached_dash, find_amounts, is_clean_except_dashes, is_clean_zone
+from .amounts import (REGLE_POINT_DECIMAL, after_detached_dash, find_amounts, has_decimal_point,
+                      is_clean_except_dashes, is_clean_zone)
 from .locate import StatementPages, is_cgnc_passif, normalize
 from .positions import _PIECE, AMBIGU, REGLE_EN_TETE_DATE, PositionReader, digits, segment
 from .units import A_CONFIRMER, FACTEURS, unit_of, units_announced
@@ -107,6 +108,9 @@ class Figures:
     # Lecture OCR : contrôles arithmétiques sur d'autres nombres (clés « bilan »,
     # « resultat_n », « resultat_n1 »), vrais s'ils confirment la lecture.
     ocr_confirmation: dict[str, bool] = field(default_factory=dict)
+    # Chiffres lus par OCR qu'aucun calcul ni contrôle OK ne confirme : gardés à
+    # part (chiffre, colonne, valeur, page, confiance, ligne), hors de tout score.
+    non_confirmes: list[dict] = field(default_factory=list)
 
     def values(self) -> list[Value]:
         return [v for v in (self.total_actif, self.total_passif,
@@ -149,6 +153,8 @@ def _read_zone(line: str, match: re.Match, page: int, reader: PositionReader | N
     """
     zone = zone_after(line, match.end())
     values = find_amounts(zone)
+    if has_decimal_point(zone):
+        trace.regles.add(REGLE_POINT_DECIMAL)
     if reader is None or not digits(zone) or is_clean_zone(zone):
         return values, [None] * len(values)
     trace.lecture = LECTURE_POSITIONS

@@ -86,21 +86,55 @@ def _modele():
     return _MODELE
 
 
+def _centre(w: dict) -> float:
+    return (w["top"] + w["bottom"]) / 2
+
+
 def rows_from_words(words: list[dict]) -> list[list[dict]]:
-    """Regroupe les mots en lignes : un mot rejoint la ligne dont il recouvre le milieu."""
-    rows: list[list[dict]] = []
-    for w in sorted(words, key=lambda w: (w["top"] + w["bottom"]) / 2):
-        mid = (w["top"] + w["bottom"]) / 2
-        for row in rows:
-            top = min(x["top"] for x in row)
-            bottom = max(x["bottom"] for x in row)
-            if top <= mid <= bottom:
-                row.append(w)
-                break
+    """Regroupe les mots en lignes, d'après la distance de leur centre au centre de la ligne.
+
+    Un mot rejoint la ligne dont le centre est le plus proche du sien, si l'écart
+    ne dépasse pas la moitié de la hauteur médiane des mots de la page ; sinon il
+    ouvre une ligne. Le centre d'une ligne est celui de son premier mot et ne
+    bouge pas : un mot haut (lettre d'un intitulé vertical de marge, Stroc,
+    Dari Couspate) ne fait plus grandir la ligne jusqu'à absorber la suivante.
+    """
+    if not words:
+        return []
+    heights = sorted(w["bottom"] - w["top"] for w in words)
+    tolerance = heights[len(heights) // 2] / 2
+    rows: list[tuple[float, list[dict]]] = []
+    for w in sorted(words, key=_centre):
+        c = _centre(w)
+        best = min(rows, key=lambda r: abs(r[0] - c), default=None)
+        if best is not None and abs(best[0] - c) <= tolerance:
+            best[1].append(w)
         else:
-            rows.append([w])
-    rows.sort(key=lambda r: min(x["top"] for x in r))
-    return [sorted(r, key=lambda w: w["x0"]) for r in rows]
+            rows.append((c, [w]))
+    rows.sort(key=lambda r: r[0])
+    return [sorted(r, key=lambda w: w["x0"]) for _, r in rows]
+
+
+def _regroupe(rows: list[list[dict]], milieu: float | None) -> list[list[dict]]:
+    """Refait les lignes à partir des mots ; une double page garde ses deux moitiés à part."""
+    words = [w for row in rows for w in row]
+    if milieu is None:
+        return rows_from_words(words)
+    gauche = [w for w in words if (w["x0"] + w["x1"]) / 2 < milieu]
+    droite = [w for w in words if (w["x0"] + w["x1"]) / 2 >= milieu]
+    return rows_from_words(gauche) + rows_from_words(droite)
+
+
+def _milieu(pdf_path: str | Path, page: int) -> float | None:
+    """Abscisse du milieu d'une double page (plus large que haute), en points ; sinon None."""
+    import pypdfium2 as pdfium
+
+    doc = pdfium.PdfDocument(str(pdf_path))
+    try:
+        largeur, hauteur = doc[page - 1].get_size()
+    finally:
+        doc.close()
+    return largeur / 2 if largeur > _RAPPORT_DOUBLE_PAGE * hauteur else None
 
 
 def row_text(row: list[dict]) -> str:
@@ -114,8 +148,9 @@ def read_page(pdf_path: str | Path, page: int, dpi: int) -> list[list[dict]]:
         return _CACHE[key]
     cached = _cache_file(str(pdf_path), page, dpi)
     if cached is not None and cached.is_file():
+        # Le cache garde les mots lus ; les lignes sont refaites au chargement.
         data = json.loads(cached.read_text(encoding="utf-8"))
-        _CACHE[key] = data["rows"]
+        _CACHE[key] = _regroupe(data["rows"], _milieu(pdf_path, page))
         TEMPS[key] = data.get("secondes")
         return _CACHE[key]
     t0 = time.perf_counter()

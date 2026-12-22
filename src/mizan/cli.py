@@ -64,6 +64,7 @@ def _row(r: ReportResult) -> dict:
     row["combinaisons_essayees"] = t.combinaisons if t else None
     row["combinaisons_securite"] = t.combinaisons_securite if t else None
     row["pages_ocr"] = " ; ".join(map(str, t.ocr_pages)) if t else None
+    row["lus_non_confirmes"] = non_confirmes(f) or None
     row["confirmation_ocr"] = " ; ".join(f"{k}={'oui' if v else 'non'}"
                                          for k, v in f.ocr_confirmation.items()) or None
     for etat in ("actif", "passif", "cpc"):
@@ -80,6 +81,13 @@ def _row(r: ReportResult) -> dict:
     return row
 
 
+def non_confirmes(f) -> str:
+    """Chiffres lus par OCR et non confirmés, pour le CSV et le terminal."""
+    return " ; ".join(
+        f"{x['chiffre']} {x['colonne']} = {_fmt(x['valeur'])} (p. {x['page']}, confiance {x['confiance']})"
+        for x in f.non_confirmes)
+
+
 def _print_table(results: list[ReportResult]) -> None:
     print()
     for r in results:
@@ -93,6 +101,8 @@ def _print_table(results: list[ReportResult]) -> None:
               f" | résultat net {_fmt(f.resultat_net_bilan.n if f.resultat_net_bilan else None)}")
         for c in r.checks:
             print(f"   [{_ICON.get(c.status, 'NON VÉRIFIABLE')}] {c.name} : {c.detail}")
+        if f.non_confirmes:
+            print(f"   lu, non confirmé : {non_confirmes(f)}")
     total = len(results)
     for name in ("actif = passif", "résultat net bilan = CPC",
                  "actif N-1 = passif N-1", "résultat net N-1 : bilan = CPC"):

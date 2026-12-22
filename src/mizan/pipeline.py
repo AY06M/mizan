@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from .checks import ECHEC, NON_VERIFIABLE, OK, CheckResult, run_checks
+from .checks import ECHEC, NON_VERIFIABLE, OK, CheckResult, retenir_confirmes, run_checks
 from .extract import LECTURE_MISE_EN_PAGE, LECTURE_OCR, Figures, extract_figures, report_unit
 from .locate import StatementPages, classify_page, find_statement_pages, normalize
 from .pdftext import read_pages
@@ -445,6 +445,7 @@ def analyse_report(path: str | Path, kind: str | None = None,
     out.reperage.ocr_pages = sorted(ocr & (set(out.pages.bilan) | set(out.pages.cpc)))
     if out.statut == ANALYSE and not any(out.checks[i].status == OK for i in _PRINCIPAUX):
         out.statut = ocr_status(out, sorted(ocr))
+    retenir_confirmes(out.figures, out.checks)
     return out
 
 
@@ -475,15 +476,32 @@ def _analyse(path, pages, base, kind, reperage, classifier, ocr=None) -> ReportR
 
 
 def _needs_ocr(result: ReportResult, pages: list[str]) -> bool:
-    """Lecture par l'image : document ou états scannés, ou chiffre principal manquant
-    alors que le document a des pages scannées."""
+    """Lecture par l'image, seulement dans deux cas :
+
+    - un état manque (document ou états scannés, ou aucune page repérée pour le
+      bilan ou pour le CPC : Colorado en mode règles) et le document a des pages
+      scannées ;
+    - un chiffre principal manque et une page d'état retenue, ou sa voisine, est
+      scannée (ALM : CPC commencé p. 27 en texte, résultat net p. 28 scannée).
+
+    Des états lus sur des pages avec texte ne déclenchent pas l'OCR à cause de
+    pages scannées ailleurs dans le rapport (Addoha : 58 pages lues pour rien).
+    """
+    scanned = {i + 1 for i, t in enumerate(pages) if len(t.strip()) < SEUIL_SCAN}
+    if not scanned:
+        return False
     if result.statut == SCAN or result.statut.startswith(SCAN_PARTIEL):
         return True
     if result.statut != ANALYSE:
         return False
     f = result.figures
-    missing = None in (f.total_actif, f.total_passif, f.resultat_net_bilan, f.resultat_net_cpc)
-    return missing and any(len(t.strip()) < SEUIL_SCAN for t in pages)
+    if None not in (f.total_actif, f.total_passif, f.resultat_net_bilan, f.resultat_net_cpc):
+        return False
+    if not result.pages.bilan or not result.pages.cpc:
+        return True
+    etats = set(result.pages.bilan) | set(result.pages.cpc)
+    voisines = etats | {p - 1 for p in etats} | {p + 1 for p in etats}
+    return bool(voisines & scanned)
 
 
 def _partial_scan_result(base: dict, pages: list[str], where: StatementPages,
