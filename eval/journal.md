@@ -1312,3 +1312,24 @@ Gain : Colorado (lu par OCR, entièrement confirmé). Aucun ÉCHEC. Non OK, tous
 « non vérifiable » : ALM (résultat net non confirmé par le calcul), Dari
 Couspate, HPS, Maghreb Steel (lecture OCR rejetée ou non confirmée), Risma
 (plusieurs jeux d'états cohérents).
+
+## Critère de décision du test v0.6
+
+Écrit avant le lancement. Jeu de test : 25 rapports (AL Darna 2024 ajouté ;
+Marsa Maroc 2022, trouvé dans `data/test/` sans être enregistré, est mis de
+côté dans `data/attente/` : Marsa Maroc est une société du dev). Modèle
+eb2cf05a…56db28, extra [ocr] installé (docTR 1.2.0, torch 2.16.0+cpu).
+Mode par défaut (classifieur), lancé une seule fois.
+
+1. Sécurité : un seul faux "OK" sur un chiffre lu par OCR, et l'OCR
+   reste expérimental, désactivé par défaut.
+2. Utilité : l'OCR est recommandé dans le README si au moins un des
+   3 scans connus du test (Addoha, Promopharm, Stroc) obtient
+   actif = passif OK, sans faux "OK". Sinon, il reste expérimental.
+3. Rapports avec texte : une régression est un "OK" devenu ÉCHEC ou un
+   chiffre faux. Une abstention due à la recherche d'ambiguïté est
+   comptée à part et expliquée.
+4. Un lancement interrompu peut être repris depuis le cache si le code
+   n'a pas changé : cela compte comme un seul lancement.
+
+Limite : 3 scans ne suffisent pas pour estimer un taux de réussite.
