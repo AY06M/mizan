@@ -1597,3 +1597,25 @@ prend au plus 10 minutes pour la page entière et lit justes les totaux
 et le résultat net, ces réglages sont gelés et il est mesuré. Sinon, il
 est éliminé par la condition c). Une mesure pourra alors être faite
 hors décision, pour connaître son niveau de lecture. »
+
+## Réglages de Qwen3-VL gelés (2026-12-22)
+
+Second essai de réglage sur Cimar p. 46, 200 DPI, consigne limitée aux
+lignes utiles (total général, résultat net de l'exercice, résultat avant
+impôts, impôts sur les résultats, résultat net), JSON seulement,
+température 0, seed 0, num_ctx 16384, num_predict 1024 (`QWEN_CONSIGNE`
+et `QWEN_OPTIONS` de `scripts/e3_lecteurs.py`, commit 307d089).
+
+- Essai 1 (300 DPI, consigne « chaque ligne du tableau ») : 3 036 s pour
+  la page (1 311 s et 1 724 s par moitié).
+- Essai 2 : 235,8 s pour la page, chargement compris (9,5 s). Moitié
+  actif : 113,5 s, dont lecture de l'image 83,9 s et écriture 17,8 s
+  (2 253 jetons en entrée, 119 en sortie). Moitié passif : 122,3 s, dont
+  lecture 92,7 s et écriture 27,2 s (2 253 / 147 jetons). Arrêt naturel
+  des deux réponses.
+- Totaux actif (16 635 639 053,35 ; 8 746 825 559,54 ; 7 888 813 493,81 ;
+  4 802 795 230,72), total passif et résultat net (1 242 674 880,15 ;
+  899 492 066,58) lus justes.
+
+Condition du second essai remplie : ces réglages sont gelés et Qwen est
+mesuré.
