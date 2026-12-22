@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .extract import REGLE_COLONNES_NON_DETAILLEES, Figures, Value
+from .extract import LECTURE_OCR, REGLE_COLONNES_NON_DETAILLEES, Figures, Value
 
 TOLERANCE = 1.0  # écart accepté, en unités de présentation (1 DH, ou 1 KDH pour des milliers)
 
@@ -40,6 +40,37 @@ def _pair(name: str, a: Value | None, b: Value | None, attr: str,
     return CheckResult(name, status, f"{labels[0]} {_fmt(x)} / {labels[1]} {_fmt(y)}")
 
 
+NON_CONFIRME_OCR = "non vérifiable : lecture OCR non confirmée par un calcul"
+
+
+CONFIRMATION_INDIRECTE = "confirmation indirecte (ligne N confirmée)"
+
+
+def _gate_ocr(result: CheckResult, fig: Figures, key: str, a: Value | None, b: Value | None,
+              attr: str, quoi: str, indirecte: bool = False) -> CheckResult:
+    """Un contrôle qui porte sur un chiffre lu par OCR ne conclut que si un autre calcul
+    (fig.ocr_confirmation[key]) confirme la lecture ; sinon il n'est pas vérifiable.
+
+    Un échec non confirmé garde l'écart constaté dans le détail. indirecte : la
+    confirmation porte sur une autre colonne de la même ligne (N pour N-1), et le
+    détail le dit.
+    """
+    if result.status == NON_VERIFIABLE:
+        return result
+    if not any(v is not None and v.lecture == LECTURE_OCR for v in (a, b)):
+        return result
+    if not fig.ocr_confirmation.get(key, False):
+        if result.status == ECHEC:
+            ecart = abs(getattr(a, attr) - getattr(b, attr))
+            return CheckResult(result.name, NON_VERIFIABLE,
+                               f"{quoi} lus différents de {_fmt(ecart)} DH, lecture OCR non confirmée "
+                               f"({result.detail})")
+        return CheckResult(result.name, NON_VERIFIABLE, f"{NON_CONFIRME_OCR} ({result.detail})")
+    if indirecte:
+        return CheckResult(result.name, result.status, f"{result.detail} ; {CONFIRMATION_INDIRECTE}")
+    return result
+
+
 def _fmt(x: float | None) -> str:
     return "—" if x is None else f"{x:,.2f}".replace(",", " ")
 
@@ -52,26 +83,33 @@ def _missing_net_income(fig: Figures) -> str:
 
 def check_actif_passif(fig: Figures) -> CheckResult:
     """Le total de l'actif net doit égaler le total du passif (CGNC : équilibre du bilan)."""
-    return _pair("actif = passif", fig.total_actif, fig.total_passif, "n",
-                 ("actif", "passif"), "total de l'actif ou du passif introuvable")
+    r = _pair("actif = passif", fig.total_actif, fig.total_passif, "n",
+              ("actif", "passif"), "total de l'actif ou du passif introuvable")
+    return _gate_ocr(r, fig, "bilan", fig.total_actif, fig.total_passif, "n", "actif et passif")
 
 
 def check_resultat_net(fig: Figures) -> CheckResult:
     """Le résultat net du CPC doit égaler celui inscrit au passif du bilan."""
-    return _pair("résultat net bilan = CPC", fig.resultat_net_bilan, fig.resultat_net_cpc, "n",
-                 ("bilan", "CPC"), _missing_net_income(fig))
+    r = _pair("résultat net bilan = CPC", fig.resultat_net_bilan, fig.resultat_net_cpc, "n",
+              ("bilan", "CPC"), _missing_net_income(fig))
+    return _gate_ocr(r, fig, "resultat_n", fig.resultat_net_bilan, fig.resultat_net_cpc, "n",
+                     "résultats nets du bilan et du CPC")
 
 
 def check_actif_passif_n1(fig: Figures) -> CheckResult:
     """La colonne « exercice précédent » du bilan doit, elle aussi, être équilibrée."""
-    return _pair("actif N-1 = passif N-1", fig.total_actif, fig.total_passif, "n1",
-                 ("actif", "passif"), "colonne N-1 du total de l'actif ou du passif introuvable")
+    r = _pair("actif N-1 = passif N-1", fig.total_actif, fig.total_passif, "n1",
+              ("actif", "passif"), "colonne N-1 du total de l'actif ou du passif introuvable")
+    return _gate_ocr(r, fig, "bilan", fig.total_actif, fig.total_passif, "n1",
+                     "actif et passif N-1", indirecte=True)
 
 
 def check_resultat_net_n1(fig: Figures) -> CheckResult:
     """Résultat net N-1 : le bilan et la colonne « exercice précédent » du CPC doivent concorder."""
-    return _pair("résultat net N-1 : bilan = CPC", fig.resultat_net_bilan, fig.resultat_net_cpc, "n1",
-                 ("bilan", "CPC"), _missing_net_income(fig) + " (colonne N-1)")
+    r = _pair("résultat net N-1 : bilan = CPC", fig.resultat_net_bilan, fig.resultat_net_cpc, "n1",
+              ("bilan", "CPC"), _missing_net_income(fig) + " (colonne N-1)")
+    return _gate_ocr(r, fig, "resultat_n1", fig.resultat_net_bilan, fig.resultat_net_cpc, "n1",
+                     "résultats nets N-1 du bilan et du CPC")
 
 
 def check_cpc_colonnes(fig: Figures) -> CheckResult:

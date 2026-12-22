@@ -18,6 +18,15 @@ mizan analyse data/raw --csv eval/resultats.csv --json eval/resultats.json
 
 Les rapports PDF se téléchargent sur le site de l'AMMC (voir `data/sources.csv`) et se placent dans `data/raw/`.
 
+Lecture par l'image des pages scannées (optionnelle, docTR sur CPU) :
+
+```bash
+pip install -e ".[ocr]" --extra-index-url https://download.pytorch.org/whl/cpu
+set MIZAN_OCR_CACHE=.cache\ocr    # facultatif : garde les pages lues (macOS / Linux : export)
+```
+
+Sans cet extra, un rapport scanné reste « états scannés : lecture par l'image nécessaire ».
+
 ---
 
 ## 1. Le problème
@@ -214,6 +223,37 @@ Aucun faux "OK" constaté dans aucun mode. Pour chaque OK, l'unité, l'ordre de 
 
 **La leçon de Risma :** des états au même modèle CGNC ont le même texte, et donc la même probabilité pour le classifieur. Ici, les comptes sociaux de Risma et ceux d'une autre entité figuraient dans le même rapport. Le classifieur avait réussi au test seulement parce que la page de l'autre entité était hors des 3 premières candidates, à égalité de probabilité. Seule la recherche d'un second jeu cohérent protège : elle porte désormais sur toutes les pages de probabilité supérieure à 0,5. Risma est maintenant « non vérifiable : plusieurs jeux d'états cohérents » dans les deux modes, et il est passé en développement.
 
+### Lecture par l'image (étape E2)
+
+**Moteur choisi : docTR** (modèles `fast_base` et `crnn_vgg16_bn`, sur CPU). Le critère a été écrit avant la mesure : le nombre de chiffres de la vérité terrain des scans lus exactement par le lecteur par position. docTR en lit 10 sur 48, Tesseract 5 (français) 5 sur 48.
+
+**Fonctionnement.** L'OCR n'est tenté que si le rapport serait sinon « scanné », ou s'il manque un chiffre principal alors que le document a des pages scannées. Il se fait en deux passes :
+- toutes les pages scannées sont lues à 150 DPI, pour que le classifieur trouve les états sur le texte OCR ;
+- seules les pages candidates sont relues à 300 DPI, pour l'extraction.
+
+Sur le texte OCR seulement, les libellés sont comparés de façon approchée. Le seuil, 0,85, a été fixé avant la mesure, et une table des confusions classiques de l'OCR (1/I/l, 0/O, 5/S, 8/B) s'applique à la seule partie libellé. Chaque chiffre lu garde la mention « ocr-doctr » et la plus faible confiance docTR de ses mots.
+
+**Sécurités :**
+- **Format des montants.** Un montant écrit avec séparateurs doit avoir un premier groupe de 1 à 3 chiffres, puis des groupes d'exactement 3. Sinon, la ligne est non vérifiable.
+- **Confirmation par un calcul.**
+  - « Actif = passif » n'est OK que si brut − amortissements = net sur la ligne du total. La colonne N-1 est confirmée par la même ligne et tracée « confirmation indirecte (ligne N confirmée) ».
+  - « Résultat net » n'est OK que si le résultat avant impôts − les impôts = le résultat net au CPC, colonne par colonne.
+  - Sans confirmation, un OK comme un échec devient « non vérifiable : lecture OCR non confirmée par un calcul ». Pour un échec, l'écart constaté est affiché.
+
+**Résultats sur les 5 scans du dev** (`eval/ocr_pipeline_mesures.csv`, mêmes chiffres dans les deux modes) :
+- 12 chiffres exacts sur 34 et **aucun chiffre faux**.
+- **Colorado est entièrement vérifié** : 8 chiffres sur 8, et les 5 contrôles OK.
+- ALM : les 2 résultats nets du CPC sont exacts, mais non confirmés. Son libellé « Impôts sur les bénéfices » est propre à ALM sur les CPC de référence du dev, et n'a pas été ajouté.
+- Dari Couspate (2 chiffres sur 8), HPS et Maghreb Steel (0 sur 8) : non vérifiables.
+
+Sur le texte OCR, le classifieur met les pages de référence au rang 1 (CPC : rang 1 ou 2). Sur les 18 rapports avec texte, rien ne change.
+
+**Limites :**
+- **Temps.** Une page coûte environ 5 s à 150 DPI et 5 à 9 s à 300 DPI sur CPU, soit 2 à 7 minutes par rapport scanné, contre quelques secondes pour un rapport avec texte.
+- **Scans flous.** Chez HPS, le libellé du total lu « TOTAL GENERALIHIHI » reste sous le seuil, et une ligne du passif est mêlée à d'autres montants. Le rapport reste non vérifiable.
+- **Chiffres insérés par docTR.** docTR insère parfois un chiffre (« 473391 183,21 » pour 47 339 183,21) ou en double un (« 6801 111 341,80 »). Le contrôle de format les rejette : on perd le chiffre, mais on ne retient rien de faux.
+- **Montants sans séparateurs.** Un montant lu sans séparateurs ne peut pas être jugé par le format. Seule la confirmation par un calcul le protège.
+
 **Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.
 
 **Trois approches comparées sur les mêmes rapports :**
@@ -280,7 +320,7 @@ mizan/
 
 - Seuls les comptes sociaux au format CGNC sont traités. Les comptes consolidés, souvent en normes IFRS, viendront ensuite.
 - Les banques, assurances et sociétés de financement sont exclues.
-- Les pages scannées demandent une lecture par l'image, plus lente et moins sûre.
+- Les pages scannées demandent une lecture par l'image (docTR, extra `[ocr]`), plus lente et moins sûre : voir « Lecture par l'image ».
 - Mizan est un outil d'aide à l'analyse. Ce n'est ni un avis d'audit ni un conseil en investissement.
 
 ## 13. Principes

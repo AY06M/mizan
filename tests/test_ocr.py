@@ -1,0 +1,130 @@
+"""Lecture OCR (étape E2) : libellés approchés, zone et format des montants,
+confirmation par un calcul. Sans docTR : les lignes de mots sont fabriquées."""
+
+from mizan.checks import CONFIRMATION_INDIRECTE, NON_CONFIRME_OCR, NON_VERIFIABLE, OK, run_checks
+from mizan.extract import (LECTURE_OCR, _OCR_BILAN, _OCR_CPC, _ocr_line, extract_figures,
+                           format_ok)
+from mizan.locate import StatementPages
+from mizan.ocr import classe_libelle, normalise_libelle
+
+CW = 5.0  # largeur d'un chiffre, en points
+
+
+def row(*cells, top=100.0, conf=0.9):
+    """Une ligne de mots : chaque cellule est (x0, texte)."""
+    return [{"text": t, "x0": x, "x1": x + CW * len(t), "top": top, "bottom": top + 8,
+             "confiance": conf} for x, t in cells]
+
+
+def words(x, text, gap=CW * 0.4):
+    """Les mots d'un montant écrit avec séparateurs, à partir de x."""
+    out = []
+    for piece in text.split():
+        out.append((x, piece))
+        x += CW * len(piece) + gap
+    return out
+
+
+# --- Libellés -------------------------------------------------------------------
+
+def test_confusion_table_applies_to_labels():
+    assert normalise_libelle("TOTAL 1+11+111") == normalise_libelle("TOTAL I+II+III")
+    assert normalise_libelle("T0TAL GENERAL") == normalise_libelle("TOTAL GENERAL")
+
+
+def test_approximate_label_matching():
+    assert classe_libelle("RESULTAT NET DEL L'EXERCICE", _OCR_BILAN) == "rn"
+    assert classe_libelle("RÉSULTAT NON COURANT", _OCR_CPC) == "_non_courant"
+    assert classe_libelle("RESULTAT NET", _OCR_CPC) == "rn"
+    assert classe_libelle("IMMOBILISATIONS CORPORELLES", _OCR_BILAN) is None
+
+
+# --- Format ---------------------------------------------------------------------
+
+def test_format_with_separators():
+    assert format_ok(["47", "339", "183,21"])
+    assert format_ok(["1545389769"])  # sans séparateurs : non jugé
+    assert not format_ok(["473391", "183,21"])
+    assert not format_ok(["47", "3391", "183,21"])
+    assert not format_ok(["4700", "339", "183"])
+
+
+# --- Zone des montants ----------------------------------------------------------
+
+def test_zone_starts_at_first_amount_and_skips_note_references():
+    r = row((10, "RESULTAT"), (60, "NET"), (90, "(1)"), *words(200, "56 509 255,67"),
+            *words(320, "47 339 183,21"))
+    key, amounts, _, _ = _ocr_line(r, _OCR_CPC)
+    assert key == "rn"
+    assert [a.value for a in amounts] == [56509255.67, 47339183.21]
+
+
+def test_invalid_format_makes_line_unverifiable():
+    r = row((10, "TOTAL"), (50, "GENERAL"), *words(200, "473391 183,21"))
+    key, amounts, _, _ = _ocr_line(r, _OCR_BILAN)
+    assert key == "total" and amounts is None
+
+
+# --- Confirmation par un calcul -------------------------------------------------
+
+def _bilan_rows(net_n="689 819 897,57", rn="56 509 255,67"):
+    actif = row((10, "TOTAL"), (50, "GENERAL"), *words(150, "889 458 327,68"),
+                *words(250, "199 638 430,11"), *words(350, net_n), *words(450, "680 111 341,80"),
+                top=100)
+    passif = row((10, "TOTAL"), (50, "GENERAL"), *words(350, net_n), *words(450, "680 111 341,80"),
+                 top=200)
+    rnb = row((10, "RESULTAT"), (60, "NET"), (90, "DE"), (110, "L"), (120, "EXERCICE"),
+              *words(350, rn), *words(450, "47 339 183,21"), top=150)
+    return [actif, rnb, passif]
+
+
+def _cpc_rows(impots="5 000 000,00"):
+    return [
+        row((10, "RESULTAT"), (60, "AVANT"), (100, "IMPOTS"), *words(350, "61 509 255,67"),
+            *words(450, "52 339 183,21"), top=100),
+        row((10, "IMPOTS"), (50, "SUR"), (70, "LES"), (90, "RESULTATS"), *words(350, impots),
+            *words(450, "5 000 000,00"), top=120),
+        row((10, "RESULTAT"), (60, "NET"), *words(350, "56 509 255,67"),
+            *words(450, "47 339 183,21"), top=140),
+    ]
+
+
+def _figures(cpc=None):
+    pages = ["x" * 10, "y" * 10]
+    where = StatementPages(bilan=[1], cpc=[2])
+    return extract_figures(pages, where, None, {1: LECTURE_OCR, 2: LECTURE_OCR},
+                           {1: _bilan_rows(), 2: cpc or _cpc_rows()})
+
+
+def test_ocr_figures_confirmed_by_calculation():
+    fig = _figures()
+    assert fig.total_actif.lecture == LECTURE_OCR and fig.total_actif.confiance == 0.9
+    assert fig.ocr_confirmation == {"bilan": True, "resultat_n": True, "resultat_n1": True}
+    status = {c.name: c.status for c in run_checks(fig)}
+    assert status["actif = passif"] == OK
+    assert status["résultat net bilan = CPC"] == OK
+    assert status["résultat net N-1 : bilan = CPC"] == OK
+
+
+def test_unconfirmed_ocr_result_is_not_verifiable():
+    fig = _figures(_cpc_rows(impots="4 000 000,00"))  # RAI − impôts ≠ résultat net en N
+    assert fig.ocr_confirmation["resultat_n"] is False
+    checks = {c.name: c for c in run_checks(fig)}
+    assert checks["résultat net bilan = CPC"].status == NON_VERIFIABLE
+    assert checks["résultat net bilan = CPC"].detail.startswith(NON_CONFIRME_OCR)
+    assert checks["résultat net N-1 : bilan = CPC"].status == OK
+
+
+def test_unconfirmed_failure_shows_gap():
+    fig = _figures(_cpc_rows(impots="4 000 000,00"))
+    fig.resultat_net_cpc.n += 1000.0  # bilan et CPC lus différents, sans confirmation
+    c = {c.name: c for c in run_checks(fig)}["résultat net bilan = CPC"]
+    assert c.status == NON_VERIFIABLE
+    assert c.detail.startswith("résultats nets du bilan et du CPC lus différents de 1 000.00 DH, "
+                               "lecture OCR non confirmée")
+
+
+def test_n1_balance_traced_as_indirect_confirmation():
+    c = {c.name: c for c in run_checks(_figures())}["actif N-1 = passif N-1"]
+    assert c.status == OK
+    assert c.detail.endswith(CONFIRMATION_INDIRECTE)

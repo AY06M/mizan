@@ -199,7 +199,7 @@ def test_security_search_uses_all_pages_above_threshold(monkeypatch):
         return []
 
     class FakeExtracteur:
-        def __init__(self, path, pages):
+        def __init__(self, path, pages, ocr=None):
             pass
 
         def run(self, where):

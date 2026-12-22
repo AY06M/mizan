@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .checks import ECHEC, NON_VERIFIABLE, OK, CheckResult, run_checks
-from .extract import LECTURE_MISE_EN_PAGE, Figures, extract_figures, report_unit
+from .extract import LECTURE_MISE_EN_PAGE, LECTURE_OCR, Figures, extract_figures, report_unit
 from .locate import StatementPages, classify_page, find_statement_pages, normalize
 from .pdftext import read_pages
 from .positions import PositionReader
@@ -78,6 +78,7 @@ class Reperage:
     combinaisons: int = 0
     combinaisons_securite: int = 0  # jeux essayés seulement pour chercher un second jeu cohérent
     coherentes: list[str] = field(default_factory=list)  # jeux de pages qui passent, chiffres distincts
+    ocr_pages: list[int] = field(default_factory=list)  # pages scannées lues par l'image (docTR)
 
 
 @dataclass
@@ -196,6 +197,10 @@ def combine(first: Figures, second: Figures) -> Figures:
         resultat_net_cpc=income.resultat_net_cpc,
         cpc_colonnes_ok=income.cpc_colonnes_ok,
         cpc_colonnes_non_detaillees=income.cpc_colonnes_non_detaillees,
+        ocr_confirmation={k: v for k, v in (
+            ("bilan", balance.ocr_confirmation.get("bilan")),
+            ("resultat_n", income.ocr_confirmation.get("resultat_n")),
+            ("resultat_n1", income.ocr_confirmation.get("resultat_n1"))) if v is not None},
     )
     anchor = merged.total_actif.page if merged.total_actif else None
     if merged.resultat_net_bilan is not None and (
@@ -216,11 +221,25 @@ def needs_retry(checks: list[CheckResult]) -> bool:
 class _Extracteur:
     """Extraction d'un jeu de pages, avec la relecture en mise en page mémorisée par page."""
 
-    def __init__(self, path: Path, pages: list[str]):
+    def __init__(self, path: Path, pages: list[str], ocr: set[int] | None = None):
         self.path = path
         self.pages = pages
+        self.ocr = ocr or set()  # pages scannées : lues par l'image à DPI_EXTRACTION
         self.reader = PositionReader(path)
         self._done: dict[tuple, tuple[Figures, list[CheckResult], str]] = {}
+
+    def ocr_rows(self, where: StatementPages) -> dict[int, list[list[dict]]]:
+        if not self.ocr:
+            return {}
+        from .ocr import DPI_EXTRACTION, read_page
+        return {p: read_page(self.path, p, DPI_EXTRACTION)
+                for p in sorted(set(where.bilan + where.cpc) & self.ocr)}
+
+    def extract(self, pages: list[str], where: StatementPages,
+                lecture: dict[int, str] | None = None) -> Figures:
+        rows = self.ocr_rows(where)
+        lecture = {**{p: LECTURE_OCR for p in rows}, **(lecture or {})}
+        return extract_figures(pages, where, self.reader, lecture, rows)
 
     def close(self) -> None:
         self.reader.close()
@@ -233,9 +252,11 @@ class _Extracteur:
 
     def _run(self, where: StatementPages) -> tuple[Figures, list[CheckResult], str]:
         pages = self.pages
-        figures = extract_figures(pages, where, self.reader)
+        figures = self.extract(pages, where)
         checks = run_checks(figures)
         methode = "pypdfium2"
+        if set(where.bilan + where.cpc) & self.ocr:
+            methode = f"pypdfium2 et {LECTURE_OCR}"
 
         # Tentative 2 : si un contrôle principal échoue ou si un contrôle est en échec,
         # on relit les pages utiles en respectant la mise en page.
@@ -243,12 +264,11 @@ class _Extracteur:
             reread = list(pages)
             useful = [
                 p for p in sorted(set(where.bilan + where.cpc))
-                if re.search(r"TOTAL|RESULTAT NET", normalize(pages[p - 1]))
+                if re.search(r"TOTAL|RESULTAT NET", normalize(pages[p - 1])) and p not in self.ocr
             ]
             for p in useful:
                 reread[p - 1] = self.reader.layout(p)
-            figures2 = extract_figures(reread, where, self.reader,
-                                       {p: LECTURE_MISE_EN_PAGE for p in useful})
+            figures2 = self.extract(reread, where, {p: LECTURE_MISE_EN_PAGE for p in useful})
             checks2 = run_checks(figures2)
             merged = combine(figures, figures2)
             checks3 = run_checks(merged)
@@ -402,12 +422,42 @@ def analyse_report(path: str | Path, kind: str | None = None,
     base = dict(file=path.name, societe=societe, annee=annee, nb_pages=len(pages))
     if is_scanned(pages):
         checks = [CheckResult(c.name, NON_VERIFIABLE, SCAN) for c in run_checks(Figures())]
-        return ReportResult(**base, methode="pypdfium2", pages=StatementPages(),
-                            figures=Figures(), checks=checks, statut=SCAN,
-                            reperage=Reperage(mode=reperage))
+        result = ReportResult(**base, methode="pypdfium2", pages=StatementPages(),
+                              figures=Figures(), checks=checks, statut=SCAN,
+                              reperage=Reperage(mode=reperage))
+    else:
+        result = _analyse(path, pages, base, kind, reperage, classifier)
+    if not _needs_ocr(result, pages):
+        return result
+    from .ocr import DPI_REPERAGE, ocr_available, page_text, read_page
+    if not ocr_available():
+        return result  # sans l'extra [ocr] : le statut « scanné » reste
+    # Lecture par l'image, passe 1 : texte OCR des pages scannées (DPI_REPERAGE),
+    # pour que le repérage trouve les états ; passe 2 dans _Extracteur.
+    ocr = {i + 1 for i, text in enumerate(pages) if len(text.strip()) < SEUIL_SCAN}
+    pages_ocr = [page_text(read_page(path, i + 1, DPI_REPERAGE)) if i + 1 in ocr else text
+                 for i, text in enumerate(pages)]
+    out = _analyse(path, pages_ocr, base, kind, reperage, classifier, ocr)
+    out.reperage.ocr_pages = sorted(ocr & (set(out.pages.bilan) | set(out.pages.cpc)))
+    return out
+
+
+def _analyse(path, pages, base, kind, reperage, classifier, ocr=None) -> ReportResult:
     if reperage == REPERAGE_CLASSIFIEUR:
-        return _analyse_classifier(path, pages, base, kind, classifier)
-    return _analyse_rules(path, pages, base, kind)
+        return _analyse_classifier(path, pages, base, kind, classifier, ocr)
+    return _analyse_rules(path, pages, base, kind, ocr)
+
+
+def _needs_ocr(result: ReportResult, pages: list[str]) -> bool:
+    """Lecture par l'image : document ou états scannés, ou chiffre principal manquant
+    alors que le document a des pages scannées."""
+    if result.statut == SCAN or result.statut.startswith(SCAN_PARTIEL):
+        return True
+    if result.statut != ANALYSE:
+        return False
+    f = result.figures
+    missing = None in (f.total_actif, f.total_passif, f.resultat_net_bilan, f.resultat_net_cpc)
+    return missing and any(len(t.strip()) < SEUIL_SCAN for t in pages)
 
 
 def _partial_scan_result(base: dict, pages: list[str], where: StatementPages,
@@ -429,13 +479,12 @@ def _security_sets(extracteur: "_Extracteur", pages: list[str], actif_pages: lis
     Ils servent à chercher un second jeu cohérent aux chiffres différents. Les
     jeux de skip (bilan, CPC) sont déjà essayés et ne sont pas refaits.
     """
-    reader = extracteur.reader
-    single = {p: extract_figures(pages, StatementPages(bilan=[p]), reader)
+    single = {p: extracteur.extract(pages, StatementPages(bilan=[p]))
               for p in sorted(set(actif_pages) | set(passif_pages))}
     actifs = [p for p in actif_pages if single[p].total_actif is not None]
     passifs = [p for p in passif_pages if single[p].total_passif is not None]
     cpcs = [p for p in cpc_pages
-            if extract_figures(pages, StatementPages(cpc=[p]), reader).resultat_net_cpc is not None]
+            if extracteur.extract(pages, StatementPages(cpc=[p])).resultat_net_cpc is not None]
     skip = skip or set()
     out = []
     for where, _ in _combinations(actifs, passifs, cpcs):
@@ -445,7 +494,8 @@ def _security_sets(extracteur: "_Extracteur", pages: list[str], actif_pages: lis
     return out
 
 
-def _analyse_rules(path: Path, pages: list[str], base: dict, kind: str) -> ReportResult:
+def _analyse_rules(path: Path, pages: list[str], base: dict, kind: str,
+                   ocr: set[int] | None = None) -> ReportResult:
     where = find_statement_pages(pages)[kind]
     trace = Reperage(mode=REPERAGE_REGLES, essayees={
         "bilan": [PageEssayee(p) for p in where.bilan],
@@ -455,7 +505,7 @@ def _analyse_rules(path: Path, pages: list[str], base: dict, kind: str) -> Repor
         result = _partial_scan_result(base, pages, where, trace)
         if result:
             return result
-    extracteur = _Extracteur(path, pages)
+    extracteur = _Extracteur(path, pages, ocr)
     try:
         return _rules_sets(extracteur, pages, base, where, trace)
     finally:
@@ -483,7 +533,7 @@ def _rules_sets(extracteur: "_Extracteur", pages: list[str], base: dict,
 
 
 def _analyse_classifier(path: Path, pages: list[str], base: dict, kind: str,
-                        classifier) -> ReportResult:
+                        classifier, ocr: set[int] | None = None) -> ReportResult:
     from .page_classifier import ETATS, ClassifierUnavailable, PageClassifier
 
     if kind != "sociaux":
@@ -515,7 +565,7 @@ def _analyse_classifier(path: Path, pages: list[str], base: dict, kind: str,
     # (Risma : des états d'une autre entité au même modèle ont le même texte, donc
     # la même probabilité, et la coupure aux 3 premières les laisse au hasard).
     large = {e: [p for p, x in ordre[e] if x > SEUIL_CANDIDAT] for e in ETATS}
-    extracteur = _Extracteur(path, pages)
+    extracteur = _Extracteur(path, pages, ocr)
     essais, wheres = [], {}
     try:
         for where, r in combos:

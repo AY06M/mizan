@@ -21,6 +21,10 @@ dependencies = [
 dev = ["pytest>=8"]
 # Gardé pour compatibilité : scikit-learn est désormais une dépendance principale.
 ml = []
+# Lecture par l'image des pages scannées (docTR, étape E2). torch en version CPU :
+#   pip install -e ".[ocr]" --extra-index-url https://download.pytorch.org/whl/cpu
+# Sans cet extra, les rapports scannés restent « lecture par l'image nécessaire ».
+ocr = ["python-doctr==1.2.0", "torch==2.16.0", "torchvision==0.29.2"]
 
 [project.scripts]
 mizan = "mizan.cli:main"

@@ -22,11 +22,11 @@ l'actif ou la suivante : ailleurs, ce pourrait être un tableau de synthèse.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .amounts import after_detached_dash, find_amounts, is_clean_except_dashes, is_clean_zone
 from .locate import StatementPages, is_cgnc_passif, normalize
-from .positions import AMBIGU, REGLE_EN_TETE_DATE, PositionReader, digits
+from .positions import _PIECE, AMBIGU, REGLE_EN_TETE_DATE, PositionReader, digits, segment
 from .units import A_CONFIRMER, FACTEURS, unit_of, units_announced
 
 # Le bilan d'une société cotée dépasse toujours largement 100 000 DH ; ce seuil écarte les nombres parasites.
@@ -90,6 +90,7 @@ class Value:
     facteur: float = 1.0  # multiplicateur appliqué pour passer en dirhams
     lecture: str = ""  # « pypdfium2 », « pdfplumber mise en page » ou « pdfplumber positions »
     regles: str = ""  # règles de lecture des montants appliquées (positions.py), séparées par « ; »
+    confiance: float | None = None  # lecture OCR : plus faible confiance des mots du montant
 
 
 @dataclass
@@ -103,6 +104,9 @@ class Figures:
     cpc_colonnes_ok: bool | None = None  # (1) + (2) = (3) sur la ligne du résultat net
     cpc_colonnes_non_detaillees: bool = False  # (1) = (2) = 0 sur toutes les lignes de résultat
     unite: str | None = None  # unité des états, ou « mixte » si elle varie d'un chiffre à l'autre
+    # Lecture OCR : contrôles arithmétiques sur d'autres nombres (clés « bilan »,
+    # « resultat_n », « resultat_n1 »), vrais s'ils confirment la lecture.
+    ocr_confirmation: dict[str, bool] = field(default_factory=dict)
 
     def values(self) -> list[Value]:
         return [v for v in (self.total_actif, self.total_passif,
@@ -213,14 +217,19 @@ def _to_dirhams(value: Value, pages: list[str]) -> None:
 
 def extract_figures(pages: list[str], where: StatementPages,
                     reader: PositionReader | None = None,
-                    lecture: dict[int, str] | None = None) -> Figures:
+                    lecture: dict[int, str] | None = None,
+                    ocr_rows: dict[int, list[list[dict]]] | None = None) -> Figures:
     """Extrait les totaux du bilan et le résultat net à partir des pages repérées.
 
     reader, s'il est fourni, sert à relire d'après la position des mots les
     lignes dont les montants sont ambigus dans le texte brut. lecture donne,
     par page, la méthode qui a produit le texte (par défaut LECTURE_RAPIDE).
+    ocr_rows donne, pour les pages scannées lues par l'image, les lignes de mots
+    de l'OCR : ces pages sont lues par _ocr_lines (libellés approchés, format).
     """
     lecture = lecture or {}
+    ocr_rows = ocr_rows or {}
+    ocr_cpc: dict[int, dict[str, list[tuple[float, float | None]]]] = {}
 
     def trace(page: int) -> _Trace:
         return _Trace(lecture.get(page, LECTURE_RAPIDE), set())
@@ -232,6 +241,9 @@ def extract_figures(pages: list[str], where: StatementPages,
 
     for page in where.bilan:
         factor = _page_factor(pages[page - 1])
+        if page in ocr_rows:
+            _ocr_bilan(ocr_rows[page], page, factor, actifs, passifs, net_bilan)
+            continue
         passifs_before = len(passifs)
         roman_only: list[Value] = []
         for line in pages[page - 1].splitlines():
@@ -298,6 +310,9 @@ def extract_figures(pages: list[str], where: StatementPages,
     net_cpc: list[tuple[Value, bool | None, bool]] = []
     result_lines_zero: list[bool] = []  # (1) = (2) = 0, par ligne de résultat à quatre montants
     for page in where.cpc:
+        if page in ocr_rows:
+            ocr_cpc[page] = _ocr_cpc(ocr_rows[page], page, net_cpc, result_lines_zero)
+            continue
         for line in pages[page - 1].splitlines():
             result = _CPC_RESULT_LINE.search(line)
             if result:
@@ -335,10 +350,170 @@ def extract_figures(pages: list[str], where: StatementPages,
         else:
             figures.cpc_colonnes_ok = ok
 
+    if any(v.lecture == LECTURE_OCR for v in figures.values()):
+        figures.ocr_confirmation = _ocr_confirmation(figures, ocr_cpc)
     for value in figures.values():
         _to_dirhams(value, pages)
     figures.unite = report_unit(figures)
     return figures
+
+
+# --- Pages lues par l'image (OCR) -------------------------------------------------
+
+LECTURE_OCR = "ocr-doctr"
+REGLE_LIBELLE_OCR = "libellé OCR approché"
+REGLE_FORMAT_OCR = "format OCR invalide"
+
+# Libellés de référence, par état. Les libellés voisins sont là pour que chaque
+# ligne reçoive le plus proche (un « résultat non courant » n'est pas un
+# « résultat net »).
+_OCR_BILAN = {
+    "total": "TOTAL GENERAL", "total_actif": "TOTAL ACTIF", "total_passif": "TOTAL PASSIF",
+    "rn": "RESULTAT NET DE L EXERCICE",
+    "_instance": "RESULTATS NETS EN INSTANCE D AFFECTATION",
+    "_capitaux": "TOTAL DES CAPITAUX PROPRES", "_t1": "TOTAL I", "_t2": "TOTAL II",
+    "_t3": "TOTAL III", "_report": "REPORT A NOUVEAU",
+}
+_OCR_CPC = {
+    "rn": "RESULTAT NET", "rai": "RESULTAT AVANT IMPOTS", "impots": "IMPOTS SUR LES RESULTATS",
+    "_exploitation": "RESULTAT D EXPLOITATION", "_financier": "RESULTAT FINANCIER",
+    "_courant": "RESULTAT COURANT", "_non_courant": "RESULTAT NON COURANT",
+    "_produits": "TOTAL DES PRODUITS", "_charges": "TOTAL DES CHARGES",
+}
+_FOOTNOTE = re.compile(r"\(\d{1,2}\)")
+_DASHES = {"-", "–", "—", "−"}
+
+
+def _is_amount_word(text: str) -> bool:
+    return bool(_PIECE.fullmatch(text)) and not _FOOTNOTE.fullmatch(text)
+
+
+def format_ok(pieces: list[str]) -> bool:
+    """Montant écrit avec séparateurs : premier groupe de 1 à 3 chiffres, puis groupes de 3."""
+    groups = [re.sub(r"[^\d,]", "", p).split(",")[0] for p in pieces]
+    groups = [g for g in groups if g]
+    if len(groups) <= 1:
+        return True  # sans séparateurs : rien à vérifier
+    return 1 <= len(groups[0]) <= 3 and all(len(g) == 3 for g in groups[1:])
+
+
+def _ocr_line(row: list[dict], refs: dict[str, str]):
+    """(clé du libellé, montants, mots de la zone, texte) d'une ligne OCR, ou None."""
+    from .ocr import classe_libelle, row_text
+
+    start = next((i for i, w in enumerate(row) if _is_amount_word(w["text"])), None)
+    if start is None:
+        return None
+    if start > 0 and row[start - 1]["text"] in _DASHES:
+        start -= 1
+    key = classe_libelle(" ".join(w["text"] for w in row[:start]), refs)
+    if key is None or key.startswith("_"):
+        return None
+    zone = []
+    for w in row[start:]:
+        if _WORD.search(w["text"]):
+            break
+        zone.append(w)
+    text = row_text(row)
+    amounts = segment(zone)
+    if amounts == AMBIGU:
+        return key, None, zone, text
+    for a in amounts:
+        pieces = [w["text"] for w in zone if w["x0"] >= a.x0 - 0.01 and w["x1"] <= a.x1 + 0.01
+                  and w["text"] not in _DASHES]
+        if not format_ok(pieces):
+            return key, None, zone, text
+    return key, amounts, zone, text
+
+
+def _ocr_value(n, n1, page, text, zone, amounts=None, *rules) -> Value:
+    used = zone if amounts is None else [
+        w for w in zone if any(w["x0"] >= a.x0 - 0.01 and w["x1"] <= a.x1 + 0.01 for a in amounts)]
+    conf = min((w.get("confiance", 1.0) for w in used), default=None)
+    return Value(n, n1, page, text.strip(), lecture=LECTURE_OCR,
+                 regles=" ; ".join(sorted({REGLE_LIBELLE_OCR, *rules})),
+                 confiance=None if conf is None else round(conf, 3))
+
+
+def _ocr_bilan(rows, page, factor, actifs, passifs, net_bilan) -> None:
+    for row in rows:
+        found = _ocr_line(row, _OCR_BILAN)
+        if found is None:
+            continue
+        key, amounts, zone, text = found
+        if amounts is None:
+            if key == "rn":
+                net_bilan.append(_ocr_value(None, None, page, text, zone, None, REGLE_FORMAT_OCR))
+            continue
+        if key == "rn":
+            values = [a.value for a in amounts]
+            if values:
+                net_bilan.append(_ocr_value(values[0], values[1] if len(values) > 1 else None,
+                                            page, text, zone, amounts[:2]))
+            continue
+        kept = [a for a in amounts if abs(a.value) * factor >= _MIN_TOTAL]
+        values = [a.value for a in kept]
+        if not values:
+            continue
+        k = _is_actif(values) if key != "total_passif" else None
+        if k is not None:
+            n1 = values[k + 3] if len(values) > k + 3 else None
+            actifs.append(_ocr_value(values[k + 2], n1, page, text, zone, kept[k:k + 4]))
+            if len(values) >= k + 6:
+                passifs.append(_ocr_value(values[k + 4], values[k + 5], page, text, zone,
+                                          kept[k + 4:k + 6]))
+        elif key != "total_actif":
+            passifs.append(_ocr_value(values[0], values[1] if len(values) > 1 else None,
+                                      page, text, zone, kept[:2]))
+
+
+def _ocr_cpc(rows, page, net_cpc, result_lines_zero) -> dict[str, list[tuple[float, float | None]]]:
+    """Lit le résultat net d'une page de CPC en OCR ; renvoie les lignes du calcul de confirmation."""
+    lines: dict[str, list[tuple[float, float | None]]] = {"rai": [], "impots": [], "rn": []}
+    for row in rows:
+        found = _ocr_line(row, _OCR_CPC)
+        if found is None:
+            continue
+        key, amounts, zone, text = found
+        if amounts is None:
+            if key == "rn":
+                net_cpc.append((_ocr_value(None, None, page, text, zone, None, REGLE_FORMAT_OCR),
+                                None, False))
+            continue
+        values = [a.value for a in amounts]
+        if len(values) < 2:
+            continue
+        lines[key].append((values[-2], values[-1]))
+        if key == "rn":
+            columns_ok = abs(values[0] + values[1] - values[2]) < _TOL if len(values) == 4 else None
+            zero = len(values) == 4 and values[0] == 0 and values[1] == 0
+            net_cpc.append((_ocr_value(values[-2], values[-1], page, text, zone, amounts[-2:]),
+                            columns_ok, zero))
+    return lines
+
+
+def _ocr_confirmation(figures: Figures, ocr_cpc: dict) -> dict[str, bool]:
+    """Contrôles sur d'autres nombres qui confirment une lecture OCR.
+
+    bilan : le total de l'actif retenu vient d'une ligne où brut − amortissements
+    = net (c'est la condition pour qu'un total soit pris comme actif).
+    resultat_n, resultat_n1 : sur la page du résultat net du CPC retenu, résultat
+    avant impôts − impôts = résultat net, pour la colonne N et la colonne N-1.
+    """
+    out = {"bilan": figures.total_actif is not None}
+    rn = figures.resultat_net_cpc
+    lines = ocr_cpc.get(rn.page) if rn is not None else None
+    for col, key in ((0, "resultat_n"), (1, "resultat_n1")):
+        ok = False
+        if lines and rn is not None:
+            target = rn.n if col == 0 else rn.n1
+            for rai in lines["rai"]:
+                for imp in lines["impots"]:
+                    if target is not None and rai[col] is not None and imp[col] is not None \
+                            and abs(rai[col] - imp[col] - target) < _TOL:
+                        ok = True
+        out[key] = ok
+    return out
 
 
 def report_unit(figures: Figures) -> str | None:

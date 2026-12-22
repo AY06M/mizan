@@ -10,6 +10,8 @@ data/raw/*.pdf
 data/test/*.pdf
 
 # Sorties générées localement
+# Cache des pages lues par OCR (docTR) : jamais versionné
+.cache/
 eval/*.json
 !eval/.gitkeep
 

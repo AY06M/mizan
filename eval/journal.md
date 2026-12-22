@@ -1199,3 +1199,98 @@ et les erreurs systématiques sont des diagnostics, pas des critères.
   les pages scannées à 150 DPI, pour le repérage. Passe 2 : les seules pages
   candidates à 300 DPI, pour l'extraction. Les pages plus larges que hautes
   (doubles pages) sont coupées en deux.
+
+## E2 en cours (branchement de docTR, dev)
+
+Une ligne par point terminé. Rien n'est commité tant que les résultats ne sont
+pas montrés.
+
+- Point 1 (extra `[ocr]`) : fait. `python-doctr==1.2.0`, `torch==2.16.0`,
+  `torchvision==0.29.2`, torch CPU par
+  `--extra-index-url https://download.pytorch.org/whl/cpu`. Sans l'extra,
+  `ocr_available()` est faux et le statut « scanné » reste inchangé.
+- Point 3 (libellés OCR) : fait, réglages du pré-enregistrement (seuil 0,85,
+  table des confusions sur la seule partie libellé, zone des montants au
+  premier montant valide hors renvois « (1) »). Aucune règle pour une faute
+  observée.
+- Point 4 (format des montants OCR) : fait. Une ligne au format invalide n'a
+  pas de montant (non vérifiable).
+- Point 5 (confirmation par un calcul) : fait. Écart au texte demandé, à
+  valider : un ÉCHEC non confirmé devient lui aussi « non vérifiable »
+  (et pas seulement un OK), et « actif N-1 = passif N-1 » dépend de la même
+  confirmation que l'actif N (brut − amortissements = net sur la ligne).
+- Point 6 (traçabilité) : fait. Lecture « ocr-doctr », confiance = la plus
+  faible confiance docTR des mots du montant ; colonnes `*_confiance`,
+  `pages_ocr`, `confirmation_ocr` dans le CSV.
+- Reprise après interruption (la mesure du point 7 s'est arrêtée pendant
+  Maghreb Steel, code 4, après Dari et HPS) : cache disque des pages OCR
+  dans `.cache/ocr/` (ignoré par git), clé = empreinte SHA-256 du PDF, page,
+  résolution, avec le temps de lecture. Les 102 pages déjà lues (Dari, HPS)
+  y ont été reprises de la mémoire du lancement interrompu, sans relecture ;
+  leur temps de lecture n'est pas noté page par page : on garde le temps
+  mesuré par rapport lors du lancement interrompu (Dari 923 s, HPS 3 706 s,
+  mode classifieur, deux passes comprises).
+- Point 2 (deux passes) : fait et mesuré. Sur le texte OCR à 150 DPI, le
+  classifieur met la page de référence au rang 1 pour l'actif et le passif
+  des 4 scans à bilan (Dari, HPS, Maghreb Steel, Colorado), et au rang 1 ou 2
+  pour le CPC des 5 (rang 2 : Colorado, ALM ; la page voisine du CPC sur deux
+  pages est essayée avec lui). HPS : rang 1 mais probabilités basses
+  (passif 0,16, CPC 0,34), la meilleure page seule est essayée. Passe à
+  300 DPI : 3 à 4 pages par rapport en mode classifieur, 3 à 9 en mode règles.
+- Point 7 (mesure sur les 5 scans, `eval/ocr_pipeline_mesures.csv`) : fait.
+  Aucun « OK » sur un chiffre faux, aucun chiffre faux retenu. Chiffres
+  exacts (mêmes dans les deux modes) : Colorado 8/8, ALM 2/2, Dari 2/8,
+  HPS 0/8, Maghreb Steel 0/8, soit 12/34. Contrôles OK : Colorado 5/5 ;
+  ALM actif = passif (texte) ; tous les autres non vérifiables. Causes des
+  abstentions : format invalide (Dari passif N-1 « 6801 111 341,80 »,
+  résultat N-1 « 473391 183,21 », impôts ; Maghreb Steel actif
+  « 7060 900381,06 », résultat N-1 du CPC) ; libellé sous le seuil (HPS
+  « TOTAL GENERALIHIHI » : 0,84) ; ligne du passif de HPS mêlée à d'autres
+  montants ; ALM : libellé des impôts « IMPÔTS SUR LES BENEFICES » (0,74
+  face à « IMPOTS SUR LES RESULTATS »), d'où pas de confirmation du résultat
+  alors que les deux chiffres lus sont exacts. Temps (mode classifieur,
+  deux passes d'OCR comprises) : Dari 923 s, HPS 3 706 s (lancement
+  interrompu), Maghreb Steel 436 s, Colorado 208 s, ALM 111 s ; hors OCR,
+  1 à 10 s par rapport.
+- Point 8 (non-régression, 18 rapports avec texte, deux modes) : fait.
+  0 écart sur le statut, les quatre chiffres (N, N-1, page, lecture) et les
+  cinq contrôles, entre le commit 9f4ce92 et le code de E2. L'OCR ne s'est
+  déclenché sur aucun de ces rapports. Temps total : 28 s contre 24 s
+  (classifieur), 27 s contre 24 s (règles).
+- Décisions après la mesure :
+  - Point 5 validé, avec la traçabilité demandée : un échec non confirmé
+    est « non vérifiable » et son détail donne l'écart constaté (« actif et
+    passif lus différents de X DH, lecture OCR non confirmée ») ;
+    « actif N-1 = passif N-1 » OK est tracé « confirmation indirecte
+    (ligne N confirmée) ».
+  - Seuil des libellés inchangé (0,85, fixé avant la mesure). **Limite
+    connue : HPS** (scan flou) reste non vérifiable : « TOTAL GENERALIHIHI »
+    obtient 0,84, et la ligne du total du passif est mêlée à d'autres
+    montants.
+  - « Impôts sur les bénéfices » : sur les pages de CPC de référence du dev
+    (texte, `eval/pages_reference.csv`, 23 rapports dont 4 scans), aucune
+    société en plus d'ALM n'écrit ainsi la ligne XII ; toutes écrivent
+    « Impôts sur les résultats » (Colorado, Dari, HPS, Maghreb Steel :
+    scans, sans texte). Moins de deux sociétés : le libellé n'est pas
+    ajouté, ALM reste non confirmé sur le résultat net.
+  - Temps, d'après le cache (temps moyen par page lue) :
+
+    | Rapport | 150 DPI | 300 DPI |
+    |---|---|---|
+    | Dari Couspate | 49 pages, temps non noté | 9 pages, temps non noté |
+    | HPS | 40 doubles pages, temps non noté | 4 pages, temps non noté |
+    | Maghreb Steel | 89 pages, 4,6 s | 9 pages, 5,4 s |
+    | Colorado | 36 pages, 4,8 s | 6 pages, 6,4 s |
+    | ALM | 20 pages, 5,1 s | 3 pages, 8,6 s |
+
+    Les pages de Dari et HPS viennent du lancement interrompu, où le temps
+    n'était noté que par rapport. Les 3 706 s de HPS ne s'expliquent pas
+    par la charge d'OCR : 40 doubles pages coupées en deux font 80 moitiés,
+    soit environ 40 pages A4 ; en E1, une moitié de page HPS prenait 2 à 5 s
+    à 300 DPI. Avec les vitesses mesurées ensuite (environ 5 s par page),
+    on attend 400 à 500 s. Le même lancement était lent pour Dari aussi
+    (923 s pour 58 pages, environ 16 s par page, trois fois plus que
+    Maghreb Steel ou Colorado) et s'est terminé brutalement (code 4). Le
+    plus probable : la machine a été ralentie ou mise en veille pendant ce
+    lancement. Ce n'est pas démontré : il faudrait relire les pages de HPS,
+    ce que le cache évite. Pas d'optimisation à ce stade.

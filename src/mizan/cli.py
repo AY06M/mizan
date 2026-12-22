@@ -58,10 +58,14 @@ def _row(r: ReportResult) -> dict:
         row[f"{name}_n1"] = value.n1 if value else None
         row[f"{name}_lecture"] = value.lecture if value else None
         row[f"{name}_regles"] = value.regles if value else None
+        row[f"{name}_confiance"] = value.confiance if value else None
     t = r.reperage
     row["reperage"] = t.mode if t else None
     row["combinaisons_essayees"] = t.combinaisons if t else None
     row["combinaisons_securite"] = t.combinaisons_securite if t else None
+    row["pages_ocr"] = " ; ".join(map(str, t.ocr_pages)) if t else None
+    row["confirmation_ocr"] = " ; ".join(f"{k}={'oui' if v else 'non'}"
+                                         for k, v in f.ocr_confirmation.items()) or None
     for etat in ("actif", "passif", "cpc"):
         kept = t.retenues.get(etat) if t else None
         row[f"page_{etat}_rang"] = kept.rang if kept else None
