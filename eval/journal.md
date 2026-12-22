@@ -1333,3 +1333,66 @@ Mode par défaut (classifieur), lancé une seule fois.
    n'a pas changé : cela compte comme un seul lancement.
 
 Limite : 3 scans ne suffisent pas pour estimer un taux de réussite.
+
+## Évaluation v0.6 : lecture par l'image sur le jeu de test
+
+Lancement unique, mode par défaut (classifieur), extra [ocr] installé, cache
+OCR disque : `mizan analyse data/test --csv eval/test_v0.6.csv --json
+eval/test_v0.6.json`. Terminé sans interruption (code 0). Aucune correction.
+
+Scores : actif = passif 21/25, résultat net bilan = CPC 19/25, actif N-1 =
+passif N-1 21/25, résultat net N-1 19/25.
+
+**a) 23 rapports avec texte déjà testés** (comparés à
+`eval/test_v0.5_classifieur.csv`) : 0 régression ; chiffres et contrôles
+identiques ; aucune abstention due à la recherche d'ambiguïté. Sur les 24
+rapports communs (Risma est passé au dev), v0.5 19/24 et 18/24, v0.6 20/24 et
+18/24.
+
+**b) Rapports où l'OCR s'est déclenché** (temps = lecture OCR, d'après le cache) :
+- Stroc 2025 : 29 pages à 150 DPI (4,1 s par page), 4 à 300 DPI (pages 14 à
+  17, 4,2 s par page) ; 136 s d'OCR. Actif = passif OK, N et N-1 (387 072 949,74 /
+  400 557 494,03 DH, confiance 0,996 à 0,998), confirmé par brut − amortissements
+  = net ; la colonne N-1 est tracée « confirmation indirecte ». Colonnes du CPC
+  OK. Résultat net du CPC lu (476 019,82 / −12 577 347,63) et confirmé
+  (1 369 063,82 − 893 044 ; −12 225 732,63 − 351 615). Résultat net du bilan
+  introuvable : la ligne lue mêle le résultat de l'exercice et le total des
+  capitaux propres. Contrôles du résultat net : non vérifiables.
+- Promopharm 2025 : 14 pages à 150 DPI (4,4 s par page), 3 à 300 DPI (pages 9 à
+  11) ; 76 s. Pages bien repérées (rang 1), aucun chiffre retenu. Les montants
+  sont écrits avec des points comme séparateurs de milliers
+  (« 1.219.927.998,22 ») : le lecteur OCR n'y voit pas de montant, la zone des
+  montants ne commence jamais. Non vérifiable.
+- Addoha 2025 : 58 pages à 150 DPI (3,6 s par page), aucune à 300 DPI ;
+  206 s. Le classifieur retient les pages avec texte 25 à 27 (probabilités
+  0,98 à 0,99), pas les pages scannées. Le total de l'actif n'y est pas lu
+  (comme en v0.5). Non vérifiable.
+- Changement de statut pour ces 3 rapports : « états scannés : lecture par
+  l'image nécessaire » devient « analysé ». Ce n'est pas une régression au
+  sens du critère, mais pour Addoha, le statut ne dit plus pourquoi rien n'est
+  vérifiable. À analyser ensemble.
+
+**c) Rapport neuf, AL Darna 2024** : actif = passif OK, résultat net
+bilan = CPC OK, N-1 OK, colonnes du CPC non vérifiable (colonnes non séparées).
+Pages 90 à 92, titrées « Comptes sociaux », en dirhams (montants à deux
+décimales, séparateurs à points sur texte), total 4,46 milliards de DH.
+
+**Faux « OK »** : aucun constaté. Vérifiés sur le texte des pages retenues :
+unité, ordre de grandeur, périmètre social (AL Darna ; Stroc : « STROC
+INDUSTRIE SA », modèle normal, pas de mention consolidée). OK obtenus par OCR
+(Stroc) comparés à des publications externes : le résultat net 2025
+(0,5 MDH) et 2024 (−12,5 MDH) concorde avec les communiqués relayés par la
+presse (lejecos.com, allAfrica, boursenews.ma) ; le total du bilan, objet du
+seul OK, est **non confirmé par une source externe** (seul un agrégateur de
+données le donne, d'après une lecture du rapport lui-même).
+
+**Application du critère** :
+1. Sécurité : aucun faux « OK » sur un chiffre lu par OCR. Pas de déclenchement.
+2. Utilité : Stroc obtient actif = passif OK sans faux « OK ». L'OCR est
+   recommandé dans le README.
+3. Rapports avec texte : 0 régression, 0 abstention d'ambiguïté.
+4. Lancement unique, non interrompu.
+
+Décision : **la lecture par l'image est recommandée** (extra [ocr]).
+Limite : 3 scans, dont 1 réussi, ne suffisent pas pour estimer un taux de
+réussite.

@@ -170,6 +170,10 @@ Les règles sont écrites sur le jeu de développement. Le jeu de test est scell
 | v0.4 | test, 13 rapports conservés | 13 | 13/13 | 13/13 |
 | v0.3 | test, 6 nouveaux rapports (2e lot) | 6 | 4/6 | 4/6 |
 | v0.4 | test, 6 nouveaux rapports (2e lot) | 6 | 4/6 | 4/6 |
+| v0.6 (OCR) | développement | 23 | 19/23 | 18/23 |
+| v0.5 (classifieur) | test, 24 rapports conservés | 24 | 19/24 | 18/24 |
+| v0.6 (OCR) | test, 24 rapports conservés | 24 | 20/24 | 18/24 |
+| v0.6 (OCR) | test, 1 rapport neuf (AL Darna 2024) | 1 | 1/1 | 1/1 |
 
 Sur les 12 rapports neufs des deux lots, mesurés à leur premier passage : actif = passif 9/12, résultat net bilan = CPC 8/12, aucun faux "OK" constaté. Ni la v0.3 ni la v0.4 n'ont amélioré ces scores par rapport à la version précédente : les échecs restants sont propres à chaque société (repérage des pages, scans, présentation des montants). Mizan privilégie la précision : quand il ne peut pas vérifier, il le dit.
 
@@ -248,10 +252,18 @@ Sur le texte OCR seulement, les libellés sont comparés de façon approchée. L
 
 Sur le texte OCR, le classifieur met les pages de référence au rang 1 (CPC : rang 1 ou 2). Sur les 18 rapports avec texte, rien ne change.
 
+**Test v0.6** (jeu scellé, 25 rapports, lancé une fois en mode par défaut, critère commité avant) :
+- **Stroc 2025**, scanné : actif = passif OK par OCR, N et N-1, confirmé par brut − amortissements = net. C'est le seul gain. Le résultat net du CPC est lu et confirmé (résultat avant impôts − impôts), mais celui du bilan n'est pas trouvé : sa ligne est mêlée à celle des capitaux propres. Le contrôle « résultat net » reste donc non vérifiable. Comptes sociaux (STROC INDUSTRIE SA, modèle normal), en dirhams. Le résultat net (476 019,82 DH, contre −12,58 MDH en 2024) concorde avec les communiqués de presse. Le total du bilan (387 072 949,74 DH) n'est **pas confirmé par une source externe**.
+- **Promopharm 2025**, scanné : bien repéré, mais non vérifiable. Les montants sont écrits avec des points comme séparateurs de milliers (« 1.219.927.998,22 »), une forme que le lecteur OCR ne reconnaît pas comme montant.
+- **Addoha 2025** : l'OCR lit les 58 pages scannées, mais le classifieur retient les états des pages avec texte (25 à 27), où le total de l'actif n'est pas lu. Il reste non vérifiable.
+- **Rapports avec texte** : aucune régression, aucune nouvelle abstention, aucun faux « OK ».
+- **Décision** (critère, `eval/journal.md`) : aucun faux « OK », et un des 3 scans connus (Stroc) obtient actif = passif OK. **La lecture par l'image est recommandée** (extra `[ocr]`). Trois scans ne suffisent pas à estimer un taux de réussite.
+
 **Limites :**
 - **Temps.** L'OCR coûte environ 5 s par page sur CPU, soit 2 à 7 minutes par rapport scanné, contre quelques secondes pour un rapport avec texte.
 - **Scans flous.** Chez HPS, le libellé du total lu « TOTAL GENERALIHIHI » reste sous le seuil, et une ligne du passif est mêlée à d'autres montants. Le rapport reste non vérifiable.
 - **Chiffres insérés par docTR.** docTR insère parfois un chiffre (« 473391 183,21 » pour 47 339 183,21) ou en double un (« 6801 111 341,80 »). Le contrôle de format les rejette : on perd le chiffre, mais on ne retient rien de faux.
+- **Points comme séparateurs de milliers** (Promopharm) : non reconnus en OCR.
 - **Montants sans séparateurs.** Un montant lu sans séparateurs ne peut pas être jugé par le format. Seule la confirmation par un calcul le protège.
 
 **Vérité terrain :** environ 10 chiffres par rapport, saisis et vérifiés à la main sur 25 sociétés.
