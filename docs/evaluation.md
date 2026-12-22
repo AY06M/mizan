@@ -1,0 +1,209 @@
+# Évaluation : historique complet
+
+Ce document garde tous les résultats publiés depuis le premier test, favorables ou non. Le détail de chaque étape, avec les critères écrits avant chaque test, est dans [`eval/journal.md`](../eval/journal.md).
+
+## Protocole
+
+- Les règles sont écrites sur le jeu de développement (`data/raw/`).
+- Le jeu de test (`data/test/`) est scellé. L'analyse n'y est lancée qu'une fois par version, sans correction, avec un critère de décision commité avant le lancement.
+- Un rapport de test examiné en détail passe en développement et est remplacé par un rapport neuf, ajouté sans être ouvert.
+- Une régression est un « OK » devenu ÉCHEC, ou un chiffre faux. Une abstention due à une sécurité (ambiguïté, confirmation OCR) est comptée à part.
+- Chaque correction est une règle générale, justifiée par le CGNC ou vue chez au moins deux sociétés.
+
+## Scores par version
+
+| Version | Jeu | Rapports | Actif = passif | Résultat net bilan = CPC |
+|---|---|---|---|---|
+| v0.1 | développement | 10 | 10/10 | 10/10 |
+| v0.2 | test, 1er lot | 15 | 11/15 | 10/15 |
+| v0.3 | développement | 16 | 14/16 | 14/16 |
+| v0.3 | test, 9 rapports conservés | 9 | 9/9 | 9/9 |
+| v0.2 | test, 6 nouveaux rapports | 6 | 5/6 | 4/6 |
+| v0.3 | test, 6 nouveaux rapports | 6 | 5/6 | 4/6 |
+| v0.4 | développement | 18 | 15/18 | 15/18 |
+| v0.4 | test, 13 rapports conservés | 13 | 13/13 | 13/13 |
+| v0.3 | test, 6 nouveaux rapports (2e lot) | 6 | 4/6 | 4/6 |
+| v0.4 | test, 6 nouveaux rapports (2e lot) | 6 | 4/6 | 4/6 |
+| v0.6 (OCR) | développement | 23 | 19/23 | 18/23 |
+| v0.5 (classifieur) | test, 24 rapports conservés | 24 | 19/24 | 18/24 |
+| v0.6 (OCR) | test, 24 rapports conservés | 24 | 20/24 | 18/24 |
+| v0.6 (OCR) | test, 1 rapport neuf (AL Darna 2024) | 1 | 1/1 | 1/1 |
+| v0.6-B | développement | 26 | 20/26 | 18/26 |
+| v0.6-C | développement | 26 | 21/26 | 20/26 |
+
+Les lignes v0.6-B et v0.6-C portent sur le développement : elles mesurent les corrections, pas la généralisation. Le dernier test scellé est celui de la v0.6.
+
+**Test v0.6 complet : actif = passif 21/25, résultat net bilan = CPC 19/25.** À lire avec deux réserves :
+- une partie de ces rapports a été conservée d'une version à l'autre parce qu'elle réussissait déjà, ce qui flatte le score ;
+- l'OCR n'a donné un OK que sur 1 scan sur 3 (Stroc ; Promopharm et Addoha sont restés non vérifiables).
+
+### Rapports mesurés à leur premier passage dans le test
+
+Chaque lot est mesuré avec la version en place à son arrivée dans le test (`eval/test_v0.*.csv`). Le total mélange donc plusieurs versions.
+
+| Lot | Version | Rapports | Actif = passif | Résultat net bilan = CPC | Échecs |
+|---|---|---|---|---|---|
+| 1er lot | v0.2 | 15 | 11/15 | 10/15 | résultat net : Akdital, SBM |
+| 6 nouveaux rapports | v0.3 | 6 | 5/6 | 4/6 | — |
+| 6 nouveaux rapports (2e lot) | v0.4 | 6 | 4/6 | 4/6 | actif = passif : Disway |
+| 10 rapports neufs | v0.5 (classifieur) | 10 | 5/10 | 4/10 | — |
+| AL Darna 2024 | v0.6 | 1 | 1/1 | 1/1 | — |
+| **Total** | | **38** | **26/38** | **23/38** | 3 |
+
+Les autres résultats sont « non vérifiable ».
+
+Sur les 12 rapports neufs des deux lots de la v0.3 et de la v0.4, mesurés à leur premier passage : actif = passif 9/12, résultat net bilan = CPC 8/12, aucun faux « OK » constaté. Ni la v0.3 ni la v0.4 n'ont amélioré ces scores par rapport à la version précédente : les échecs restants étaient propres à chaque société (repérage des pages, scans, présentation des montants). Mizan privilégie la précision : quand il ne peut pas vérifier, il le dit.
+
+Sur les 6 nouveaux rapports du 1er lot, la v0.3 n'améliore pas les deux contrôles principaux par rapport à la v0.2. Elle ajoute les contrôles N-1 et remplace un ÉCHEC trompeur (Microdata, chiffre pris hors des états) par « non vérifiable ».
+
+Les 9 rapports conservés avaient tous réussi en v0.2 : ils mesurent la non-régression, pas la généralisation, qui se lit sur les 6 nouveaux rapports. En v0.2, une erreur silencieuse avait été trouvée (Maroc Telecom : unité en KDH et colonne N-1) ; elle a motivé l'ajout de la détection d'unité et des contrôles N-1. Aucun faux « OK » constaté en v0.3 : unités et ordres de grandeur vérifiés, et la seule valeur douteuse (résultat net 2023 de TotalEnergies Marketing Maroc, en baisse de 88 %) est confirmée par une source externe.
+
+## Test de faisabilité (décembre 2026)
+
+Un premier script, sans aucune saisie manuelle, a cherché le bilan et le CPC des comptes sociaux dans chaque rapport, puis a appliqué deux contrôles.
+
+| Rapport | Pages | Bilan social | Total du bilan (actif = passif) | Résultat net : bilan = CPC |
+|---|---|---|---|---|
+| CTM 2024 | 91 | p. 59-60 | ✅ 1 047 882 072,55 DH | ✅ 69 887 786,57 |
+| CTM 2025 | 80 | p. 52 | ✅ 938 308 672,73 DH | ✅ 70 171 925,75 |
+| Cosumar 2025 | 161 | p. 137 | ✅ 8 672 271 679,55 DH | ✅ 694 683 454,26 |
+| Jet Contractors 2024 | 72 | p. 38 | ✅ 3 921 073 795,93 DH | ✅ 76 817 079,29 |
+| Jet Contractors 2025 | 88 | p. 50 | ✅ 5 646 901 866,67 DH | ❌ texte du CPC abîmé |
+| Label'Vie 2025 | 91 | p. 67-68 | ✅ 12 983 162 971,90 DH | ✅ 182 722 106,44 |
+| LafargeHolcim Maroc 2025 | 100 | p. 61-62 | ✅ 16 426 195 969,31 DH | ✅ 1 940 785 515,45 |
+| Lesieur Cristal 2025 | 92 | p. 70 | ✅ 3 999 556 818,97 DH | ✅ −50 266 102,93 |
+| Marsa Maroc 2025 | 170 | p. 135-136 | ✅ 5 876 223 646,82 DH | ✅ 1 393 703 488,45 |
+| Sothema 2025 | 91 | p. 55 | ✅ 3 763 620 172,16 DH | ✅ 325 360 568,66 |
+
+- Les 10 rapports ont une couche de texte exploitable.
+- Le contrôle actif = passif réussit sur **10 rapports sur 10**.
+- Le contrôle du résultat net réussit sur **9 sur 10**. L'échec vient du PDF de Jet Contractors 2025, compressé tel qu'il est publié : la page est lisible à l'œil, mais son texte caché, lu avec l'outil `pdftotext`, est abîmé.
+- La comparaison sur deux ans fonctionne : pour CTM et Jet Contractors, la colonne « exercice précédent » du rapport 2025 est identique aux chiffres du rapport 2024.
+
+**Version 0.1** (module Python, `mizan analyse data/raw`, environ 5 secondes pour les 10 rapports) :
+
+| Contrôle | Résultat |
+|---|---|
+| Actif = passif | 10 / 10 |
+| Résultat net : bilan = CPC | 10 / 10 |
+| Continuité entre deux années (CTM, Jet Contractors) | 4 / 4 |
+| Colonnes du CPC, (1) + (2) = (3) | 3 / 3 vérifiables |
+
+- Jet Contractors 2025 passe : la bibliothèque pypdfium2 lit correctement le texte que `pdftotext` abîmait.
+- Lesieur Cristal 2025 échoue à la première lecture, puis réussit à la deuxième tentative, qui relit les pages en respectant la mise en page (pdfplumber). C'est la première relecture du pipeline.
+- Chaque chiffre est enregistré avec sa page et sa ligne d'origine (JSON détaillé).
+
+**Lecture du jeu de développement (version 0.3, 16 rapports) :** 11 rapports sur 16 étaient lus entièrement par pypdfium2, sans règle particulière ; parmi eux, Dari Couspate (scanné) et HPS (états sociaux scannés) n'avaient aucun chiffre extrait. Les 5 autres demandaient une relecture par pdfplumber ou une règle de position : Akdital (séparation par position), Maroc Telecom (en-tête daté, montant sans séparateurs), Lesieur Cristal, SBM et Stokvis (relecture par pdfplumber). La méthode et la règle de chaque chiffre figurent dans `eval/resultats_v0.3B.csv`.
+
+**Difficultés repérées dès le départ :**
+- les nombres s'écrivent avec des espaces (`938 308 672,73`) ou des points (`5.876.223.646,82`) comme séparateurs de milliers ;
+- les montants sont en dirhams dans les états financiers, mais en milliers de dirhams (KMAD) dans les résumés du rapport de gestion ;
+- l'actif et le passif sont parfois sur la même page, côte à côte, et leurs colonnes se mélangent dans le texte extrait ;
+- un même PDF peut contenir deux pages du rapport côte à côte ;
+- les libellés varient : `TOTAL GÉNÉRAL I+II+III` ou `TOTAL ACTIF (I + II + III)` ;
+- chaque rapport contient plusieurs bilans (sociaux, consolidés, tableaux de synthèse) : il faut reconnaître le bon.
+
+## Règles ou classifieur (v0.5)
+
+La v0.5 a ajouté un repérage des pages par classifieur (régression logistique sur TF-IDF, option `--reperage classifieur`), à côté des règles. Les deux modes ont été lancés une seule fois sur le jeu de test (25 rapports), avec un critère de décision écrit et commité avant le lancement.
+
+**15 rapports conservés** (tous réussis par les règles en v0.4 : ils avantagent les règles)
+
+| Mode | Actif = passif | Résultat net bilan = CPC | Différence avec v0.4 |
+|---|---|---|---|
+| v0.4 (règles) | 15/15 | 15/15 | — |
+| v0.5 règles | 14/15 | 14/15 | Risma : non vérifiable (deux jeux d'états cohérents) |
+| v0.5 classifieur | 15/15 | 15/15 | mêmes chiffres ; AFG : CPC lu sur sa copie (mêmes chiffres) |
+
+**10 rapports neufs** (actif = passif / résultat net bilan = CPC)
+
+| Rapport | Règles | Classifieur |
+|---|---|---|
+| Addoha 2025 | NV / NV | NV / NV (états scannés) |
+| Auto Nejma 2025 | OK / OK | OK / OK |
+| DHO 2025 | OK / OK | OK / OK |
+| Lydec 2024 | NV / NV | NV / NV |
+| Mutandis 2025 | OK / OK | OK / OK |
+| OCP 2022 | NV / NV | NV / NV |
+| Oulmès 2025 | OK / OK | OK / OK |
+| Promopharm 2025 | NV / NV (états scannés) | NV / NV (états scannés) |
+| S2M 2025 | NV / NV | OK / NV |
+| Stroc 2025 | NV / NV (états scannés) | NV / NV (états scannés) |
+| **Total** | **4/10 / 4/10** | **5/10 / 4/10** |
+
+NV : non vérifiable. Les contrôles N-1 suivent les mêmes scores.
+
+Aucun faux « OK » constaté dans aucun mode. Pour chaque OK, l'unité, l'ordre de grandeur et le titre des pages retenues ont été vérifiés : ce sont tous des comptes sociaux de l'émetteur.
+
+**Décision :** le classifieur est devenu le mode de repérage par défaut. Le critère avait été écrit avant le test : strictement plus de rapports OK sur un contrôle principal, sans moins sur l'autre. `--reperage regles` reste disponible. Le modèle chargé est celui qui a passé le test : son empreinte SHA-256 est vérifiée, et tout autre fichier est refusé.
+
+**Ce que la décision ne prouve pas :** l'écart tient à un seul rapport (S2M) et à un seul contrôle (actif = passif). Ce n'est pas une preuve de supériorité. Sur le dev, les deux modes ont les mêmes scores.
+
+**Avantages mesurés du classifieur :**
+- **Précision du repérage** (validation croisée par société, sur le dev) : 0,81 pour les pages du bilan et 0,79 pour celles du CPC, contre 0,33 et 0,29 pour les règles. Le rappel est le même (1,00).
+- **Diagnostics plus justes :**
+  - quand aucun bilan n'est lu, le classifieur signale des états scannés (Colorado en dev, Addoha en test) ;
+  - Disway : il ne prend pas le passif consolidé, et évite un faux échec.
+
+**Les combinaisons ne sont plus un avantage.** Le chiffre du test (49 combinaisons contre 146 pour les règles) date d'avant la correction de sécurité. Le classifieur cherche maintenant un second jeu cohérent sur toutes les pages de probabilité supérieure à 0,5. En dev, il essayait 124 combinaisons contre 142 pour les règles, et 54 contre 46 sans Risma.
+
+**La leçon de Risma :** des états au même modèle CGNC ont le même texte, et donc la même probabilité pour le classifieur. Ici, les comptes sociaux de Risma et ceux d'une autre entité figuraient dans le même rapport. Le classifieur avait réussi au test seulement parce que la page de l'autre entité était hors des 3 premières candidates, à égalité de probabilité. Seule la recherche d'un second jeu cohérent protège : elle porte désormais sur toutes les pages de probabilité supérieure à 0,5. Risma est « non vérifiable : plusieurs jeux d'états cohérents » dans les deux modes, et il est passé en développement.
+
+## Lecture par l'image (étapes E1, E2, v0.6-B, v0.6-C)
+
+**Moteur choisi : docTR** (modèles `fast_base` et `crnn_vgg16_bn`, sur CPU). Le critère a été écrit avant la mesure : le nombre de chiffres de la vérité terrain des scans lus exactement par le lecteur par position. docTR en lisait 10 sur 48, Tesseract 5 (français) 5 sur 48.
+
+**Fonctionnement actuel.** L'OCR n'est tenté que si un état manque (document ou états scannés, ou aucune page repérée pour le bilan ou le CPC) et que des pages scannées existent, ou si un chiffre principal manque et qu'une page d'état retenue, ou sa voisine, est scannée. Il se fait en deux passes :
+- toutes les pages scannées sont lues à 150 DPI, pour que le classifieur trouve les états sur le texte OCR ;
+- seules les pages candidates sont relues à 300 DPI, pour l'extraction.
+
+Sur le texte OCR seulement, les libellés sont comparés de façon approchée. Le seuil, 0,85, a été fixé avant la mesure, et une table des confusions classiques de l'OCR (1/I/l, 0/O, 5/S, 8/B) s'applique à la seule partie libellé. Chaque chiffre lu garde la mention « ocr-doctr » et la plus faible confiance docTR de ses mots.
+
+**Sécurités :**
+- **Format des montants.** Un montant écrit avec séparateurs doit avoir un premier groupe de 1 à 3 chiffres, puis des groupes d'exactement 3. Sinon, la ligne est non vérifiable.
+- **Confirmation par un calcul.**
+  - « Actif = passif » n'est OK que si brut − amortissements = net sur la ligne du total. La colonne N-1 est confirmée par la même ligne et tracée « confirmation indirecte (ligne N confirmée) ».
+  - « Résultat net » n'est OK que si le résultat avant impôts − les impôts = le résultat net au CPC, colonne par colonne.
+  - Sans confirmation, un OK comme un échec devient « non vérifiable : lecture OCR non confirmée par un calcul ». Pour un échec, l'écart constaté est affiché.
+- **Chiffres non confirmés (v0.6-C).** Un chiffre lu par OCR n'est retenu que si un calcul ou un contrôle OK le confirme. Sinon, il est rangé à part, « lu, non confirmé », avec sa page et sa confiance, dans le CSV, le JSON et le terminal, hors de tout score.
+
+**Résultats E2 sur les 5 scans du dev** (`eval/ocr_pipeline_mesures.csv`, mêmes chiffres dans les deux modes) :
+- 12 chiffres exacts sur 34 et **aucun chiffre faux**.
+- **Colorado est entièrement vérifié** : 8 chiffres sur 8, et les 5 contrôles OK.
+- ALM : les 2 résultats nets du CPC sont exacts, mais non confirmés. Son libellé « Impôts sur les bénéfices » est propre à ALM sur les CPC de référence du dev, et n'a pas été ajouté.
+- Dari Couspate (2 chiffres sur 8), HPS et Maghreb Steel (0 sur 8) : non vérifiables.
+
+Sur le texte OCR, le classifieur met les pages de référence au rang 1 (CPC : rang 1 ou 2). Sur les 18 rapports avec texte, rien ne changeait.
+
+**Test v0.6** (jeu scellé, 25 rapports, lancé une fois en mode par défaut, critère commité avant) :
+- **Stroc 2025**, scanné : actif = passif OK par OCR, N et N-1, confirmé par brut − amortissements = net. C'est le seul gain. Le résultat net du CPC est lu et confirmé (résultat avant impôts − impôts), mais celui du bilan n'est pas trouvé : sa ligne est mêlée à celle des capitaux propres. Le contrôle « résultat net » reste donc non vérifiable. Comptes sociaux (STROC INDUSTRIE SA, modèle normal), en dirhams. Le résultat net (476 019,82 DH, contre −12,58 MDH en 2024) concorde avec les communiqués de presse. Le total du bilan (387 072 949,74 DH) n'est **pas confirmé par une source externe**.
+- **Promopharm 2025**, scanné : bien repéré, mais non vérifiable. Les montants sont écrits avec des points comme séparateurs de milliers (« 1.219.927.998,22 »), une forme que le lecteur OCR ne reconnaissait pas au moment du test (acceptée depuis la v0.6-B).
+- **Addoha 2025** : l'OCR lit les 58 pages scannées, mais le classifieur retient les états des pages avec texte (25 à 27), où le total de l'actif n'était pas lu. Il est resté non vérifiable (lu par le texte depuis la v0.6-C, sur le dev).
+- **Rapports avec texte** : aucune régression, aucune nouvelle abstention, aucun faux « OK ».
+- **Décision** (critère, `eval/journal.md`) : aucun faux « OK », et un des 3 scans connus (Stroc) obtient actif = passif OK. **La lecture par l'image est recommandée** (extra `[ocr]`). Trois scans ne suffisent pas à estimer un taux de réussite.
+
+Après ce test, Stroc, Promopharm et Addoha sont passés en développement, remplacés dans le test par AFI 2025, Involys 2025 et MOX 2023, ajoutés sans être ouverts.
+
+**v0.6-B et v0.6-C (développement, 26 rapports) :**
+- v0.6-B : points comme séparateurs de milliers acceptés, statut explicite quand l'OCR ne donne aucun contrôle principal OK, vérité terrain de 3 scans de plus. Scores : 20/26, 18/26.
+- v0.6-C : lignes OCR regroupées par distance au centre de la ligne, point décimal accepté sur les pages avec texte (jamais en OCR, règle tracée « à confirmer », vue chez une seule société), OCR déclenché seulement si une page d'état est scannée. Scores : actif = passif 21/26, résultat net 20/26, N-1 21/26 et 20/26, aucun ÉCHEC, dans les deux modes.
+- Une régression est apparue pendant la v0.6-C : un chiffre faux, le total du passif N-1 de HPS lu « 1545389769 » pour 1 555 989 769, sans séparateurs donc hors du contrôle de format. Aucun contrôle ne le portait en OK. Il est désormais rangé « lu, non confirmé ».
+
+**Mesure sur la vérité terrain des scans** (`scripts/eval_ocr_verite.py`, `eval/ocr_verite_v0.6C.csv`, 84 valeurs) :
+- lus exacts 35/84, lus faux 2 (HPS, passif N-1) ;
+- retenus exacts 26/58 chiffres de sortie (18 lus par OCR : Colorado, ALM, Stroc ; 8 par le texte : Addoha) ;
+- **retenus faux 0**.
+
+**Limites de la lecture par l'image :**
+- **Temps.** L'OCR coûte environ 5 s par page sur CPU, soit 2 à 7 minutes par rapport scanné, contre quelques secondes pour un rapport avec texte.
+- **Scans flous.** Chez HPS, le libellé du total lu « TOTAL GENERALIHIHI » reste sous le seuil, et une ligne du passif est mêlée à d'autres montants. Le rapport reste non vérifiable.
+- **Scan incliné.** Chez Maghreb Steel, le montant N-1 du résultat net s'écarte de plus d'une demi-hauteur du centre de la ligne et forme une ligne à part : 1 chiffre exact sur 10 au lieu de 2 depuis la v0.6-C. Aucun contrôle n'était OK avant, aucun ne l'est après. L'inclinaison n'est pas corrigée : le lecteur OCR est gelé jusqu'à la fin de E3.
+- **Chiffres insérés par docTR.** docTR insère parfois un chiffre (« 473391 183,21 » pour 47 339 183,21) ou en double un (« 6801 111 341,80 »). Le contrôle de format les rejette : on perd le chiffre, mais on ne retient rien de faux.
+- **Point décimal.** Un point utilisé à la fois pour les milliers et les décimales (Addoha, « 19.099.559.579.37 ») est lu sur les pages avec texte seulement, jamais en OCR.
+- **Montants sans séparateurs.** Un montant lu sans séparateurs ne peut pas être jugé par le format. Seule la confirmation par un calcul le protège.
+
+## Vérité terrain
+
+`eval/verite_terrain_scans.csv` contient **84 valeurs tirées de 8 rapports scannés** : Dari Couspate, HPS, Maghreb Steel, Colorado, ALM, Stroc, Promopharm et Addoha. Elles ont été transcrites depuis les images des pages avec une assistance IA, puis validées par des égalités comptables sur les valeurs transcrites : brut − amortissements = net, actif = passif, résultat net du bilan = résultat net du CPC, somme I + II + III, résultat avant impôts − impôts = résultat net, et pour certains rapports la somme des capitaux propres et (1) + (2) = (3). `scripts/verif_verite_terrain.py` produit une page HTML locale qui met chaque valeur à côté de l'extrait d'image dont elle vient, pour une relecture humaine.
+
+Les rapports avec texte n'ont pas de vérité terrain séparée : leurs chiffres sont jugés par les contrôles comptables. **Prévu :** une vérité terrain sur des rapports avec texte, pour la comparaison des approches (voir [cadrage.md](cadrage.md)).

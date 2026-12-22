@@ -4,17 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mizan"
-version = "0.1.0"
-description = "Agent d'analyse des comptes des sociétés cotées marocaines (rapports AMMC)"
+version = "0.6.0"
+description = "Extraction et contrôle comptable des comptes sociaux des sociétés cotées marocaines (rapports AMMC)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"  # comme scikit-learn 1.9.1
 license = { text = "MIT" }
 authors = [{ name = "Aymen Ibnelhabib" }]
 dependencies = [
     "pypdfium2>=4.30",
     "pdfplumber>=0.11",
     # Repérage des pages par classifieur (mode par défaut depuis la v0.5).
-    "scikit-learn>=1.4",
+    "scikit-learn==1.9.1",
 ]
 
 [project.optional-dependencies]

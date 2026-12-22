@@ -1,0 +1,15 @@
+name: Tests
+
+on: push
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Sans l'extra [ocr] ni les PDF : les tests n'en ont pas besoin.
+      - run: pip install -e ".[dev]"
+      - run: pytest

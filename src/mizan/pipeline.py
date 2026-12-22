@@ -1,6 +1,6 @@
 """Analyse complète d'un rapport : lecture, repérage, extraction, contrôles.
 
-C'est la première version de la boucle de l'agent : si les contrôles
+C'est la première version de la boucle de relecture : si les contrôles
 comptables échouent avec la méthode rapide, on relit les pages concernées avec
 une méthode plus fidèle à la mise en page, puis on garde le meilleur résultat.
 La lecture de l'image de la page viendra comme troisième tentative.
