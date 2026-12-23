@@ -1649,3 +1649,27 @@ c) Rapports déjà testés : une régression est un OK devenu ÉCHEC ou un chiff
 d) Le total "premier passage" utilise le lancement A, mode par défaut.
 e) Une reprise depuis le cache, code inchangé, compte comme le même lancement.
 Limite : 3 scans ne permettent pas d'estimer un taux de réussite. »
+
+## Évaluation v0.7 : second lecteur, décision (2026-12-23)
+
+Deux lancements uniques sur les 25 rapports du test, code be891e4, critère commité avant (2975374) : A) docTR seul, mode par défaut (`eval/test_v0.7_A.csv`) ; B) docTR + Qwen (`eval/test_v0.7_B.csv`). B a été relancé une fois après une veille de Windows survenue avant toute lecture (rien lu, rien écrit), PC sur secteur, code inchangé : même lancement (règle e).
+
+Résultats :
+- A et B identiques sur les 25 rapports. Qwen a lu 8 pages (AFI p. 17 à 20, Involys p. 32 à 35), aucun chiffre retenu.
+- AFI : 5 contrôles non vérifiables, montants à point décimal refusés en OCR. Involys : 5 non vérifiables, total « TOTAL I+II+III » non reconnu en OCR. MOX : états avec texte, 4 contrôles principaux OK.
+- 22 rapports déjà testés : aucune régression, aucun chiffre changé face à `eval/test_v0.6.csv`.
+- Lancement A : actif = passif 21/25, résultat net 20/25, actif N-1 21/25, résultat net N-1 20/25, colonnes du CPC 8/25 (1 échec, Oulmès, déjà en v0.6).
+- Premier passage (règle d) : actif = passif 27/41, résultat net bilan = CPC 24/41.
+- Temps : A 631 s, B 1 034 s (Qwen environ 125 s par page).
+
+Décision, critère appliqué tel qu'écrit :
+- a) Sécurité : aucune valeur lue par l'image retenue, ni dans A ni dans B ; rien à vérifier à l'œil. Cela ne prouve pas la fiabilité : la sécurité n'a pas été mise à l'épreuve.
+- b) Utilité non remplie : B ne donne aucun contrôle principal OK de plus que A sur les 3 scans neufs. L'option Qwen reste expérimentale et désactivée par défaut.
+- c) Aucune régression, aucune abstention due aux règles d'E4.
+- Dans les tests, la lecture par l'image a réussi sur 1 vrai scan sur 5 (Stroc). Trois scans ne permettent pas d'estimer un taux de réussite.
+
+Protocole : AFI 2025 et Involys 2025, examinés en détail, passent en dev. Le test garde 23 rapports, à compléter avant le prochain test. Rien n'est lancé.
+
+Pistes non appliquées (la lecture par l'image est gelée) :
+- Point décimal en OCR (Addoha, AFI) : montants comme « 83 801 800.69 », aujourd'hui refusés par le contrôle de format. Une lecture fausse serait désormais protégée par le calcul au centime.
+- « TOTAL I+II+III » seul en OCR (Disway, Involys) : libellé du total sans « GÉNÉRAL », reconnu pour le texte seulement.

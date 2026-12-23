@@ -30,12 +30,16 @@ Ce document garde tous les résultats publiés depuis le premier test, favorable
 | v0.6 (OCR) | test, 1 rapport neuf (AL Darna 2024) | 1 | 1/1 | 1/1 |
 | v0.6-B | développement | 26 | 20/26 | 18/26 |
 | v0.6-C | développement | 26 | 21/26 | 20/26 |
+| v0.7 (docTR seul) | test, 22 rapports conservés | 22 | 20/22 | 19/22 |
+| v0.7 (docTR seul) | test, 3 rapports neufs (AFI, Involys, MOX) | 3 | 1/3 | 1/3 |
 
-Les lignes v0.6-B et v0.6-C portent sur le développement : elles mesurent les corrections, pas la généralisation. Le dernier test scellé est celui de la v0.6.
+Les lignes v0.6-B et v0.6-C portent sur le développement : elles mesurent les corrections, pas la généralisation. Le dernier test scellé est celui de la v0.7.
 
-**Test v0.6 complet : actif = passif 21/25, résultat net bilan = CPC 19/25.** À lire avec deux réserves :
+**Test v0.7 complet (lancement A, docTR seul) : actif = passif 21/25, résultat net bilan = CPC 20/25.** À lire avec deux réserves :
 - une partie de ces rapports a été conservée d'une version à l'autre parce qu'elle réussissait déjà, ce qui flatte le score ;
-- l'OCR n'a donné un OK que sur 1 scan sur 3 (Stroc ; Promopharm et Addoha sont restés non vérifiables).
+- dans les tests, la lecture par l'image n'a réussi que sur 1 vrai scan sur 5 (Stroc en v0.6 ; Promopharm, Addoha, AFI et Involys sont restés non vérifiables).
+
+Test v0.6 complet, pour mémoire : actif = passif 21/25, résultat net bilan = CPC 19/25.
 
 ### Rapports mesurés à leur premier passage dans le test
 
@@ -48,7 +52,8 @@ Chaque lot est mesuré avec la version en place à son arrivée dans le test (`e
 | 6 nouveaux rapports (2e lot) | v0.4 | 6 | 4/6 | 4/6 | actif = passif : Disway |
 | 10 rapports neufs | v0.5 (classifieur) | 10 | 5/10 | 4/10 | — |
 | AL Darna 2024 | v0.6 | 1 | 1/1 | 1/1 | — |
-| **Total** | | **38** | **26/38** | **23/38** | 3 |
+| AFI 2025, Involys 2025, MOX 2023 | v0.7 (docTR seul) | 3 | 1/3 | 1/3 | — |
+| **Total** | | **41** | **27/41** | **24/41** | 3 |
 
 Les autres résultats sont « non vérifiable ».
 
@@ -315,3 +320,25 @@ Qwen n'a pas été relancé : ses lectures viennent du cache de E3 (`.cache/e3/q
 **Non-régression** (dev, 26 rapports, deux modes de repérage) :
 - **Sans second lecteur :** les 19 rapports avec texte sont identiques à la version précédente. Sur les 7 rapports lus par l'image, aucun statut de contrôle ne change et aucun contrôle OK n'est perdu à cause des égalités au centime. Les seules différences : la mention « confirmation indirecte » disparaît (Colorado, Stroc), l'actif N-1 de Dari passe en « lu, non confirmé » (règle 4), et les chiffres « lu, non confirmé » indiquent leur lecteur.
 - **Avec le second lecteur :** les rapports avec texte sont identiques ; seuls Dari, Maghreb Steel et Promopharm changent.
+
+## Test v0.7 : second lecteur (jeu scellé, décembre 2026)
+
+Deux lancements uniques sur les 25 rapports, sans changement de code depuis be891e4, avec le critère commité avant (commit 2975374) : A) docTR seul, mode par défaut ; B) docTR + Qwen (`--second-lecteur qwen`). Scans neufs : AFI 2025, Involys 2025, MOX 2023 (`eval/test_v0.7_A.csv`, `eval/test_v0.7_B.csv`).
+
+**A et B donnent le même résultat sur les 25 rapports** : mêmes contrôles, mêmes chiffres. Qwen a lu 8 pages (AFI p. 17 à 20, Involys p. 32 à 35) et n'a fait retenir aucun chiffre.
+
+**Scans neufs :**
+- **AFI :** 5 contrôles non vérifiables. Les deux lecteurs lisent juste la ligne TOTAL GÉNÉRAL (elle tient brut − amortissements = net, et le passif égale l'actif), mais les montants sont écrits avec un point décimal (« 83 801 800.69 »), refusé par le contrôle de format de la lecture par l'image, comme chez Addoha.
+- **Involys :** 5 contrôles non vérifiables. Le total s'intitule « TOTAL I+II+III », sans « GÉNÉRAL » ; la lecture par l'image ne le reconnaît pas (la règle n'existe que pour le texte, vue chez Disway). Sans total de l'actif, le résultat net n'est pas ancré.
+- **MOX :** états avec texte, ni docTR ni Qwen. Les 4 contrôles principaux sont OK ; colonnes du CPC non vérifiable.
+
+**Rapports déjà testés (22), face au test v0.6 :** aucune régression, aucun chiffre changé, aucune abstention due aux règles d'E4.
+
+**Temps :** A 631 s, B 1 034 s. Qwen : 8 pages, environ 125 s par page sur CPU.
+
+**Décision** (critère, `eval/journal.md`) :
+- **Utilité non remplie :** B ne donne aucun contrôle principal OK de plus que A sur les 3 scans neufs. **L'option Qwen reste expérimentale et désactivée par défaut.**
+- **Sécurité :** aucune valeur lue par l'image n'a été retenue, ni dans A ni dans B ; il n'y avait donc rien à vérifier à l'œil. **Cela ne prouve pas la fiabilité** de la lecture par l'image : sans valeur retenue, la sécurité n'a pas été mise à l'épreuve.
+- Trois scans ne permettent pas d'estimer un taux de réussite. Dans les tests, la lecture par l'image a réussi sur 1 vrai scan sur 5.
+
+AFI et Involys, examinés en détail, passent en développement. Le test garde 23 rapports, à compléter avant le prochain test. La lecture par l'image est gelée.
