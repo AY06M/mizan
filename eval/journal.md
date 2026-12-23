@@ -1673,3 +1673,13 @@ Protocole : AFI 2025 et Involys 2025, examinés en détail, passent en dev. Le t
 Pistes non appliquées (la lecture par l'image est gelée) :
 - Point décimal en OCR (Addoha, AFI) : montants comme « 83 801 800.69 », aujourd'hui refusés par le contrôle de format. Une lecture fausse serait désormais protégée par le calcul au centime.
 - « TOTAL I+II+III » seul en OCR (Disway, Involys) : libellé du total sans « GÉNÉRAL », reconnu pour le texte seulement.
+
+## Critère de l'étape F2 : extraction des 14 chiffres clés (2026-12-23)
+
+Écrit et commité avant le code. Dev uniquement, pages avec texte ; la lecture par image reste gelée ; rien sur `data/test/`.
+
+« F2 est validée si, sur les 224 valeurs de la vérité terrain :
+a) 0 valeur fausse retenue ;
+b) au moins 180 valeurs retenues exactes ;
+c) 0 écart sur les chiffres et contrôles existants du dev.
+Une cellule vide est juste si elle est rendue vide. C'est un score de développement : la généralisation se mesurera sur le jeu scellé. »
