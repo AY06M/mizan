@@ -135,3 +135,77 @@ def test_ancre_du_cpc_ecarte_l_esg_voisin():
     rows.append(_row("XIII@40-55 RESULTAT@60-100 NET@102-120 7,00@500-520 8,00@560-580", top=200))
     index, cols = ancre(rows, L["XIII"], 7.0, 8.0)
     assert index == len(rows) - 1 and cols.spans["N"] == (500, 520)
+
+
+def _ligne(label, montants=()):
+    from mizan.chiffres_cles import Ligne, Montant
+    return Ligne(1, label, compact(label), [Montant(v, 0, 1, True) for v in montants] if montants is not None else None, 0, 8)
+
+
+def test_esg_refuse_comme_cpc():
+    from mizan.chiffres_cles import exploitation
+    # SBM 2025 p. 68, ESG : « autres produits / charges d'exploitation » ne sont pas les rubriques.
+    esg = [_ligne("EXCÉDENT BRUT D'EXPLOITATION (EBE)", [565053946.0]),
+           _ligne("Autres produits d'exploitation", [6.76]),
+           _ligne("Autres charges d'exploitation", [2200000.0]),
+           _ligne("VI RÉSULTAT D'EXPLOITATION (+ ou -)", [521465114.19])]
+    assert not exploitation(esg)
+
+
+def test_cpc_accepte_meme_si_les_totaux_sont_illisibles():
+    from mizan.chiffres_cles import exploitation
+    # LafargeHolcim 2025 p. 62 : TOTAL I et TOTAL II présents, montants ambigus (None).
+    cpc = [_ligne("I PRODUITS D'EXPLOITATION"), _ligne("Ventes de marchandises (en l'état)", [132700.0]),
+           _ligne("TOTAL I", None), _ligne("II CHARGES D'EXPLOITATION"),
+           _ligne("Achats revendus de marchandises", [160803.63]), _ligne("TOTAL II", None),
+           _ligne("III RÉSULTAT D'EXPLOITATION (I-II)", [3524529843.19])]
+    assert exploitation(cpc)
+    assert not exploitation([l for l in cpc if "TOTAL II" != l.label])
+
+
+# Cimar 2025 p. 47 (double page) : résultat net, signe moins détaché dans la colonne (2).
+CIMAR_RN = _row("Total@61.2-76.3 IV@77.8-83.6 293@273.9-284.0 490@285.5-295.6 346,22@297.1-315.7 "
+                "293@441.1-451.2 490@452.7-462.8 346,22@464.3-482.9 192@524.6-534.7 963@536.2-546.4 "
+                "240,09@547.9-566.4 XII@645.2-650.8 RÉSULTAT@657.7-689.3 NET@691.0-703.5 (XI-XII)@705.2-726.6 "
+                "1@893.0-896.7 245@898.3-909.2 682@910.8-921.7 101,94@923.3-943.1 -@978.1-980.2 3@981.9-985.5 "
+                "007@987.1-998.0 221,79@999.6-1019.4 1@1040.3-1044.0 242@1045.6-1056.5 674@1058.1-1069.0 "
+                "880,15@1070.6-1090.3 899@1116.4-1127.3 492@1128.9-1139.8 066,58@1141.4-1161.2")
+# Addoha 2025 p. 25 : formule du total coupée par « + » dans la couche texte.
+ADDOHA_TG = _row("TOTAL@60.0-85.0 GENERAL@87.0-125.0 I@127.0-129.0 +@131.0-135.0 II@137.0-141.0 +@143.0-147.0 "
+                 "III@149.0-155.0 19.099.559.579.37@265.7-328.4 1.409.763.618.13@352.9-404.9 "
+                 "17.689.795.961.24@419.0-481.5 17.027.405.040.16@502.5-558.0")
+
+
+def test_formule_ne_coupe_plus_le_libelle():
+    segs = segments(ADDOHA_TG)
+    assert len(segs) == 1
+    assert L["TG"].search(compact(" ".join(w["text"] for w in segs[0][0])))
+    index, cols = ancre([ADDOHA_TG], L["TG"], 17689795961.24, 17027405040.16, actif=True)
+    assert cols.spans["N"] == (419.0, 481.5)
+
+
+def test_signe_moins_reste_un_signe():
+    segs = segments(CIMAR_RN)
+    assert len(segs) == 2
+    lab, num = segs[1]
+    assert L["XIII"].search(compact(" ".join(w["text"] for w in lab)))
+    assert [m.value for m in montants(num, set())] == [1245682101.94, -3007221.79, 1242674880.15, 899492066.58]
+    # Addoha : formule « (VII+/-X) » dans le libellé, puis signes détachés devant les montants.
+    lab, num = segments(ADDOHA_XI)[0]
+    assert [w["text"] for w in num][0] == "-"
+    assert [m.value for m in montants(num, set())][0] == -84123850.92
+
+
+def test_lettre_de_rubrique_avec_ou_sans_parentheses():
+    for label in ("STOCKS (F)", "STOCKS F", "→ Stocks F", "Stocks"):  # Cimar, Stokvis
+        assert L["STK"].search(compact(label)), label
+    assert L["DF"].search(compact("DETTES DE FINANCEMENT C"))
+    assert L["CP"].search(compact("Capitaux propres A"))
+    assert not L["STK"].search(compact("Stocks de matières et fournitures"))
+
+
+def test_parenthese_fermante_hors_du_libelle():
+    # Label'Vie, Microdata, CTM : « TOTAL II (F+G+H+I » puis « ) » seule, côté montants.
+    for label in ("TOTAL II (F+G+H+I", "TOTAL I (A+B+C+D+E", "TOTAL II (F+G+H+I)", "TOTAL III"):
+        assert L["TOTAL"].search(compact(label)), label
+    assert not L["TOTAL"].search(compact("TOTAL DES CAPITAUX PROPRES (A)"))

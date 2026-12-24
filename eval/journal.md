@@ -1689,3 +1689,11 @@ Une cellule vide est juste si elle est rendue vide. C'est un score de développe
 Première mesure avant toute correction, critère F2 commité avant (148d4d9) : 152 retenues exactes, 0 fausse, 0 lue non confirmée, 72 absentes sur 224. a) rempli, b) non rempli, c) rempli (dev complet avant et après : CSV principal, sortie et JSON identiques hors chiffres clés). Causes et détail : `docs/chiffres_cles.md`, section 4 ; `eval/f2_mesure1.csv`.
 
 Point de sécurité : chez Jet Contractors 2024 et SBM 2025, ancre tombée sur l'ESG voisin (pas d'ancre CPC reconnue), 12 valeurs retenues depuis l'ESG. À corriger avant toute autre correction.
+
+Vérité terrain, écart trouvé après la vérification de l'auteur (2026-12-24) : Microdata 2024, dettes de financement (C) N et N-1, p. 21. Sur l'image agrandie, les deux cellules de la rubrique sont vides (seules ses lignes de détail portent « 0,00 »). La vérité terrain passe de 0.00 à « cellule vide », comme Cimar N-1. Aucune autre valeur 0,00 dans la vérité terrain.
+
+## F2 : corrections et décision (2026-12-24)
+
+Corrections choisies par l'auteur après la première mesure, appliquées une par une : sécurité de l'ancre du CPC (152 → 152, plus aucune valeur de l'ESG chez Jet Contractors 2024 et SBM 2025), formule qui ne coupe plus un libellé (212), lettre de rubrique sans parenthèses (216), parenthèse fermante hors du libellé (222). Deuxième mesure : 222 retenues exactes, 0 fausse, 2 absentes (LafargeHolcim CA, tiret proche, limite). Non-régression : dev complet, CSV principal, sortie et JSON identiques hors chiffres clés.
+
+Décision, critère appliqué tel qu'écrit : a) rempli, b) rempli (222 ≥ 180), c) rempli. F2 validée. Score de développement, vérité terrain non indépendante de la couche texte ; la généralisation se mesurera sur le jeu scellé. Limites et causes relevées sur les autres rapports : `docs/chiffres_cles.md`, section 4.

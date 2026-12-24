@@ -33,6 +33,7 @@ from mizan.pipeline import identify  # noqa: E402
 
 VERITE = ROOT / "eval" / "verite_terrain_chiffres.csv"
 VIDE = "cellule vide"
+CPC = ("CA", "III", "VI", "VII", "X", "XI", "XII")
 
 
 def classe(c, verite: str) -> str:
@@ -95,7 +96,9 @@ def main() -> int:
                     valeur="" if cc.valeur is None else f"{cc.valeur:.2f}",
                     vide="oui" if cc.vide and cc.statut != "absent" else "",
                     statut=cc.statut, force=cc.force, calcul=cc.calcul, raison=cc.raison,
-                    echecs=cc.echecs, regles=c.regles, ligne=c.ligne,
+                    echecs=cc.echecs, regles=c.regles, ligne=c.ligne, zone=c.zone, fichier=res["file"],
+                    boite="" if c.boite is None else " ".join(f"{v:.1f}" for v in c.boite),
+                    x_montant="" if cc.x is None else " ".join(f"{v:.1f}" for v in cc.x),
                     verite="" if not g else g["valeur"], classe=k))
                 if cle in rapports_gt:
                     par_chiffre[c.code][k] += 1
@@ -129,6 +132,8 @@ def main() -> int:
         n = sum(cnt.values())
         print(f"  {c:4s} retenus {cnt[RETENU]:2d}/{n}  lus non confirmés {cnt[NON_CONFIRME]:2d}  "
               f"absents {cnt['absent']:2d}")
+    hors = [r for r in lignes_csv if r["statut"] == RETENU and r["chiffre"] in CPC and not r["zone"]]
+    print(f"\nContrôle : valeurs du CPC retenues hors de la zone du résultat net : {len(hors)}")
     print("\nOrdres de grandeur douteux :")
     for d in douteuses:
         print("  " + " ; ".join(map(str, d)))

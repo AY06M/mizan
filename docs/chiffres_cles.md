@@ -178,3 +178,38 @@ Causes des 72 absences :
 4. Tiret de cellule vide à 1,27 largeur de chiffre du montant, zone ambiguë refusée (LafargeHolcim, CA) : 2.
 
 Sécurité, hors vérité terrain : chez Jet Contractors 2024 et SBM 2025, faute d'ancre sur le CPC (cause 1), l'ancre est tombée sur l'ESG voisin et 12 valeurs (III, VI, VII) ont été retenues depuis l'ESG.
+
+### Corrections après la première mesure (24 décembre 2026)
+
+Choisies par l'auteur, appliquées une par une, gain mesuré après chacune (sur 224 valeurs) :
+
+| Étape | Retenues exactes | Fausses | Absentes |
+|---|---|---|---|
+| Première mesure | 152 | 0 | 72 |
+| Sécurité : ancre du CPC refusée sans les totaux des produits et des charges d'exploitation | 152 | 0 | 72 |
+| a) « + », « - », « ( » et les numéros d'une formule ne coupent plus un libellé | 212 | 0 | 12 |
+| b) lettre de rubrique avec ou sans parenthèses | 216 | 0 | 8 |
+| c) parenthèse fermante d'un total hors du libellé | 222 | 0 | 2 |
+
+- **Sécurité.** Une ancre de CPC est refusée si sa zone (première partie comprise) n'a pas les rubriques « produits d'exploitation » et « charges d'exploitation » du modèle, chacune suivie de sa ligne TOTAL ou portant ses montants ; « autres produits d'exploitation » de l'ESG ne compte pas. Jet Contractors 2024 et SBM 2025 ne retiennent plus rien de l'ESG. Contrôle automatique : une valeur du CPC n'est retenue que si sa ligne est dans la zone du résultat net (ou dans sa première partie raccordée par le résultat courant) ; 0 valeur hors zone.
+- **Vérité terrain.** Microdata 2024, dettes de financement N et N-1 : cellules vides sur l'image, passées de 0.00 à « cellule vide » (voir le journal).
+
+### Deuxième mesure
+
+Détail : [`eval/f2_mesure2.csv`](../eval/f2_mesure2.csv). 222 retenues exactes, 0 fausse, 0 lue non confirmée, 2 absentes (LafargeHolcim, chiffre d'affaires N et N-1, limite 1 ci-dessous). Les 14 chiffres sont à 16/16 sauf le CA (14/16) ; les 8 rapports à 28/28 sauf LafargeHolcim (26/28).
+
+Critère F2 appliqué tel qu'écrit : a) 0 fausse, rempli ; b) 222 ≥ 180, rempli ; c) dev complet avant et après, CSV principal, sortie et JSON identiques hors chiffres clés, rempli. **F2 est validée.** C'est un score de développement : la vérité terrain a été relevée dans la même couche texte que celle que lit l'extracteur, les corrections ont été choisies en la regardant, et la généralisation se mesurera sur le jeu scellé.
+
+**Autres rapports avec texte du dev, sans vérité terrain.** Sur les 11 rapports ancrés, 294 valeurs ont leur état ancré (CPC : 10 rapports × 7 chiffres × 2 exercices = 140 ; bilan : 11 × 7 × 2 = 154). Chiffres confirmés par un calcul : **94/294 à la première mesure** (dont 12 venus de l'ESG chez Jet Contractors 2024 et SBM 2025, écartés depuis), **216/294 après les corrections** (calcul vérifié sur `eval/f2_mesure1.csv` et `eval/f2_mesure2.csv`). Les 9 autres rapports avec d'autres problèmes n'en ont aucun : lus par l'image (Colorado, Stroc, Dari Couspate en partie) ou totaux principaux non lus ou non confirmés (AFI, HPS, Involys, Maghreb Steel, Promopharm, Risma). Valeurs retenues par un calcul, sur 20 (CPC) ou 22 (bilan) : III, VI, VII, X, XI et XII 16 chacun ; CA 10 (4 lues non confirmées) ; CP 14 (2 lues non confirmées) ; DF 16 ; stocks 18 ; clients 18 ; fournisseurs 14 (toutes de force faible) ; TRA 18 ; TRP 12. Aucun ordre de grandeur douteux. Échantillon de 30 valeurs retenues (graine 20261224, 11 rapports) à vérifier à l'œil : [`eval/f2_echantillon.csv`](../eval/f2_echantillon.csv), page locale produite par `python scripts/verif_echantillon_chiffres.py eval/f2_mesure2.csv`.
+
+### Limites connues (non corrigées)
+
+1. **Tiret de cellule vide proche du montant** (LafargeHolcim, CA et TOTAL I, TOTAL II du CPC) : écart de 1,27 largeur de chiffre, zone ambiguë, ligne refusée.
+2. **Deux libellés sur une même ligne** (Marsa : « Ventes de biens et services produits Chiffres d'affaires ») : le CA n'est pas reconnu.
+3. Relevées sur les autres rapports, non corrigées :
+   - CPC coupé dont le résultat courant n'est pas répété en tête de la suite (Akdital) : la première partie manque, l'ancre est refusée par la sécurité ;
+   - total I du CPC non reconnu (Disway) : ancre refusée par la sécurité ;
+   - « TOTAL I+II+III » seul (Disway, passif) et « TOTAL ACTIF (I+II+III) », « TOTAL PASSIF (I+II+III) » (Jet Contractors) : ligne d'ancrage du bilan non reconnue ;
+   - TOTAL III vide dans les deux colonnes (Marsa, CTM 2025) : la trésorerie passif n'est pas reconnue ;
+   - titre vertical inversé collé au libellé, plus long que le préfixe toléré (Marsa, fournisseurs) ;
+   - couche texte décalée par rapport à l'image (Jet Contractors 2025 p. 51) : les chiffres sont confirmés par les calculs, mais l'extrait ne peut pas être localisé sur l'image.

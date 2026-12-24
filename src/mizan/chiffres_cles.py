@@ -84,6 +84,7 @@ def _p(motif: str) -> re.Pattern:
 
 
 # Libellés (forme compacte). Variantes relevées sur le dev (docs/chiffres_cles.md, section 2).
+# La lettre de rubrique s'écrit avec ou sans parenthèses (« Stocks F » : Cimar, Stokvis).
 L = {
     "CA": _p(r"chiffres?daffaires"),
     "VM": _p(r"ventesdemarchandises"),
@@ -95,16 +96,17 @@ L = {
     "XI": _p(r"resultats?avantimpots?"),
     "XII": _p(r"impots?surles(resultats?|societes|benefices)"),
     "XIII": _p(r"resultats?nets?(?!eninstance)"),
-    "TOTAL": re.compile(r"^.{0,6}?total[ivx]*(\(.*\))?$"),
+    # Parenthèse fermante facultative : souvent imprimée seule, hors du libellé (« TOTAL II (F+G+H+I »).
+    "TOTAL": re.compile(r"^.{0,6}?total[ivx]*(\(.*)?$"),
     "TG": _p(r"totalgeneral|total(actif|passif)$"),
-    "STK": _p(r"stocks?(\(f\))?$"),
+    "STK": _p(r"stocks?(\(?f\)?)?$"),
     "G": _p(r"creancesdelactifcirculant"),
     "CLI": _p(r"clientsetcomptesrattaches"),
     "H": _p(r"titres(et)?valeursdeplacement"),
     "ECA": _p(r"ecarts?deconversionactif"),
-    "CP": _p(r"(totaldes)?capitauxpropres(\(a\))?$"),
+    "CP": _p(r"(totaldes)?capitauxpropres(\(?a\)?)?$"),
     "B": _p(r"capitauxpropresassimiles"),
-    "DF": _p(r"dettesdefinancement(\(c\))?$"),
+    "DF": _p(r"dettesdefinancement(\(?c\)?)?$"),
     "D": _p(r"provisionsdurables"),
     "ECP": _p(r"ecarts?deconversionpassif"),
     "F": _p(r"dettesdupassifcirculant"),
@@ -142,6 +144,9 @@ class Ligne:
     bottom: float
     regles: set[str] = field(default_factory=set)
     cols: dict[str, float | None] = field(default_factory=dict)  # colonne -> valeur
+    x0: float = 0.0  # étendue horizontale des mots de la ligne
+    x1: float = 0.0
+    xs: dict[str, tuple[float, float]] = field(default_factory=dict)  # colonne -> position du montant
 
     @property
     def texte(self) -> str:
@@ -170,6 +175,7 @@ class Colonne:
     force: str = ""
     raison: str = ""
     echecs: str = ""  # calculs qui ne tiennent pas
+    x: tuple[float, float] | None = None  # position horizontale du montant, en points
 
 
 @dataclass
@@ -181,6 +187,8 @@ class ChiffreCle:
     ligne: str = ""
     facteur: float = 1.0
     regles: str = ""
+    zone: str = ""  # partie de la zone de l'état qui contient la ligne
+    boite: tuple[float, float, float, float] | None = None  # (x0, haut, x1, bas) de la ligne, en points
     n: Colonne = field(default_factory=Colonne)
     n1: Colonne = field(default_factory=Colonne)
 
@@ -253,17 +261,23 @@ def montants(zone: list[dict], regles: set[str]) -> list[Montant] | None:
 def segments(row: list[dict]) -> list[tuple[list[dict], list[dict]]]:
     """Découpe une ligne de la page en (mots du libellé, mots des montants), de gauche à droite.
 
-    Un mot avec des lettres après des montants commence un nouveau segment : sur
-    une double page, chaque tableau a le sien.
+    Un mot avec des lettres qui suit des montants commence un nouveau segment : sur une
+    double page, chaque tableau a le sien. Seul un mot qui contient un chiffre est un
+    montant : « + », « - », « ( » ou « +/- » entre deux mots du libellé appartiennent à sa
+    formule (« TOTAL GÉNÉRAL I + II + III », « RÉSULTAT NET (XI - XII) »). Devant le premier
+    montant, un tiret reste du côté des montants : signe ou cellule vide, la position décide.
     """
     out: list[tuple[list[dict], list[dict]]] = []
     lab: list[dict] = []
     num: list[dict] = []
     for w in row:
         if _LETTRE.search(w["text"]):
-            if num:
+            if any(re.search(r"\d", x["text"]) for x in num):
                 out.append((lab, num))
                 lab, num = [], []
+            else:
+                lab += num  # ponctuation de la formule du libellé
+                num = []
             lab.append(w)
         else:
             num.append(w)
@@ -285,13 +299,15 @@ def _lignes(rows: list[list[dict]], page: int, left: float, right: float) -> lis
         zone = recolle(ws[last + 1:], regles)
         label = " ".join(w["text"] for w in lab)
         ligne = Ligne(page, label, compact(label), montants(zone, regles),
-                      min(w["top"] for w in ws), max(w.get("bottom", w["top"] + 8) for w in ws), regles)
+                      min(w["top"] for w in ws), max(w.get("bottom", w["top"] + 8) for w in ws), regles,
+                      x0=min(w["x0"] for w in ws), x1=max(w["x1"] for w in ws))
         prev = out[-1] if out else None
         # Libellé imprimé seul, montants sur la ligne suivante sans libellé
         # (LafargeHolcim, Stokvis, Maroc Telecom).
         if (prev is not None and not ligne.cle and ligne.montants and prev.montants == []
                 and prev.cle and ligne.top - prev.bottom < (prev.bottom - prev.top)):
             prev.montants, prev.bottom = ligne.montants, ligne.bottom
+            prev.x0, prev.x1 = min(prev.x0, ligne.x0), max(prev.x1, ligne.x1)
             prev.regles |= ligne.regles | {REGLE_LIBELLE_DESSUS}
             continue
         out.append(ligne)
@@ -319,14 +335,18 @@ def ancre(rows: list[list[dict]], label: re.Pattern, n: float, n1: float | None,
     page. On garde, par position, le tableau qui a le plus de lignes chiffrées au-dessus
     de sa ligne d'ancrage : l'état complet, pas le tableau voisin.
     """
+    candidats = ancres(rows, label, n, n1, actif)
+    return candidats[0] if candidats else None
+
+
+def ancres(rows, label, n, n1, actif=False) -> list[tuple[int, Colonnes]]:
+    """Toutes les lignes d'ancrage possibles, la plus grande zone d'abord."""
     candidats = list(_ancres(rows, label, n, n1, actif))
-    if not candidats:
-        return None
 
     def taille(c):
         index, cols = c
         return sum(1 for ln in _lignes(rows[:index + 1], 0, cols.left, cols.right) if ln.montants)
-    return max(candidats, key=taille)
+    return sorted(candidats, key=taille, reverse=True)
 
 
 def _ancres(rows, label, n, n1, actif):
@@ -371,6 +391,7 @@ def placer(lignes: list[Ligne], cols: Colonnes) -> None:
             hits = [c for c, (x0, x1) in cols.spans.items() if m.x0 < x1 and x0 < m.x1]
             if len(hits) == 1:
                 ligne.cols[hits[0]] = m.value
+                ligne.xs[hits[0]] = (m.x0, m.x1)
 
 
 # --- Zones des trois états -----------------------------------------------------------
@@ -382,6 +403,7 @@ class Zone:
     cols: Colonnes
     regles: set[str] = field(default_factory=set)
     raison: str = ""
+    ids: set = field(default_factory=set)  # (page, gauche, droite) des parties de la zone
 
 
 def zone_bilan(rows: list[list[dict]], page: int, n: float, n1: float | None,
@@ -396,7 +418,35 @@ def zone_bilan(rows: list[list[dict]], page: int, n: float, n1: float | None,
     if starts:
         lignes = lignes[starts[-1] + 1:]
     placer(lignes, cols)
-    return Zone(lignes, cols)
+    return Zone(lignes, cols, ids={(page, cols.left, cols.right)})
+
+
+# Rubriques du modèle, numéro romain et « total des » tolérés devant ; pas « autres produits
+# d'exploitation » (ESG).
+PRODUITS_EXPLOITATION = re.compile(r"^[ivx]{0,4}(totaldes)?produitsdexploitation(\(.*)?$")
+CHARGES_EXPLOITATION = re.compile(r"^[ivx]{0,4}(totaldes)?chargesdexploitation(\(.*)?$")
+SANS_EXPLOITATION = "ancre du CPC refusée : zone sans les totaux des produits et des charges d'exploitation"
+
+
+def exploitation(lignes: list[Ligne]) -> bool:
+    """Vrai si la zone porte les produits et les charges d'exploitation, avec leurs totaux.
+
+    C'est ce qui distingue le CPC de l'ESG (état des soldes de gestion) imprimé à côté,
+    qui répète le résultat net : l'ESG n'a pas ces deux rubriques. Chacune doit être
+    suivie de sa ligne « TOTAL » avant la rubrique suivante, ou porter elle-même ses
+    montants. La présence du total suffit, même si ses montants sont illisibles.
+    """
+    stop = _find(lignes, L["III"])
+    stop = len(lignes) if stop is None else stop
+    p = next((i for i in range(stop) if PRODUITS_EXPLOITATION.search(lignes[i].cle)), None)
+    c = next((i for i in range((p or 0) + 1, stop) if CHARGES_EXPLOITATION.search(lignes[i].cle)), None)
+    if p is None or c is None:
+        return False
+
+    def total(i, j):
+        return lignes[i].montants != [] or any(
+            L["TOTAL"].search(ln.cle) and not L["TG"].search(ln.cle) for ln in lignes[i + 1:j])
+    return total(p, c) and total(c, stop)
 
 
 def zone_cpc(rows_of, page: int, n: float, n1: float | None) -> Zone | None:
@@ -406,28 +456,39 @@ def zone_cpc(rows_of, page: int, n: float, n1: float | None) -> Zone | None:
     coupé (Cimar, Microdata, Stokvis) : la première partie est cherchée à gauche sur la
     même page, puis sur la page précédente, par la ligne du résultat courant répétée en
     tête de la seconde partie, dont elle porte les mêmes montants.
+
+    Sécurité : une ancre dont la zone (première partie comprise) ne porte pas les totaux
+    des produits et des charges d'exploitation est refusée (voir exploitation) ; la
+    suivante est essayée. Sans ancre acceptée, la zone est vide, avec la raison.
     """
     rows = rows_of(page)
-    found = ancre(rows, L["XIII"], n, n1)
-    if found is None:
+    candidats = ancres(rows, L["XIII"], n, n1)
+    if not candidats:
         return None
-    index, cols = found
+    for index, cols in candidats:
+        zone = _zone_cpc(rows_of, rows, page, index, cols)
+        if exploitation(zone.lignes):
+            return zone
+    return Zone([], candidats[0][1], raison=SANS_EXPLOITATION)
+
+
+def _zone_cpc(rows_of, rows, page, index, cols) -> Zone:
     lignes = _lignes(rows[:index + 1], page, cols.left, cols.right)
     starts = [k for k, ln in enumerate(lignes[:-1]) if L["TG"].search(ln.cle) and ln.montants]
     if starts:
         lignes = lignes[starts[-1] + 1:]
     placer(lignes, cols)
-    zone = Zone(lignes, cols)
+    zone = Zone(lignes, cols, ids={(page, cols.left, cols.right)})
     if any(L["III"].search(ln.cle) for ln in lignes):
         return zone
     vii = next((ln for ln in lignes if L["VII"].search(ln.cle) and ln.cols.get("N") is not None), None)
     if vii is None:
         zone.raison = "CPC coupé : première partie introuvable (pas de résultat courant répété)"
         return zone
-    candidats = [(page, [[w for w in r if w["x1"] <= cols.left] for r in rows])]
+    autres = [(page, [[w for w in r if w["x1"] <= cols.left] for r in rows])]
     if page > 1:
-        candidats.append((page - 1, rows_of(page - 1)))
-    for p, rs in candidats:
+        autres.append((page - 1, rows_of(page - 1)))
+    for p, rs in autres:
         rs = [r for r in rs if r]
         got = ancre(rs, L["VII"], vii.cols["N"], vii.cols.get("N-1"))
         if got is None:
@@ -437,6 +498,7 @@ def zone_cpc(rows_of, page: int, n: float, n1: float | None) -> Zone | None:
         placer(avant, cols1)
         # La ligne répétée de la seconde partie est retirée : la première partie la porte.
         zone.lignes = avant + [ln for ln in lignes if ln is not vii]
+        zone.ids.add((p, cols1.left, cols1.right))
         zone.regles.add(REGLE_SUITE_CPC)
         return zone
     zone.raison = "CPC coupé : première partie introuvable"
@@ -725,6 +787,21 @@ class Ancres:
     raisons: dict[str, str] = field(default_factory=dict)
 
 
+HORS_ZONE = "ligne hors de la zone du résultat net du CPC"
+
+
+def _zone_de(ligne: Ligne, zone: Zone) -> str:
+    """« page p, x a–b » de la partie de zone qui contient la ligne, ou "" si aucune.
+
+    Pour le CPC, zone.ids ne contient que la zone de la ligne du résultat net et, si le
+    CPC est coupé, sa première partie raccordée par le résultat courant.
+    """
+    for p, left, right in sorted(zone.ids):
+        if ligne.page == p and left - 0.5 <= ligne.x0 and ligne.x1 <= right + 0.5:
+            return f"page {p}, x {left:.0f}–{right:.0f}"
+    return ""
+
+
 def extraire(rows_of, ancres: Ancres) -> list[ChiffreCle]:
     """Les 14 chiffres clés. rows_of(page) : lignes de mots pdfplumber de la page."""
     zones: dict[str, Zone] = {}
@@ -739,6 +816,9 @@ def extraire(rows_of, ancres: Ancres) -> list[ChiffreCle]:
              else zone_bilan(rows_of(page), page, n, n1, etat == "actif"))
         if z is None:
             raisons[etat] = "ligne d'ancrage introuvable dans les mots de la page"
+            continue
+        if not z.lignes:
+            raisons[etat] = z.raison
             continue
         zones[etat] = z
     pos = {"cpc": reperer_cpc(zones["cpc"].lignes) if "cpc" in zones else {},
@@ -761,6 +841,8 @@ def extraire(rows_of, ancres: Ancres) -> list[ChiffreCle]:
             continue
         ligne = zone.lignes[i]
         c.page, c.ligne = ligne.page, ligne.texte
+        c.zone = _zone_de(ligne, zone)
+        c.boite = (ligne.x0, ligne.top, ligne.x1, ligne.bottom)
         c.regles = " ; ".join(sorted(ligne.regles | zone.regles))
         for col, cc in (("N", c.n), ("N-1", c.n1)):
             if col not in zone.cols.spans:
@@ -770,11 +852,15 @@ def extraire(rows_of, ancres: Ancres) -> list[ChiffreCle]:
                 cc.raison = "séparation des montants ambiguë"
                 continue
             v = ligne.cols.get(col)
-            cc.valeur, cc.vide = v, v is None
+            cc.valeur, cc.vide, cc.x = v, v is None, ligne.xs.get(col)
             mine = [k for k in par_col[col] if code in k.termes]
             tenus = [k for k in mine if k.tient]
             cc.echecs = "; ".join(f"{k.texte} : écart {_fmt(k.ecart)}" for k in mine if not k.tient)
-            if tenus:
+            if tenus and etat == "cpc" and not c.zone:
+                # Contrôle automatique : une valeur du CPC ne vient que de la zone du résultat net.
+                cc.statut = NON_CONFIRME
+                cc.raison = HORS_ZONE
+            elif tenus:
                 cc.statut = RETENU
                 cc.calcul = "; ".join(f"{k.texte} : écart {_fmt(k.ecart)}" for k in tenus)
                 cc.force = _force(tenus)
