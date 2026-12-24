@@ -132,6 +132,28 @@ def _print_table(results: list[ReportResult]) -> None:
         print(f"\n{name} : {n_ok}/{total} rapports")
 
 
+def _write_chiffres_cles(results: list[ReportResult], path: str) -> None:
+    """Une ligne par chiffre clé et par exercice : valeur, statut, calcul, force, page, ligne."""
+    rows = []
+    for r in results:
+        for c in r.chiffres_cles:
+            for col, cc in (("N", c.n), ("N-1", c.n1)):
+                valeur = None if cc.valeur is None else cc.valeur * c.facteur
+                rows.append({
+                    "fichier": r.file, "societe": r.societe, "annee": r.annee, "chiffre": c.code,
+                    "libelle": c.libelle, "exercice": col, "statut": cc.statut,
+                    "valeur_dirhams": "cellule vide" if cc.vide and cc.statut != "absent" else valeur,
+                    "force": cc.force or None, "calcul": cc.calcul or None,
+                    "raison": cc.raison or None, "calculs_en_echec": cc.echecs or None,
+                    "page": c.page, "ligne": c.ligne or None, "regles": c.regles or None,
+                })
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8-sig") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["fichier"], delimiter=";")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def cmd_analyse(args: argparse.Namespace) -> int:
     folder = Path(args.dossier)
     pdfs = sorted(folder.glob("*.pdf"))
@@ -174,6 +196,9 @@ def cmd_analyse(args: argparse.Namespace) -> int:
             writer.writeheader()
             writer.writerows(rows)
         print(f"\nRésultats enregistrés dans {args.csv}")
+    if args.chiffres_cles:
+        _write_chiffres_cles(results, args.chiffres_cles)
+        print(f"Chiffres clés enregistrés dans {args.chiffres_cles}")
     if args.json:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
         with open(args.json, "w", encoding="utf-8") as fh:
@@ -194,6 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("dossier", help="dossier contenant les rapports PDF")
     p.add_argument("--csv", help="fichier CSV de sortie (séparateur ;)")
     p.add_argument("--json", help="fichier JSON détaillé de sortie")
+    p.add_argument("--chiffres-cles", help="fichier CSV des 14 chiffres clés (séparateur ;)")
     p.add_argument("--reperage", choices=[REPERAGE_REGLES, REPERAGE_CLASSIFIEUR],
                    default=REPERAGE_CLASSIFIEUR,
                    help="repérage des pages : classifieur (par défaut) ou règles")

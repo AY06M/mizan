@@ -12,10 +12,11 @@ import copy
 import csv
 import itertools
 import re
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from .chiffres_cles import extraire_pdf
 from .checks import EGALITE_MIXTE, ECHEC, NON_VERIFIABLE, OK, CheckResult, retenir_confirmes, run_checks
 from .extract import (LECTURE_MISE_EN_PAGE, LECTURE_OCR, LECTURE_QWEN, TOL_CENTIME, Figures,
                       extract_figures, moities_actif_de, report_unit)
@@ -122,6 +123,8 @@ class ReportResult:
     unite: str | None = None
     reperage: Reperage | None = None
     second_lecteur: SecondLecteur | None = None
+    # Étape F2 : les 14 chiffres clés, ancrés sur les chiffres principaux confirmés.
+    chiffres_cles: list = field(default_factory=list)
 
 
 def parse_filename(path: Path) -> tuple[str, int | None]:
@@ -442,7 +445,20 @@ def _ambiguous_result(base: dict, statut_detail: list[str], reperage: Reperage) 
 def analyse_report(path: str | Path, kind: str | None = None,
                    reperage: str = REPERAGE_CLASSIFIEUR, classifier=None,
                    second_lecteur: str | None = None) -> ReportResult:
-    """Analyse un rapport.
+    """Analyse un rapport, puis extrait les chiffres clés (étape F2, pages avec texte).
+
+    Les chiffres clés ne modifient ni les chiffres principaux ni leurs contrôles.
+    """
+    result = _analyse_principal(path, kind, reperage, classifier, second_lecteur)
+    result.chiffres_cles = extraire_pdf(Path(path), asdict(result.figures),
+                                        [asdict(c) for c in result.checks])
+    return result
+
+
+def _analyse_principal(path: str | Path, kind: str | None = None,
+                       reperage: str = REPERAGE_CLASSIFIEUR, classifier=None,
+                       second_lecteur: str | None = None) -> ReportResult:
+    """Analyse principale d'un rapport : totaux du bilan, résultat net, contrôles.
 
     reperage : « classifieur » (par défaut depuis la v0.5) ou « regles ». classifier : un
     PageClassifier déjà chargé (sinon le modèle de models/ est chargé). second_lecteur :

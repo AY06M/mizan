@@ -147,3 +147,34 @@ Fichier : `eval/verite_terrain_chiffres.csv`. Il contient 14 chiffres × 2 exerc
 - Le contrôle actif = passif et l'égalité du résultat net du bilan et du CPC tiennent aussi, pour N et N-1, dans les 8 rapports.
 
 **Vérification humaine :** l'auteur a comparé lui-même les 224 valeurs aux images le 23 décembre 2026, sans écart ; la colonne `verification_humaine` vaut « ok ». La page locale `.cache/verif/chiffres_cles.html` est produite par `python scripts/verif_chiffres_cles.py`.
+
+## 4. Extraction (étape F2)
+
+Code : [`src/mizan/chiffres_cles.py`](../src/mizan/chiffres_cles.py), appelé à la fin de l'analyse d'un rapport ; option `--chiffres-cles` de `mizan analyse`. Les chiffres principaux et leurs contrôles n'en dépendent pas.
+
+- **Ancrage.** Un état n'est lu que si son total est lu dans le texte et confirmé par le contrôle principal (actif = passif, résultat net bilan = CPC) ; la colonne N-1 seulement si le contrôle N-1 est OK. Les montants N et N-1 de la ligne d'ancrage (TOTAL GÉNÉRAL, résultat net du CPC) donnent la position des colonnes ; un montant appartient à la colonne dont il chevauche la position.
+- **Zone.** À gauche, après les montants d'un tableau voisin ; à droite, après la colonne N-1 ; en bas, la ligne d'ancrage. Si plusieurs lignes portent le même total, on garde le tableau qui a le plus de lignes chiffrées.
+- **Lignes.** Libellé approché (sans accents, espaces ni ponctuation, préfixe court toléré) et ordre du modèle ; les totaux I, II, IV, V, VIII, IX et TOTAL I, II, III sont pris par leur rang, jamais par leur numéro.
+- **Confirmation.** Un chiffre n'est retenu que si un calcul le confirme, avec une tolérance d'une unité du dernier chiffre imprimé par terme. Force : forte (deux calculs dont un du modèle), moyenne (un calcul du modèle, ou deux de détail), faible (un seul calcul de détail).
+- **Règle à confirmer :** caractères espacés recollés (Stokvis seul).
+
+### Première mesure (24 décembre 2026, avant toute correction)
+
+Critère commité avant le code (`eval/journal.md`). Détail par valeur : [`eval/f2_mesure1.csv`](../eval/f2_mesure1.csv).
+
+| | Valeurs |
+|---|---|
+| Retenues exactes | 152 |
+| Retenues fausses | 0 |
+| Lues, non confirmées | 0 |
+| Absentes | 72 |
+
+Critère : a) rempli, b) non rempli (152 < 180), c) rempli (CSV principal, sortie et JSON du dev identiques, hors chiffres clés).
+
+Causes des 72 absences :
+1. Libellé à formule coupé par « + », « - » ou « ( » : ligne d'ancrage non reconnue (Addoha bilan, Microdata bilan, Sothema passif et CPC, Stokvis CPC) : 64.
+2. Lettre de rubrique sans parenthèses, « Stocks F » (Cimar, Stokvis) : 4.
+3. Parenthèse fermante d'un total hors du libellé, « TOTAL II (F+G+H+I » (Label'Vie) : 2.
+4. Tiret de cellule vide à 1,27 largeur de chiffre du montant, zone ambiguë refusée (LafargeHolcim, CA) : 2.
+
+Sécurité, hors vérité terrain : chez Jet Contractors 2024 et SBM 2025, faute d'ancre sur le CPC (cause 1), l'ancre est tombée sur l'ESG voisin et 12 valeurs (III, VI, VII) ont été retenues depuis l'ESG.

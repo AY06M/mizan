@@ -1683,3 +1683,9 @@ a) 0 valeur fausse retenue ;
 b) au moins 180 valeurs retenues exactes ;
 c) 0 écart sur les chiffres et contrôles existants du dev.
 Une cellule vide est juste si elle est rendue vide. C'est un score de développement : la généralisation se mesurera sur le jeu scellé. »
+
+## F2 : première extraction des chiffres clés (2026-12-24)
+
+Première mesure avant toute correction, critère F2 commité avant (148d4d9) : 152 retenues exactes, 0 fausse, 0 lue non confirmée, 72 absentes sur 224. a) rempli, b) non rempli, c) rempli (dev complet avant et après : CSV principal, sortie et JSON identiques hors chiffres clés). Causes et détail : `docs/chiffres_cles.md`, section 4 ; `eval/f2_mesure1.csv`.
+
+Point de sécurité : chez Jet Contractors 2024 et SBM 2025, ancre tombée sur l'ESG voisin (pas d'ancre CPC reconnue), 12 valeurs retenues depuis l'ESG. À corriger avant toute autre correction.

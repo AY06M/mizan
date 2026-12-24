@@ -1,0 +1,785 @@
+societe,annee,chiffre,exercice,page,valeur,vide,statut,force,calcul,raison,echecs,regles,ligne,verite,classe
+Addoha,2025,CA,N,27,473375466.86,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,tiret de cellule vide,Chiffre d'affaires 473375466.86 473375466.86 1184491111.12,473375466.86,retenue exacte
+Addoha,2025,CA,N-1,27,1184491111.12,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,tiret de cellule vide,Chiffre d'affaires 473375466.86 473375466.86 1184491111.12,1184491111.12,retenue exacte
+Addoha,2025,III,N,27,-128587358.73,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,,III RÉSULTAT D'EXPLOITATIONS (I-II) -123773822.22 -4813536.51 -128587358.73 85707502.46,-128587358.73,retenue exacte
+Addoha,2025,III,N-1,27,85707502.46,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,,III RÉSULTAT D'EXPLOITATIONS (I-II) -123773822.22 -4813536.51 -128587358.73 85707502.46,85707502.46,retenue exacte
+Addoha,2025,VI,N,27,35775026.89,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI RESULTAT FINANCIER (IV - V) 35781850.32 -6823.43 35775026.89 -11557910.22,35775026.89,retenue exacte
+Addoha,2025,VI,N-1,27,-11557910.22,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI RESULTAT FINANCIER (IV - V) 35781850.32 -6823.43 35775026.89 -11557910.22,-11557910.22,retenue exacte
+Addoha,2025,VII,N,27,-92812331.84,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII RESULTAT COURANT (III + V) -87991971.90 -4820359.94 -92812331.84 74149592.24,-92812331.84,retenue exacte
+Addoha,2025,VII,N-1,27,74149592.24,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII RESULTAT COURANT (III + V) -87991971.90 -4820359.94 -92812331.84 74149592.24,74149592.24,retenue exacte
+Addoha,2025,X,N,27,3920229.80,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,signe détaché,RESULTAT NON COURANT (VIII-IX) 3868120.98 52108.82 3920229.80 -14210452.32,3920229.80,retenue exacte
+Addoha,2025,X,N-1,27,-14210452.32,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,signe détaché,RESULTAT NON COURANT (VIII-IX) 3868120.98 52108.82 3920229.80 -14210452.32,-14210452.32,retenue exacte
+Addoha,2025,XI,N,27,-88892102.04,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,signe détaché,X RESULTAT AVANT IMPOTS (VII+/-X) -84123850.92 -4768251.12 -88892102.04 59939139.92,-88892102.04,retenue exacte
+Addoha,2025,XI,N-1,27,59939139.92,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,signe détaché,X RESULTAT AVANT IMPOTS (VII+/-X) -84123850.92 -4768251.12 -88892102.04 59939139.92,59939139.92,retenue exacte
+Addoha,2025,XII,N,27,1165851.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,tiret de cellule vide,XI IMPOTS SUR LES RESULTATS 1165851.00 1165851.00 2613868.00,1165851.00,retenue exacte
+Addoha,2025,XII,N-1,27,2613868.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,tiret de cellule vide,XI IMPOTS SUR LES RESULTATS 1165851.00 1165851.00 2613868.00,2613868.00,retenue exacte
+Addoha,2025,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,10363635188.45,absente
+Addoha,2025,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,10654958878.49,absente
+Addoha,2025,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,1896345422.08,absente
+Addoha,2025,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,1807825140.34,absente
+Addoha,2025,STK,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,8189419592.31,absente
+Addoha,2025,STK,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,7363885715.90,absente
+Addoha,2025,CLI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,1207879603.41,absente
+Addoha,2025,CLI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,1916627998.95,absente
+Addoha,2025,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,653370833.64,absente
+Addoha,2025,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,632159080.33,absente
+Addoha,2025,TRA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,66221819.24,absente
+Addoha,2025,TRA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,54960023.10,absente
+Addoha,2025,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,1028211827.30,absente
+Addoha,2025,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,1005695663.66,absente
+AFI,2025,CA,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,CA,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,III,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,III,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,VI,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,VI,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,VII,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,VII,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,X,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,X,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,XI,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,XI,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,XII,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,XII,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,CP,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,CP,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,DF,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,DF,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,STK,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,STK,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,CLI,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,CLI,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,FRN,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,FRN,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,TRA,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,TRA,N-1,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,TRP,N,,,,absent,,,total de l'état non lu,,,,,
+AFI,2025,TRP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Akdital,2025,CA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,CA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,III,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,III,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,VI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,VI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,VII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,VII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,X,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,X,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,XI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,XI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,XII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,XII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Akdital,2025,CP,N,61,2522144818.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 1,00; Capitaux propres (A) = somme de ses 7 lignes : écart −1,00",,,,CAPITAUX PROPRES 2522144818.00 2298712215.00,,
+Akdital,2025,CP,N-1,61,2298712215.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 7 lignes : écart −1,00",,,,CAPITAUX PROPRES 2522144818.00 2298712215.00,,
+Akdital,2025,DF,N,61,1836847800.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 1,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,Dettes de financement (C) 1836847800.00 90489321.00,,
+Akdital,2025,DF,N-1,61,90489321.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,Dettes de financement (C) 1836847800.00 90489321.00,,
+Akdital,2025,STK,N,61,,oui,retenu,moyenne,"TOTAL II actif = F + G + H + I : écart 0,00",,,,Stocks (F),,
+Akdital,2025,STK,N-1,61,,oui,retenu,moyenne,"TOTAL II actif = F + G + H + I : écart 1,00",,,,Stocks (F),,
+Akdital,2025,CLI,N,61,120895431.00,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 5 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,séparation par position,Clients et comptes rattachés 120895431.00 120895431.00 80548323.00,,
+Akdital,2025,CLI,N-1,61,80548323.00,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 5 lignes : écart 0,00",,,séparation par position,Clients et comptes rattachés 120895431.00 120895431.00 80548323.00,,
+Akdital,2025,FRN,N,61,9033601.00,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 7 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 9033601.00 7912852.00,,
+Akdital,2025,FRN,N-1,61,7912852.00,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 7 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 9033601.00 7912852.00,,
+Akdital,2025,TRA,N,61,241513104.00,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 1 lignes : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,,séparation par position,TOTAL III 241513104.00 241513104.00 306278377.00,,
+Akdital,2025,TRA,N-1,61,306278377.00,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart −1,00; Trésorerie-actif = somme de ses 1 lignes : écart 0,00",,,séparation par position,TOTAL III 241513104.00 241513104.00 306278377.00,,
+Akdital,2025,TRP,N,61,402000321.00,,retenu,moyenne,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00",,"Trésorerie-passif = somme de ses 3 lignes : écart −402 000 321,00",,TOTAL III 402000321.00,,
+Akdital,2025,TRP,N-1,61,,oui,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00; Trésorerie-passif = somme de ses 3 lignes : écart 0,00",,,,TOTAL III 402000321.00,,
+ALM,2025,CA,N,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,CA,N-1,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,III,N,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,III,N-1,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,VI,N,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,VI,N-1,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,VII,N,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,VII,N-1,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,X,N,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,X,N-1,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,XI,N,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,XI,N-1,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,XII,N,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,XII,N-1,,,,absent,,,total de l'état non lu,,,,,
+ALM,2025,CP,N,26,443720515.50,,retenu,moyenne,"TOTAL I passif = A + B + C + D + E : écart 0,00",,"Capitaux propres (A) = somme de ses 8 lignes : écart 1 493 000,00",caractères espacés recollés (à confirmer),E Total des capitaux propres (A) 443720515.50 428337556.35,,
+ALM,2025,CP,N-1,26,428337556.35,,retenu,moyenne,"TOTAL I passif = A + B + C + D + E : écart 0,00",,"Capitaux propres (A) = somme de ses 8 lignes : écart 1 493 000,00",caractères espacés recollés (à confirmer),E Total des capitaux propres (A) 443720515.50 428337556.35,,
+ALM,2025,DF,N,26,110389474.27,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,caractères espacés recollés (à confirmer),M DETTES DE FINANCEMENT (C) 110389474.27 179529225.68,,
+ALM,2025,DF,N-1,26,179529225.68,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,caractères espacés recollés (à confirmer),M DETTES DE FINANCEMENT (C) 110389474.27 179529225.68,,
+ALM,2025,STK,N,25,357999584.46,,retenu,moyenne,"Stocks (F) = somme de ses 3 lignes : écart 0,00; Stocks : brut − amortissements et provisions = net : écart 0,00",,,caractères espacés recollés (à confirmer) ; tiret de cellule vide,A STOCKS (F) 369934083.26 11934498.80 357999584.46 335182940.04,,
+ALM,2025,STK,N-1,25,335182940.04,,retenu,faible,"Stocks (F) = somme de ses 3 lignes : écart 0,00",,,caractères espacés recollés (à confirmer) ; tiret de cellule vide,A STOCKS (F) 369934083.26 11934498.80 357999584.46 335182940.04,,
+ALM,2025,CLI,N,25,390220592.60,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 5 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,caractères espacés recollés (à confirmer) ; tiret de cellule vide,R * Clients et comptes rattachés 475312620.76 85092028.16 390220592.60 398713052.10,,
+ALM,2025,CLI,N-1,25,398713052.10,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 5 lignes : écart 0,00",,,caractères espacés recollés (à confirmer) ; tiret de cellule vide,R * Clients et comptes rattachés 475312620.76 85092028.16 390220592.60 398713052.10,,
+ALM,2025,FRN,N,26,109029323.33,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 7 lignes : écart 0,00",,,,I * Fournisseurs et comptes rattachés 109029323.33 119336313.88,,
+ALM,2025,FRN,N-1,26,119336313.88,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 7 lignes : écart 0,00",,,,I * Fournisseurs et comptes rattachés 109029323.33 119336313.88,,
+ALM,2025,TRA,N,,,,absent,,,ligne introuvable,,,,,
+ALM,2025,TRA,N-1,,,,absent,,,ligne introuvable,,,,,
+ALM,2025,TRP,N,26,458001579.41,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00; Trésorerie-passif = somme de ses 3 lignes : écart 0,00",,,caractères espacés recollés (à confirmer),Total III 458001579.41 388758027.19,,
+ALM,2025,TRP,N-1,26,388758027.19,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00; Trésorerie-passif = somme de ses 3 lignes : écart 0,00",,,caractères espacés recollés (à confirmer),Total III 458001579.41 388758027.19,,
+Cimar,2025,CA,N,47,4140705374.65,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",Chiffre d'affaires 4140705374.65 4140705374.65 3902740243.80,4140705374.65,retenue exacte
+Cimar,2025,CA,N-1,47,3902740243.80,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",Chiffre d'affaires 4140705374.65 4140705374.65 3902740243.80,3902740243.80,retenue exacte
+Cimar,2025,III,N,47,1534870717.78,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant ; signe détaché",RÉSULTAT D'EXPLOITATION (I-II) 1538155722.56 -3285004.78 1534870717.78 1381203808.28,1534870717.78,retenue exacte
+Cimar,2025,III,N-1,47,1381203808.28,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant ; signe détaché",RÉSULTAT D'EXPLOITATION (I-II) 1538155722.56 -3285004.78 1534870717.78 1381203808.28,1381203808.28,retenue exacte
+Cimar,2025,VI,N,47,188897935.81,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",VI RÉSULTAT FINANCIER (IV-V) 188897935.81 188897935.81 170964901.90,188897935.81,retenue exacte
+Cimar,2025,VI,N-1,47,170964901.90,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",VI RÉSULTAT FINANCIER (IV-V) 188897935.81 188897935.81 170964901.90,170964901.90,retenue exacte
+Cimar,2025,VII,N,47,1723768653.59,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant ; signe détaché",VII RÉSULTAT COURANT (III+VI) 1727053658.37 -3285004.78 1723768653.59 1552168710.18,1723768653.59,retenue exacte
+Cimar,2025,VII,N-1,47,1552168710.18,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant ; signe détaché",VII RÉSULTAT COURANT (III+VI) 1727053658.37 -3285004.78 1723768653.59 1552168710.18,1552168710.18,retenue exacte
+Cimar,2025,X,N,47,69964811.56,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant ; signe détaché",X RÉSULTAT NON COURANT (VIII-IX) 69687028.57 277782.99 69964811.56 -144326953.60,69964811.56,retenue exacte
+Cimar,2025,X,N-1,47,-144326953.60,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant ; signe détaché",X RÉSULTAT NON COURANT (VIII-IX) 69687028.57 277782.99 69964811.56 -144326953.60,-144326953.60,retenue exacte
+Cimar,2025,XI,N,47,1793733465.15,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant ; signe détaché",XI RÉSULTAT AVANT IMPÔTS (VII+X) 1796740686.94 -3007221.79 1793733465.15 1407841756.58,1793733465.15,retenue exacte
+Cimar,2025,XI,N-1,47,1407841756.58,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant ; signe détaché",XI RÉSULTAT AVANT IMPÔTS (VII+X) 1796740686.94 -3007221.79 1793733465.15 1407841756.58,1407841756.58,retenue exacte
+Cimar,2025,XII,N,47,551058585.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",XII IMPÔTS SUR LES RÉSULTATS 551058585.00 551058585.00 508349690.00,551058585.00,retenue exacte
+Cimar,2025,XII,N-1,47,508349690.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",XII IMPÔTS SUR LES RÉSULTATS 551058585.00 551058585.00 508349690.00,508349690.00,retenue exacte
+Cimar,2025,CP,N,46,3574353640.71,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 7 lignes : écart 0,00",,,,CAPITAUX PROPRES 3574353640.71 3197839000.56,3574353640.71,retenue exacte
+Cimar,2025,CP,N-1,46,3197839000.56,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 7 lignes : écart 0,00",,,,CAPITAUX PROPRES 3574353640.71 3197839000.56,3197839000.56,retenue exacte
+Cimar,2025,DF,N,46,2368676504.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,Dettes de financement (C) 2368676504.00,2368676504.00,retenue exacte
+Cimar,2025,DF,N-1,46,,oui,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,Dettes de financement (C) 2368676504.00,cellule vide,retenue exacte
+Cimar,2025,STK,N,,,,absent,,,ligne introuvable,,,,598428366.69,absente
+Cimar,2025,STK,N-1,,,,absent,,,ligne introuvable,,,,616077077.98,absente
+Cimar,2025,CLI,N,46,830708774.08,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,,FITCA Clients et comptes rattachés 904832496.42 74123722.34 830708774.08 759140581.71,830708774.08,retenue exacte
+Cimar,2025,CLI,N-1,46,759140581.71,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00",,,,FITCA Clients et comptes rattachés 904832496.42 74123722.34 830708774.08 759140581.71,759140581.71,retenue exacte
+Cimar,2025,FRN,N,46,892416802.84,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 892416802.84 691385008.24,892416802.84,retenue exacte
+Cimar,2025,FRN,N-1,46,691385008.24,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 892416802.84 691385008.24,691385008.24,retenue exacte
+Cimar,2025,TRA,N,46,147364796.62,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 3 lignes : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,,,TOTAL III 151603050.37 4238253.75 147364796.62 82043229.39,147364796.62,retenue exacte
+Cimar,2025,TRA,N-1,46,82043229.39,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 3 lignes : écart 0,00",,,,TOTAL III 151603050.37 4238253.75 147364796.62 82043229.39,82043229.39,retenue exacte
+Cimar,2025,TRP,N,46,208532454.76,,retenu,moyenne,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00",,"Trésorerie-passif = somme de ses 3 lignes : écart −208 532 454,76",,TOTAL III 208532454.76 186553379.87,208532454.76,retenue exacte
+Cimar,2025,TRP,N-1,46,186553379.87,,retenu,moyenne,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00",,"Trésorerie-passif = somme de ses 3 lignes : écart −186 553 379,87",,TOTAL III 208532454.76 186553379.87,186553379.87,retenue exacte
+Colorado,2024,CA,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,CA,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,III,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,III,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,VI,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,VI,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,VII,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,VII,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,X,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,X,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,XI,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,XI,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,XII,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,XII,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,CP,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,CP,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,DF,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,DF,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,STK,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,STK,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,CLI,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,CLI,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,FRN,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,FRN,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,TRA,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,TRA,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,TRP,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Colorado,2024,TRP,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Cosumar,2025,CA,N,138,9776161240.38,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,,Chiffre d’affaires 9776116323.50 44916.88 9776161240.38 9643112303.24,,
+Cosumar,2025,CA,N-1,138,9643112303.24,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,,Chiffre d’affaires 9776116323.50 44916.88 9776161240.38 9643112303.24,,
+Cosumar,2025,III,N,138,1228273708.22,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,,III RÉSULTAT D’EXPLOITATION (I-II) 1165148502.63 63125205.59 1228273708.22 1405588543.74,,
+Cosumar,2025,III,N-1,138,1405588543.74,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,,III RÉSULTAT D’EXPLOITATION (I-II) 1165148502.63 63125205.59 1228273708.22 1405588543.74,,
+Cosumar,2025,VI,N,138,-49602439.29,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI RÉSULTAT FINANCIER (IV-V) -49602439.29 -49602439.29 -24100864.15,,
+Cosumar,2025,VI,N-1,138,-24100864.15,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI RÉSULTAT FINANCIER (IV-V) -49602439.29 -49602439.29 -24100864.15,,
+Cosumar,2025,VII,N,138,1178671268.93,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII RÉSULTAT COURANT (III+VI) 1115546063.34 63125205.59 1178671268.93 1381487679.59,,
+Cosumar,2025,VII,N-1,138,1381487679.59,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII RÉSULTAT COURANT (III+VI) 1115546063.34 63125205.59 1178671268.93 1381487679.59,,
+Cosumar,2025,X,N,138,-108817385.67,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,,X RÉSULTAT NON COURANT (VIII-IX) -108578537.82 -238847.85 -108817385.67 43941837.52,,
+Cosumar,2025,X,N-1,138,43941837.52,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,,X RÉSULTAT NON COURANT (VIII-IX) -108578537.82 -238847.85 -108817385.67 43941837.52,,
+Cosumar,2025,XI,N,138,1069853883.26,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,XI RÉSULTAT AVANT IMPÔTS (VII + ou - X) 1006967525.52 62886357.74 1069853883.26 1425429517.11,,
+Cosumar,2025,XI,N-1,138,1425429517.11,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,XI RÉSULTAT AVANT IMPÔTS (VII + ou - X) 1006967525.52 62886357.74 1069853883.26 1425429517.11,,
+Cosumar,2025,XII,N,138,375170429.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII IMPÔTS SUR LES RÉSULTATS 375170429.00 375170429.00 487874939.00,,
+Cosumar,2025,XII,N-1,138,487874939.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII IMPÔTS SUR LES RÉSULTATS 375170429.00 375170429.00 487874939.00,,
+Cosumar,2025,CP,N,137,4434619383.71,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 8 lignes : écart 0,00",,,,CAPITAUX PROPRES 4434619383.71 4684807359.45,,
+Cosumar,2025,CP,N-1,137,4684807359.45,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 8 lignes : écart 0,00",,,,CAPITAUX PROPRES 4434619383.71 4684807359.45,,
+Cosumar,2025,DF,N,137,,oui,retenu,moyenne,"TOTAL I passif = A + B + C + D + E : écart 0,00",,,,Autres dettes de financement,,
+Cosumar,2025,DF,N-1,137,,oui,retenu,moyenne,"TOTAL I passif = A + B + C + D + E : écart 0,00",,,,Autres dettes de financement,,
+Cosumar,2025,STK,N,137,2238852689.71,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 4 lignes : écart 0,00; Stocks : brut − amortissements et provisions = net : écart 0,00",,,,Stocks (F) 2261648682.31 22795992.60 2238852689.71 2664524295.68,,
+Cosumar,2025,STK,N-1,137,2664524295.68,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 4 lignes : écart 0,00",,,,Stocks (F) 2261648682.31 22795992.60 2238852689.71 2664524295.68,,
+Cosumar,2025,CLI,N,137,1201037573.69,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,,Clients et comptes rattachés 1214538199.45 13500625.76 1201037573.69 1152090923.97,,
+Cosumar,2025,CLI,N-1,137,1152090923.97,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00",,,,Clients et comptes rattachés 1214538199.45 13500625.76 1201037573.69 1152090923.97,,
+Cosumar,2025,FRN,N,137,2727400116.18,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 2727400116.18 3945773455.84,,
+Cosumar,2025,FRN,N-1,137,3945773455.84,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 2727400116.18 3945773455.84,,
+Cosumar,2025,TRA,N,137,603966825.76,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,"Trésorerie-actif = somme de ses 4 lignes : écart −603 966 825,76",,TOTAL III 603966825.76 603966825.76 355297258.53,,
+Cosumar,2025,TRA,N-1,137,355297258.53,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 4 lignes : écart 0,00",,,,TOTAL III 603966825.76 603966825.76 355297258.53,,
+Cosumar,2025,TRP,N,137,816333765.57,,retenu,moyenne,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00",,"Trésorerie-passif = somme de ses 3 lignes : écart −816 333 765,57",,TOTAL III 816333765.57 917171715.48,,
+Cosumar,2025,TRP,N-1,137,917171715.48,,retenu,moyenne,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00",,"Trésorerie-passif = somme de ses 3 lignes : écart −917 171 715,48",,TOTAL III 816333765.57 917171715.48,,
+CTM,2024,CA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,CA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,III,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,III,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,VI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,VI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,VII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,VII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,X,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,X,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,XI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,XI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,XII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,XII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2024,CP,N,60,371009990.39,,"lu, non confirmé",,,aucun calcul possible (termes introuvables),,,CAPITAUX PROPRES 371009990.39 319511873.82,,
+CTM,2024,CP,N-1,60,319511873.82,,"lu, non confirmé",,,aucun calcul possible (termes introuvables),,,CAPITAUX PROPRES 371009990.39 319511873.82,,
+CTM,2024,DF,N,60,332056131.67,,retenu,faible,"Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,E Dettes de financement (C) 332056131.67 62317131.67,,
+CTM,2024,DF,N-1,60,62317131.67,,retenu,faible,"Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,E Dettes de financement (C) 332056131.67 62317131.67,,
+CTM,2024,STK,N,59,8068960.35,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 1 lignes : écart 0,00; Stocks : brut − amortissements et provisions = net : écart 0,00",,,,Stocks (F) 8825641.57 756681.22 8068960.35 8394534.78,,
+CTM,2024,STK,N-1,59,8394534.78,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 1 lignes : écart 0,00",,,,Stocks (F) 8825641.57 756681.22 8068960.35 8394534.78,,
+CTM,2024,CLI,N,59,116457664.30,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 6 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,,I Clients et comptes rattachés 138984042.40 22526378.10 116457664.30 217133943.09,,
+CTM,2024,CLI,N-1,59,217133943.09,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 6 lignes : écart 0,00",,,,I Clients et comptes rattachés 138984042.40 22526378.10 116457664.30 217133943.09,,
+CTM,2024,FRN,N,60,63604023.80,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 63604023.80 58861505.36,,
+CTM,2024,FRN,N-1,60,58861505.36,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 63604023.80 58861505.36,,
+CTM,2024,TRA,N,59,9667246.54,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 3 lignes : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,,,TOTAL III 10281288.54 614042.00 9667246.54 7460399.27,,
+CTM,2024,TRA,N-1,59,7460399.27,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 3 lignes : écart 0,00",,,,TOTAL III 10281288.54 614042.00 9667246.54 7460399.27,,
+CTM,2024,TRP,N,,,,absent,,,ligne introuvable,,,,,
+CTM,2024,TRP,N-1,,,,absent,,,ligne introuvable,,,,,
+CTM,2025,CA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,CA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,III,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,III,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,VI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,VI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,VII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,VII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,X,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,X,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,XI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,XI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,XII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,XII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,STK,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,STK,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,CLI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,CLI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,TRA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,TRA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+CTM,2025,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Dari Couspate,2025,CA,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,CA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,III,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,III,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,VI,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,VI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,VII,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,VII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,X,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,X,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,XI,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,XI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,XII,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,XII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,CP,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,CP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,DF,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,DF,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,STK,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Dari Couspate,2025,STK,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Dari Couspate,2025,CLI,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Dari Couspate,2025,CLI,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Dari Couspate,2025,FRN,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,FRN,N-1,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,TRA,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Dari Couspate,2025,TRA,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Dari Couspate,2025,TRP,N,,,,absent,,,total de l'état non lu,,,,,
+Dari Couspate,2025,TRP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Disway,2024,CA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,CA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,III,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,III,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,VI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,VI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,VII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,VII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,X,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,X,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,XI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,XI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,XII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,XII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,STK,N,28,173471292.77,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 5 lignes : écart 0,00; Stocks : brut − amortissements et provisions = net : écart 0,00",,,,STOCKS (f) 181615534.24 8144241.47 173471292.77 174705608.34,,
+Disway,2024,STK,N-1,28,174705608.34,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 5 lignes : écart 0,00",,,,STOCKS (f) 181615534.24 8144241.47 173471292.77 174705608.34,,
+Disway,2024,CLI,N,28,458801427.75,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 8 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,,Clients et comptes rattaches 466144079.30 7342651.55 458801427.75 433749377.88,,
+Disway,2024,CLI,N-1,28,433749377.88,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 8 lignes : écart 0,00",,,,Clients et comptes rattaches 466144079.30 7342651.55 458801427.75 433749377.88,,
+Disway,2024,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,TRA,N,28,41306391.48,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 3 lignes : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,,,TOTAL III 41306391.48 0.00 41306391.48 24156359.74,,
+Disway,2024,TRA,N-1,28,24156359.74,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 3 lignes : écart 0,00",,,,TOTAL III 41306391.48 0.00 41306391.48 24156359.74,,
+Disway,2024,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Disway,2024,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+HPS,2024,CA,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,CA,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,III,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,III,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,VI,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,VI,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,VII,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,VII,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,X,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,X,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,XI,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,XI,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,XII,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,XII,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,CP,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,CP,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,DF,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,DF,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,STK,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,STK,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,CLI,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,CLI,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,FRN,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,FRN,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,TRA,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,TRA,N-1,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,TRP,N,,,,absent,,,total de l'état non lu,,,,,
+HPS,2024,TRP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,CA,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,CA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,III,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,III,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,VI,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,VI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,VII,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,VII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,X,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,X,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,XI,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,XI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,XII,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,XII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,CP,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,CP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,DF,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,DF,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,STK,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,STK,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,CLI,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,CLI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,FRN,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,FRN,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,TRA,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,TRA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,TRP,N,,,,absent,,,total de l'état non lu,,,,,
+Involys,2025,TRP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Jet Contractors,2024,CA,N,,,,absent,,,ligne introuvable,,,,,
+Jet Contractors,2024,CA,N-1,,,,absent,,,ligne introuvable,,,,,
+Jet Contractors,2024,III,N,39,200030084.57,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VI = RESULTAT D'EXPLOITATION (+ou 200030084.57 81098420.21,,
+Jet Contractors,2024,III,N-1,39,81098420.21,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VI = RESULTAT D'EXPLOITATION (+ou 200030084.57 81098420.21,,
+Jet Contractors,2024,VI,N,39,-60195239.23,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VII ± RESULTAT FINANCIER -60195239.23 -39912926.75,,
+Jet Contractors,2024,VI,N-1,39,-39912926.75,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VII ± RESULTAT FINANCIER -60195239.23 -39912926.75,,
+Jet Contractors,2024,VII,N,39,139834845.34,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VIII = RESULTAT COURANT (+ou 139834845.34 41185493.46,,
+Jet Contractors,2024,VII,N-1,39,41185493.46,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VIII = RESULTAT COURANT (+ou 139834845.34 41185493.46,,
+Jet Contractors,2024,X,N,39,1354229.26,,"lu, non confirmé",,,aucun calcul possible (termes introuvables),,,IX ± RESULTAT NON COURANT 1354229.26 8147735.27,,
+Jet Contractors,2024,X,N-1,39,8147735.27,,"lu, non confirmé",,,aucun calcul possible (termes introuvables),,,IX ± RESULTAT NON COURANT 1354229.26 8147735.27,,
+Jet Contractors,2024,XI,N,,,,absent,,,ligne introuvable,,,,,
+Jet Contractors,2024,XI,N-1,,,,absent,,,ligne introuvable,,,,,
+Jet Contractors,2024,XII,N,,,,absent,,,ligne introuvable,,,,,
+Jet Contractors,2024,XII,N-1,,,,absent,,,ligne introuvable,,,,,
+Jet Contractors,2024,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,STK,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,STK,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,CLI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,CLI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,TRA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,TRA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2024,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,CA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,CA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,III,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,III,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,VI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,VI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,VII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,VII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,X,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,X,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,XI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,XI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,XII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,XII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,STK,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,STK,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,CLI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,CLI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,TRA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,TRA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Jet Contractors,2025,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Label'Vie,2025,CA,N,68,9296181388.13,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,,CHIFFRE D'AFFAIRES 9296181388.13 0.00 9296181388.13 8139772618.22,9296181388.13,retenue exacte
+Label'Vie,2025,CA,N-1,68,8139772618.22,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,,CHIFFRE D'AFFAIRES 9296181388.13 0.00 9296181388.13 8139772618.22,8139772618.22,retenue exacte
+Label'Vie,2025,III,N,68,249424606.96,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,,III. RÉSULTAT D'EXPLOITATION (I-II) 249424606.96 234408899.54,249424606.96,retenue exacte
+Label'Vie,2025,III,N-1,68,234408899.54,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,,III. RÉSULTAT D'EXPLOITATION (I-II) 249424606.96 234408899.54,234408899.54,retenue exacte
+Label'Vie,2025,VI,N,68,-24940793.51,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI. RÉSULTAT FINANCIER (IV-V) -24940793.51 -49649903.31,-24940793.51,retenue exacte
+Label'Vie,2025,VI,N-1,68,-49649903.31,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI. RÉSULTAT FINANCIER (IV-V) -24940793.51 -49649903.31,-49649903.31,retenue exacte
+Label'Vie,2025,VII,N,68,224483813.45,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII. RÉSULTAT COURANT (III+VI) 224483813.45 184758996.23,224483813.45,retenue exacte
+Label'Vie,2025,VII,N-1,68,184758996.23,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII. RÉSULTAT COURANT (III+VI) 224483813.45 184758996.23,184758996.23,retenue exacte
+Label'Vie,2025,X,N,68,-7459552.01,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,,X. RÉSULTAT NON COURANT (VIII-IX) -7459552.01 26731817.50,-7459552.01,retenue exacte
+Label'Vie,2025,X,N-1,68,26731817.50,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,,X. RÉSULTAT NON COURANT (VIII-IX) -7459552.01 26731817.50,26731817.50,retenue exacte
+Label'Vie,2025,XI,N,68,217024261.44,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,XI. RÉSULTAT AVANT IMPÔTS (VII+X) 217024261.44 211490813.73,217024261.44,retenue exacte
+Label'Vie,2025,XI,N-1,68,211490813.73,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,XI. RÉSULTAT AVANT IMPÔTS (VII+X) 217024261.44 211490813.73,211490813.73,retenue exacte
+Label'Vie,2025,XII,N,68,34302155.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII. IMPÔTS SUR LES RÉSULTATS 34302155.00 0.00 34302155.00 58081788.00,34302155.00,retenue exacte
+Label'Vie,2025,XII,N-1,68,58081788.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII. IMPÔTS SUR LES RÉSULTATS 34302155.00 0.00 34302155.00 58081788.00,58081788.00,retenue exacte
+Label'Vie,2025,CP,N,68,1598606836.40,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 9 lignes : écart 0,00",,,,TOTAL DES CAPITAUX PROPRES (A) 1598606836.40 1735884729.96,1598606836.40,retenue exacte
+Label'Vie,2025,CP,N-1,68,1735884729.96,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 9 lignes : écart 0,00",,,,TOTAL DES CAPITAUX PROPRES (A) 1598606836.40 1735884729.96,1735884729.96,retenue exacte
+Label'Vie,2025,DF,N,68,5276630141.51,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,DETTES DE FINANCEMENT (C) 5276630141.51 4648476229.21,5276630141.51,retenue exacte
+Label'Vie,2025,DF,N-1,68,4648476229.21,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,DETTES DE FINANCEMENT (C) 5276630141.51 4648476229.21,4648476229.21,retenue exacte
+Label'Vie,2025,STK,N,67,1734785627.62,,retenu,moyenne,"Stocks (F) = somme de ses 5 lignes : écart 0,00; Stocks : brut − amortissements et provisions = net : écart 0,00",,,,STOCKS (F) 1735454717.34 669089.72 1734785627.62 1425227478.49,1734785627.62,retenue exacte
+Label'Vie,2025,STK,N-1,67,1425227478.49,,retenu,faible,"Stocks (F) = somme de ses 5 lignes : écart 0,00",,,,STOCKS (F) 1735454717.34 669089.72 1734785627.62 1425227478.49,1425227478.49,retenue exacte
+Label'Vie,2025,CLI,N,67,1404797322.74,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,,Clients et comptes rattachés 1422855773.52 18058450.78 1404797322.74 967887199.14,1404797322.74,retenue exacte
+Label'Vie,2025,CLI,N-1,67,967887199.14,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00",,,,Clients et comptes rattachés 1422855773.52 18058450.78 1404797322.74 967887199.14,967887199.14,retenue exacte
+Label'Vie,2025,FRN,N,68,2930704938.23,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 2930704938.23 2564931414.91,2930704938.23,retenue exacte
+Label'Vie,2025,FRN,N-1,68,2564931414.91,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 2930704938.23 2564931414.91,2564931414.91,retenue exacte
+Label'Vie,2025,TRA,N,,,,absent,,,ligne introuvable,,,,1655941086.33,absente
+Label'Vie,2025,TRA,N-1,,,,absent,,,ligne introuvable,,,,1906384172.13,absente
+Label'Vie,2025,TRP,N,68,650000000.00,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00; Trésorerie-passif = somme de ses 3 lignes : écart 0,00",,,,TOTAL III 650000000.00 500000000.00,650000000.00,retenue exacte
+Label'Vie,2025,TRP,N-1,68,500000000.00,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00; Trésorerie-passif = somme de ses 3 lignes : écart 0,00",,,,TOTAL III 650000000.00 500000000.00,500000000.00,retenue exacte
+LafargeHolcim Maroc,2025,CA,N,62,,,absent,,,séparation des montants ambiguë,,,Chiffre d’affaires,8790329522.06,absente
+LafargeHolcim Maroc,2025,CA,N-1,62,,,absent,,,séparation des montants ambiguë,,,Chiffre d’affaires,8028799923.69,absente
+LafargeHolcim Maroc,2025,III,N,62,3524529843.19,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,III RÉSULTAT D’EXPLOITATION (I-II) 3524529843.19 3042091082.96,3524529843.19,retenue exacte
+LafargeHolcim Maroc,2025,III,N-1,62,3042091082.96,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,III RÉSULTAT D’EXPLOITATION (I-II) 3524529843.19 3042091082.96,3042091082.96,retenue exacte
+LafargeHolcim Maroc,2025,VI,N,62,-159030260.60,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI RÉSULTAT FINANCIER (IV-V) -159030260.60 -190823161.52,-159030260.60,retenue exacte
+LafargeHolcim Maroc,2025,VI,N-1,62,-190823161.52,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI RÉSULTAT FINANCIER (IV-V) -159030260.60 -190823161.52,-190823161.52,retenue exacte
+LafargeHolcim Maroc,2025,VII,N,62,3365499582.59,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII RÉSULTAT COURANT (III+VI) 3365499582.59 2851267921.44,3365499582.59,retenue exacte
+LafargeHolcim Maroc,2025,VII,N-1,62,2851267921.44,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII RÉSULTAT COURANT (III+VI) 3365499582.59 2851267921.44,2851267921.44,retenue exacte
+LafargeHolcim Maroc,2025,X,N,62,-165486925.13,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,,X RÉSULTAT NON COURANT (VIII-IX) -165486925.13 -164577842.13,-165486925.13,retenue exacte
+LafargeHolcim Maroc,2025,X,N-1,62,-164577842.13,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,,X RÉSULTAT NON COURANT (VIII-IX) -165486925.13 -164577842.13,-164577842.13,retenue exacte
+LafargeHolcim Maroc,2025,XI,N,62,3200012657.46,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,XI RÉSULTAT AVANT IMPÔTS (VII+X) 3200012657.46 2686690079.31,3200012657.46,retenue exacte
+LafargeHolcim Maroc,2025,XI,N-1,62,2686690079.31,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,XI RÉSULTAT AVANT IMPÔTS (VII+X) 3200012657.46 2686690079.31,2686690079.31,retenue exacte
+LafargeHolcim Maroc,2025,XII,N,62,1259227142.01,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII IMPÔTS SUR LES SOCIÉTÉS 1259227142.01 1005714374.85,1259227142.01,retenue exacte
+LafargeHolcim Maroc,2025,XII,N-1,62,1005714374.85,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII IMPÔTS SUR LES SOCIÉTÉS 1259227142.01 1005714374.85,1005714374.85,retenue exacte
+LafargeHolcim Maroc,2025,CP,N,62,10379358399.65,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 8 lignes : écart 0,00",,,,Total des capitaux propres (A) 10379358399.65 10070945982.22,10379358399.65,retenue exacte
+LafargeHolcim Maroc,2025,CP,N-1,62,10070945982.22,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 8 lignes : écart 0,00",,,,Total des capitaux propres (A) 10379358399.65 10070945982.22,10070945982.22,retenue exacte
+LafargeHolcim Maroc,2025,DF,N,62,3480776162.33,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,DETTES DE FINANCEMENT (C) 3480776162.33 4300000001.19,3480776162.33,retenue exacte
+LafargeHolcim Maroc,2025,DF,N-1,62,4300000001.19,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,DETTES DE FINANCEMENT (C) 3480776162.33 4300000001.19,4300000001.19,retenue exacte
+LafargeHolcim Maroc,2025,STK,N,61,705709725.09,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 4 lignes : écart 0,00; Stocks : brut − amortissements et provisions = net : écart 0,00",,,,STOCKS (F) 773739513.71 68029788.62 705709725.09 575009348.15,705709725.09,retenue exacte
+LafargeHolcim Maroc,2025,STK,N-1,61,575009348.15,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 4 lignes : écart 0,00",,,,STOCKS (F) 773739513.71 68029788.62 705709725.09 575009348.15,575009348.15,retenue exacte
+LafargeHolcim Maroc,2025,CLI,N,61,1141089722.75,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,,Clients et comptes rattachés 1323010600.92 181920878.17 1141089722.75 1032545537.83,1141089722.75,retenue exacte
+LafargeHolcim Maroc,2025,CLI,N-1,61,1032545537.83,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00",,,,Clients et comptes rattachés 1323010600.92 181920878.17 1141089722.75 1032545537.83,1032545537.83,retenue exacte
+LafargeHolcim Maroc,2025,FRN,N,62,949551303.68,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 949551303.68 858871082.13,949551303.68,retenue exacte
+LafargeHolcim Maroc,2025,FRN,N-1,62,858871082.13,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 949551303.68 858871082.13,858871082.13,retenue exacte
+LafargeHolcim Maroc,2025,TRA,N,61,113684247.40,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 1 lignes : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,,,TOTAL III 116222323.74 2538076.34 113684247.40 156612707.24,113684247.40,retenue exacte
+LafargeHolcim Maroc,2025,TRA,N-1,61,156612707.24,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 1 lignes : écart 0,00",,,,TOTAL III 116222323.74 2538076.34 113684247.40 156612707.24,156612707.24,retenue exacte
+LafargeHolcim Maroc,2025,TRP,N,62,152486975.14,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart −0,01; Trésorerie-passif = somme de ses 1 lignes : écart 0,00",,,,Total III 152486975.14 178401823.89,152486975.14,retenue exacte
+LafargeHolcim Maroc,2025,TRP,N-1,62,178401823.89,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00; Trésorerie-passif = somme de ses 1 lignes : écart 0,00",,,,Total III 152486975.14 178401823.89,178401823.89,retenue exacte
+Lesieur Cristal,2025,CA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,CA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,III,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,III,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,VI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,VI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,VII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,VII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,X,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,X,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,XI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,XI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,XII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,XII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,STK,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,STK,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,CLI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,CLI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,TRA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,TRA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Lesieur Cristal,2025,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Maghreb Steel,2025,CA,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,CA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,III,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,III,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,VI,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,VI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,VII,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,VII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,X,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,X,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,XI,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,XI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,XII,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,XII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,CP,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,CP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,DF,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,DF,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,STK,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,STK,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,CLI,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,CLI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,FRN,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,FRN,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,TRA,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,TRA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,TRP,N,,,,absent,,,total de l'état non lu,,,,,
+Maghreb Steel,2025,TRP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Maroc Telecom,2020,CA,N,202,20289226.00,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart −1,00",,,,Chiffre d’affaires 20289226.00 20978906.00,20289226.00,retenue exacte
+Maroc Telecom,2020,CA,N-1,202,20978906.00,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,,Chiffre d’affaires 20289226.00 20978906.00,20978906.00,retenue exacte
+Maroc Telecom,2020,III,N,202,8249364.00,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 1,00",,,,III- Résultat d’exploitation I-II 8249364.00 8130761.00,8249364.00,retenue exacte
+Maroc Telecom,2020,III,N-1,202,8130761.00,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart −1,00",,,,III- Résultat d’exploitation I-II 8249364.00 8130761.00,8130761.00,retenue exacte
+Maroc Telecom,2020,VI,N,202,749580.00,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 1,00",,,séparation par position,VI- Résultat financiers IV – V 749580.00 943187.00,749580.00,retenue exacte
+Maroc Telecom,2020,VI,N-1,202,943187.00,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart −1,00",,,séparation par position,VI- Résultat financiers IV – V 749580.00 943187.00,943187.00,retenue exacte
+Maroc Telecom,2020,VII,N,202,8998945.00,,retenu,forte,"VII = III + VI : écart 1,00; XI = VII + X : écart −1,00",,,,VII- Résultat courant III + VI 8998945.00 9073947.00,8998945.00,retenue exacte
+Maroc Telecom,2020,VII,N-1,202,9073947.00,,retenu,forte,"VII = III + VI : écart −1,00; XI = VII + X : écart 0,00",,,,VII- Résultat courant III + VI 8998945.00 9073947.00,9073947.00,retenue exacte
+Maroc Telecom,2020,X,N,202,-454147.00,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart −1,00",,,signe détaché,X- Résultat non courant VIII – IX -454147.00 -3426140.00,-454147.00,retenue exacte
+Maroc Telecom,2020,X,N-1,202,-3426140.00,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,signe détaché,X- Résultat non courant VIII – IX -454147.00 -3426140.00,-3426140.00,retenue exacte
+Maroc Telecom,2020,XI,N,202,8544797.00,,retenu,forte,"XI = VII + X : écart −1,00; XIII = XI − XII : écart 1,00",,,,XI- Résultat avant impôts VII + X 8544797.00 5647807.00,8544797.00,retenue exacte
+Maroc Telecom,2020,XI,N-1,202,5647807.00,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,XI- Résultat avant impôts VII + X 8544797.00 5647807.00,5647807.00,retenue exacte
+Maroc Telecom,2020,XII,N,202,2296379.00,,retenu,moyenne,"XIII = XI − XII : écart 1,00",,,,XII- Impôt sur les sociétés 2296379.00 2388514.00,2296379.00,retenue exacte
+Maroc Telecom,2020,XII,N-1,202,2388514.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII- Impôt sur les sociétés 2296379.00 2388514.00,2388514.00,retenue exacte
+Maroc Telecom,2020,CP,N,201,14603256.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 9 lignes : écart 0,00",,,,Capitaux propres (A) 14603256.00 13224863.00,14603256.00,retenue exacte
+Maroc Telecom,2020,CP,N-1,201,13224863.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 9 lignes : écart 0,00",,,,Capitaux propres (A) 14603256.00 13224863.00,13224863.00,retenue exacte
+Maroc Telecom,2020,DF,N,201,6874.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,Dettes de financement (C) 6874.00 6874.00,6874.00,retenue exacte
+Maroc Telecom,2020,DF,N-1,201,6874.00,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,Dettes de financement (C) 6874.00 6874.00,6874.00,retenue exacte
+Maroc Telecom,2020,STK,N,200,100865.00,,retenu,moyenne,"Stocks (F) = somme de ses 5 lignes : écart 1,00; Stocks : brut − amortissements et provisions = net : écart −1,00",,"TOTAL II actif = F + G + H + I : écart 35 510,00",séparation par position,Stocks (F) 213236.00 112372.00 100865.00 173090.00,100865.00,retenue exacte
+Maroc Telecom,2020,STK,N-1,200,173090.00,,retenu,faible,"Stocks (F) = somme de ses 5 lignes : écart −1,00",,"TOTAL II actif = F + G + H + I : écart 51 785,00",séparation par position,Stocks (F) 213236.00 112372.00 100865.00 173090.00,173090.00,retenue exacte
+Maroc Telecom,2020,CLI,N,200,6271041.00,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,sans séparateurs,Clients et comptes rattachés 14594224.00 8323183.00 6271041.00 6203987.00,6271041.00,retenue exacte
+Maroc Telecom,2020,CLI,N-1,200,6203987.00,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 7 lignes : écart 1,00",,,sans séparateurs,Clients et comptes rattachés 14594224.00 8323183.00 6271041.00 6203987.00,6203987.00,retenue exacte
+Maroc Telecom,2020,FRN,N,201,6700916.00,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 6700916.00 7111716.00,6700916.00,retenue exacte
+Maroc Telecom,2020,FRN,N-1,201,7111716.00,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,Fournisseurs et comptes rattachés 6700916.00 7111716.00,7111716.00,retenue exacte
+Maroc Telecom,2020,TRA,N,200,554212.00,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 3 lignes : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,,sans séparateurs,TOTAL III 554212.00 554212.00 213687.00,554212.00,retenue exacte
+Maroc Telecom,2020,TRA,N-1,200,213687.00,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 1,00; Trésorerie-actif = somme de ses 3 lignes : écart 0,00",,,sans séparateurs,TOTAL III 554212.00 554212.00 213687.00,213687.00,retenue exacte
+Maroc Telecom,2020,TRP,N,201,11050780.00,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 1,00; Trésorerie-passif = somme de ses 3 lignes : écart 0,00",,,,TOTAL III 11050780.00 10238446.00,11050780.00,retenue exacte
+Maroc Telecom,2020,TRP,N-1,201,10238446.00,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 1,00; Trésorerie-passif = somme de ses 3 lignes : écart 0,00",,,,TOTAL III 11050780.00 10238446.00,10238446.00,retenue exacte
+Marsa Maroc,2025,CA,N,,,,absent,,,ligne introuvable,,,,,
+Marsa Maroc,2025,CA,N-1,,,,absent,,,ligne introuvable,,,,,
+Marsa Maroc,2025,III,N,137,1558087341.79,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,,III RESULTAT D'EXPLOITATION (I - II) 1558087341.79 0.00 1558087341.79 1201776367.94,,
+Marsa Maroc,2025,III,N-1,137,1201776367.94,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,,III RESULTAT D'EXPLOITATION (I - II) 1558087341.79 0.00 1558087341.79 1201776367.94,,
+Marsa Maroc,2025,VI,N,137,482031748.17,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI RESULTAT FINANCIER (IV - V) 482031748.17 0.00 482031748.17 173081579.15,,
+Marsa Maroc,2025,VI,N-1,137,173081579.15,,retenu,forte,"VI = IV − V : écart 0,00; VII = III + VI : écart 0,00",,,,VI RESULTAT FINANCIER (IV - V) 482031748.17 0.00 482031748.17 173081579.15,,
+Marsa Maroc,2025,VII,N,137,2040119089.96,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII RESULTAT COURANT (III - VI) 2040119089.96 0.00 2040119089.96 1374857947.09,,
+Marsa Maroc,2025,VII,N-1,137,1374857947.09,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,,VII RESULTAT COURANT (III - VI) 2040119089.96 0.00 2040119089.96 1374857947.09,,
+Marsa Maroc,2025,X,N,137,-57193608.51,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,,X RESULTAT NON COURANT (VIIIX) -57193608.51 0.00 -57193608.51 -45171349.70,,
+Marsa Maroc,2025,X,N-1,137,-45171349.70,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,,X RESULTAT NON COURANT (VIIIX) -57193608.51 0.00 -57193608.51 -45171349.70,,
+Marsa Maroc,2025,XI,N,137,1982925481.45,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,NON XI RESULTAT AVANT IMPOTS (VII+X) 1982925481.45 0.00 1982925481.45 1329686597.39,,
+Marsa Maroc,2025,XI,N-1,137,1329686597.39,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,,NON XI RESULTAT AVANT IMPOTS (VII+X) 1982925481.45 0.00 1982925481.45 1329686597.39,,
+Marsa Maroc,2025,XII,N,137,589221993.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII IMPOTS SUR LES RESULTATS(*) 589221993.00 589221993.00 389986876.00,,
+Marsa Maroc,2025,XII,N-1,137,389986876.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,,XII IMPOTS SUR LES RESULTATS(*) 589221993.00 589221993.00 389986876.00,,
+Marsa Maroc,2025,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,STK,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,STK,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,CLI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,CLI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,TRA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,TRA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Marsa Maroc,2025,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Microdata,2024,CA,N,46,900445777.78,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",Chiffre d'affaires 900445777.78 0.00 900445777.78 751169851.53,900445777.78,retenue exacte
+Microdata,2024,CA,N-1,46,751169851.53,,retenu,faible,"CA = ventes de marchandises + ventes de biens et services : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",Chiffre d'affaires 900445777.78 0.00 900445777.78 751169851.53,751169851.53,retenue exacte
+Microdata,2024,III,N,46,96527062.74,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",III RESULTAT D'EXPLOITATION ( I-II 0.00 0.00 96527062.74 90432098.98,96527062.74,retenue exacte
+Microdata,2024,III,N-1,46,90432098.98,,retenu,forte,"III = I − II : écart 0,00; VII = III + VI : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",III RESULTAT D'EXPLOITATION ( I-II 0.00 0.00 96527062.74 90432098.98,90432098.98,retenue exacte
+Microdata,2024,VI,N,46,-2062337.23,,retenu,moyenne,"VII = III + VI : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",VI RESULTAT FINANCIER (IV-V) 0.00 0.00 -2062337.23 -4122253.33,-2062337.23,retenue exacte
+Microdata,2024,VI,N-1,46,-4122253.33,,retenu,moyenne,"VII = III + VI : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",VI RESULTAT FINANCIER (IV-V) 0.00 0.00 -2062337.23 -4122253.33,-4122253.33,retenue exacte
+Microdata,2024,VII,N,46,94464725.51,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",VIIRESULTAT COURANT (III+VI) 0.00 0.00 94464725.51 86309845.65,94464725.51,retenue exacte
+Microdata,2024,VII,N-1,46,86309845.65,,retenu,forte,"VII = III + VI : écart 0,00; XI = VII + X : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",VIIRESULTAT COURANT (III+VI) 0.00 0.00 94464725.51 86309845.65,86309845.65,retenue exacte
+Microdata,2024,X,N,47,-2509432.09,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",T X RESULTAT NON COURANT (VIII-IX) 0.00 0.00 -2509432.09 -5834874.00,-2509432.09,retenue exacte
+Microdata,2024,X,N-1,47,-5834874.00,,retenu,forte,"X = VIII − IX : écart 0,00; XI = VII + X : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",T X RESULTAT NON COURANT (VIII-IX) 0.00 0.00 -2509432.09 -5834874.00,-5834874.00,retenue exacte
+Microdata,2024,XI,N,47,91955293.42,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",XI RESULTAT AVANT IMPOT (VII ± X) 0.00 0.00 91955293.42 80474971.65,91955293.42,retenue exacte
+Microdata,2024,XI,N-1,47,80474971.65,,retenu,forte,"XI = VII + X : écart 0,00; XIII = XI − XII : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",XI RESULTAT AVANT IMPOT (VII ± X) 0.00 0.00 91955293.42 80474971.65,80474971.65,retenue exacte
+Microdata,2024,XII,N,47,24141088.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",XII IMPOTS SUR LES RESULTATS 0.00 0.00 24141088.00 23272163.00,24141088.00,retenue exacte
+Microdata,2024,XII,N-1,47,23272163.00,,retenu,moyenne,"XIII = XI − XII : écart 0,00",,,"CPC en deux parties, raccordées par le résultat courant",XII IMPOTS SUR LES RESULTATS 0.00 0.00 24141088.00 23272163.00,23272163.00,retenue exacte
+Microdata,2024,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,193090661.08,absente
+Microdata,2024,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,182396455.66,absente
+Microdata,2024,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,0.00,absente
+Microdata,2024,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,0.00,absente
+Microdata,2024,STK,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,41884038.39,absente
+Microdata,2024,STK,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,46068558.98,absente
+Microdata,2024,CLI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,264475073.70,absente
+Microdata,2024,CLI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,221279755.25,absente
+Microdata,2024,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,82217942.83,absente
+Microdata,2024,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,73327397.28,absente
+Microdata,2024,TRA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,117647954.61,absente
+Microdata,2024,TRA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,64390823.73,absente
+Microdata,2024,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,140000000.00,absente
+Microdata,2024,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,80000000.00,absente
+Promopharm,2025,CA,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,CA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,III,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,III,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,VI,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,VI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,VII,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,VII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,X,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,X,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,XI,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,XI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,XII,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,XII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,CP,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,CP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,DF,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,DF,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,STK,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,STK,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,CLI,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,CLI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,FRN,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,FRN,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,TRA,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,TRA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,TRP,N,,,,absent,,,total de l'état non lu,,,,,
+Promopharm,2025,TRP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,CA,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,CA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,III,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,III,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,VI,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,VI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,VII,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,VII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,X,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,X,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,XI,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,XI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,XII,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,XII,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,CP,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,CP,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,DF,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,DF,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,STK,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,STK,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,CLI,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,CLI,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,FRN,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,FRN,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,TRA,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,TRA,N-1,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,TRP,N,,,,absent,,,total de l'état non lu,,,,,
+Risma,2024,TRP,N-1,,,,absent,,,total de l'état non lu,,,,,
+SBM,2025,CA,N,,,,absent,,,ligne introuvable,,,,,
+SBM,2025,CA,N-1,,,,absent,,,ligne introuvable,,,,,
+SBM,2025,III,N,68,521465114.19,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VI = RÉSULTAT D’EXPLOITATION ( + OU 521465114.19 383509466.54,,
+SBM,2025,III,N-1,68,383509466.54,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VI = RÉSULTAT D’EXPLOITATION ( + OU 521465114.19 383509466.54,,
+SBM,2025,VI,N,68,16676752.59,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VII + RÉSULTAT FINANCIER 16676752.59 49234430.91,,
+SBM,2025,VI,N-1,68,49234430.91,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VII + RÉSULTAT FINANCIER 16676752.59 49234430.91,,
+SBM,2025,VII,N,68,538141866.78,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VIII = RÉSULTAT COURANT 538141866.78 432743897.45,,
+SBM,2025,VII,N-1,68,432743897.45,,retenu,moyenne,"VII = III + VI : écart 0,00",,,,VIII = RÉSULTAT COURANT 538141866.78 432743897.45,,
+SBM,2025,X,N,68,24559313.97,,"lu, non confirmé",,,aucun calcul possible (termes introuvables),,,IX + RÉSULTAT NON COURANT ( + OU 24559313.97 -62831093.04,,
+SBM,2025,X,N-1,68,-62831093.04,,"lu, non confirmé",,,aucun calcul possible (termes introuvables),,,IX + RÉSULTAT NON COURANT ( + OU 24559313.97 -62831093.04,,
+SBM,2025,XI,N,,,,absent,,,ligne introuvable,,,,,
+SBM,2025,XI,N-1,,,,absent,,,ligne introuvable,,,,,
+SBM,2025,XII,N,,,,absent,,,ligne introuvable,,,,,
+SBM,2025,XII,N-1,,,,absent,,,ligne introuvable,,,,,
+SBM,2025,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,STK,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,STK,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,CLI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,CLI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,TRA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,TRA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+SBM,2025,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,,
+Sothema,2025,CA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,3038826399.81,absente
+Sothema,2025,CA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,2644071649.88,absente
+Sothema,2025,III,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,566767123.49,absente
+Sothema,2025,III,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,491388258.82,absente
+Sothema,2025,VI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,1142561.02,absente
+Sothema,2025,VI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-4085619.01,absente
+Sothema,2025,VII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,567909684.51,absente
+Sothema,2025,VII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,487302639.81,absente
+Sothema,2025,X,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-41933353.85,absente
+Sothema,2025,X,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-25303968.42,absente
+Sothema,2025,XI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,525976330.66,absente
+Sothema,2025,XI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,461998671.39,absente
+Sothema,2025,XII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,200615762.00,absente
+Sothema,2025,XII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,163205213.00,absente
+Sothema,2025,CP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,2232402013.24,absente
+Sothema,2025,CP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,1478212829.98,absente
+Sothema,2025,DF,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,584917548.42,absente
+Sothema,2025,DF,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,292022142.90,absente
+Sothema,2025,STK,N,55,942840756.46,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 4 lignes : écart 0,00; Stocks : brut − amortissements et provisions = net : écart 0,00",,,,STOCKS (F) 980517959.72 37677203.26 942840756.46 844969359.72,942840756.46,retenue exacte
+Sothema,2025,STK,N-1,55,844969359.72,,retenu,forte,"TOTAL II actif = F + G + H + I : écart 0,00; Stocks (F) = somme de ses 4 lignes : écart 0,00",,,,STOCKS (F) 980517959.72 37677203.26 942840756.46 844969359.72,844969359.72,retenue exacte
+Sothema,2025,CLI,N,55,795014301.60,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 6 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,,Clients et comptes rattachés 827488517.72 32474216.12 795014301.60 858617055.00,795014301.60,retenue exacte
+Sothema,2025,CLI,N-1,55,858617055.00,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 6 lignes : écart 0,00",,,,Clients et comptes rattachés 827488517.72 32474216.12 795014301.60 858617055.00,858617055.00,retenue exacte
+Sothema,2025,FRN,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,494628561.92,absente
+Sothema,2025,FRN,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,437482147.23,absente
+Sothema,2025,TRA,N,55,124460219.16,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,"Trésorerie-actif = somme de ses 3 lignes : écart −124 460 219,16",,TOTAL III 124460219.16 124460219.16 60754794.26,124460219.16,retenue exacte
+Sothema,2025,TRA,N-1,55,60754794.26,,retenu,moyenne,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00",,"Trésorerie-actif = somme de ses 3 lignes : écart −60 754 794,26",,TOTAL III 124460219.16 124460219.16 60754794.26,60754794.26,retenue exacte
+Sothema,2025,TRP,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,266292917.94,absente
+Sothema,2025,TRP,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,221912582.49,absente
+Stokvis,2025,CA,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,12447476.34,absente
+Stokvis,2025,CA,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,7231906.80,absente
+Stokvis,2025,III,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-27821776.22,absente
+Stokvis,2025,III,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-17793802.30,absente
+Stokvis,2025,VI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-134738159.44,absente
+Stokvis,2025,VI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-7093404.53,absente
+Stokvis,2025,VII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-162559935.66,absente
+Stokvis,2025,VII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-24887206.83,absente
+Stokvis,2025,X,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,180627553.05,absente
+Stokvis,2025,X,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,12166306.85,absente
+Stokvis,2025,XI,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,18067617.39,absente
+Stokvis,2025,XI,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,-12720899.98,absente
+Stokvis,2025,XII,N,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,37321.00,absente
+Stokvis,2025,XII,N-1,,,,absent,,,ligne d'ancrage introuvable dans les mots de la page,,,,60058.00,absente
+Stokvis,2025,CP,N,11,67623151.90,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 7 lignes : écart 0,00",,,,CAPITAUX PROPRES 67623151.90 49592855.50,67623151.90,retenue exacte
+Stokvis,2025,CP,N-1,11,49592855.50,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Capitaux propres (A) = somme de ses 7 lignes : écart 0,00",,,,CAPITAUX PROPRES 67623151.90 49592855.50,49592855.50,retenue exacte
+Stokvis,2025,DF,N,11,4285714.61,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,E Dettes de financement (C) 4285714.61 4285714.61,4285714.61,retenue exacte
+Stokvis,2025,DF,N-1,11,4285714.61,,retenu,forte,"TOTAL I passif = A + B + C + D + E : écart 0,00; Dettes de financement (C) = somme de ses 2 lignes : écart 0,00",,,,E Dettes de financement (C) 4285714.61 4285714.61,4285714.61,retenue exacte
+Stokvis,2025,STK,N,,,,absent,,,ligne introuvable,,,,763135.99,absente
+Stokvis,2025,STK,N-1,,,,absent,,,ligne introuvable,,,,971820.35,absente
+Stokvis,2025,CLI,N,10,58006253.82,,retenu,moyenne,"Créances de l'actif circulant (G) = somme de ses 6 lignes : écart 0,00; Clients et comptes rattachés : brut − amortissements et provisions = net : écart 0,00",,,,I Clients et comptes rattachés 187982936.93 129976683.11 58006253.82 82523288.59,58006253.82,retenue exacte
+Stokvis,2025,CLI,N-1,10,82523288.59,,retenu,faible,"Créances de l'actif circulant (G) = somme de ses 6 lignes : écart 0,00",,,,I Clients et comptes rattachés 187982936.93 129976683.11 58006253.82 82523288.59,82523288.59,retenue exacte
+Stokvis,2025,FRN,N,11,18142473.95,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,A Fournisseurs et comptes rattachés 18142473.95 28229834.61,18142473.95,retenue exacte
+Stokvis,2025,FRN,N-1,11,28229834.61,,retenu,faible,"Dettes du passif circulant (F) = somme de ses 8 lignes : écart 0,00",,,,A Fournisseurs et comptes rattachés 18142473.95 28229834.61,28229834.61,retenue exacte
+Stokvis,2025,TRA,N,10,446950.80,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 2 lignes : écart 0,00; Trésorerie actif : brut − amortissements et provisions = net : écart 0,00",,,,TOTAL III 446950.80 446950.80 2312477.81,446950.80,retenue exacte
+Stokvis,2025,TRA,N-1,10,2312477.81,,retenu,forte,"TOTAL GÉNÉRAL actif = I + II + III : écart 0,00; Trésorerie-actif = somme de ses 2 lignes : écart 0,00",,,,TOTAL III 446950.80 446950.80 2312477.81,2312477.81,retenue exacte
+Stokvis,2025,TRP,N,11,27099983.09,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00; Trésorerie-passif = somme de ses 2 lignes : écart 0,00",,,,TOTAL III 27099983.09 28329994.45,27099983.09,retenue exacte
+Stokvis,2025,TRP,N-1,11,28329994.45,,retenu,forte,"TOTAL GÉNÉRAL passif = I + II + III : écart 0,00; Trésorerie-passif = somme de ses 2 lignes : écart 0,00",,,,TOTAL III 27099983.09 28329994.45,28329994.45,retenue exacte
+Stroc,2025,CA,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,CA,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,III,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,III,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,VI,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,VI,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,VII,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,VII,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,X,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,X,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,XI,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,XI,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,XII,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,XII,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,CP,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,CP,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,DF,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,DF,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,STK,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,STK,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,CLI,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,CLI,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,FRN,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,FRN,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,TRA,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,TRA,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,TRP,N,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
+Stroc,2025,TRP,N-1,,,,absent,,,état lu par l'image : hors du champ de F2,,,,,
