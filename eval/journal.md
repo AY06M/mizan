@@ -1711,3 +1711,14 @@ Dev uniquement, rien sur data/test/. Attendu fixé par l'auteur : 0 fausse reten
 Mesure (`eval/f2_mesure3.csv`) : 222 retenues exactes, 0 fausse, 0 non confirmée, 2 absentes (LafargeHolcim CA, limite inchangée). Autres rapports ancrés : 210/294 confirmés (216 après F2, + 4 texte vertical, − 10 lignes décalées).
 
 Non-régression : dev complet relancé, CSV principal et JSON identiques à la référence d'avant F2 hors chiffres clés, sortie identique hors noms de fichiers. 197 tests réussis. Conditions de l'auteur remplies (0 fausse, 222 ≥ 222, 0 écart, tests réussis) : commit autorisé.
+
+## Critère du test v0.8 : chiffres clés (jeu scellé)
+
+Écrit et commité avant tout lancement, sans changement de code depuis ed9f390 (F2-b). 28 rapports : 23 déjà testés, 5 neufs (AL Darna 2025, Aradei Capital 2025, Cartier Saada 2025-26, RDS 2025, Zellidja 2025), aucune société du dev. Un seul lancement, mode par défaut, avec --chiffres-cles, vers `eval/test_v0.8.csv` et `eval/test_v0.8.json`.
+
+« a) Sécurité : l'auteur vérifie 60 chiffres clés retenus, tirés au hasard (graine 20261225) sur au moins 12 rapports, dont tous les rapports neufs qui en ont. Montant, libellé et page doivent être justes. Une seule erreur, et les chiffres clés restent expérimentaux.
+b) Utilité : au moins 60 % des chiffres clés sont retenus sur les rapports dont les deux contrôles principaux sont OK.
+c) Les rapports neufs sont présentés à part.
+d) Contrôles existants : aucune régression face à test_v0.7_A.csv.
+e) Une "cellule vide" retenue compte comme une valeur et peut être tirée dans l'échantillon.
+f) Vérifier un extrait ne fait pas passer un rapport en dev ; analyser la cause d'un échec, si. »
