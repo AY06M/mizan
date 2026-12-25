@@ -209,3 +209,114 @@ def test_parenthese_fermante_hors_du_libelle():
     for label in ("TOTAL II (F+G+H+I", "TOTAL I (A+B+C+D+E", "TOTAL II (F+G+H+I)", "TOTAL III"):
         assert L["TOTAL"].search(compact(label)), label
     assert not L["TOTAL"].search(compact("TOTAL DES CAPITAUX PROPRES (A)"))
+
+
+def _passif(glisse):
+    """Passif minimal, pas de ligne 12 pt. Bloc F : « Fournisseurs » vide, « Clients créditeurs »
+    100 / 50, « Personnel » 200 / 100. glisse : montants imprimés 2,5 pt au-dessus du libellé
+    suivant (Jet Contractors), donc rattachés à la ligne d'avant ; la somme du bloc reste juste."""
+    def lab(texte, top):
+        return _row(" ".join(f"{m}@{50 + 40 * k}-{85 + 40 * k}" for k, m in enumerate(texte.split())), top)
+
+    def mt(n, n1, top):
+        return _row(f"{n}@300-340 {n1}@360-400", top)
+
+    def ligne(texte, top, n=None, n1=None):
+        return [lab(texte, top) + (mt(n, n1, top) if n else [])]
+
+    rows = ligne("Capital social", 100, "1000,00", "900,00") + ligne("TOTAL I", 112, "1000,00", "900,00")
+    rows += ligne("Dettes du passif circulant (F)", 124, "300,00", "150,00")
+    if glisse:
+        rows += ligne("Fournisseurs et comptes rattachés", 136) + [mt("100,00", "50,00", 145.5)]
+        rows += ligne("Clients créditeurs", 148) + [mt("200,00", "100,00", 157.5)]
+        rows += ligne("Personnel", 160)
+    else:
+        rows += ligne("Fournisseurs et comptes rattachés", 136)
+        rows += ligne("Clients créditeurs", 148, "100,00", "50,00") + ligne("Personnel", 160, "200,00", "100,00")
+    rows += ligne("TOTAL II", 172, "300,00", "150,00") + ligne("Crédits de trésorerie", 184, "50,00", "25,00")
+    rows += ligne("TOTAL III", 196, "50,00", "25,00") + ligne("TOTAL GENERAL", 208, "1350,00", "1075,00")
+    return rows
+
+
+def test_bloc_glisse_d_une_ligne_ne_retient_rien():
+    from mizan.chiffres_cles import DECALEES, RETENU, Ancres, extraire, pages_decalees, zone_bilan
+    for glisse in (False, True):
+        rows = _passif(glisse)
+        z = zone_bilan(rows, 1, 1350.0, 1075.0, False)
+        assert bool(pages_decalees(z.lignes)) == glisse
+        res = {c.code: c for c in extraire(lambda p: rows, Ancres(passif=(1, 1350.0, 1075.0)))}
+        frn, trp = res["FRN"], res["TRP"]
+        assert trp.n.statut == RETENU and trp.n.force == "forte"  # la force « forte » reste
+        if glisse:
+            # La somme du bloc tient (300 = 100 + 200) avec 100 rattaché à « Fournisseurs ».
+            assert frn.n.valeur == 100.0 and frn.n.statut != RETENU and frn.n.raison.startswith(DECALEES)
+            assert frn.n1.statut != RETENU
+        else:
+            assert frn.n.statut == RETENU and frn.n.vide
+
+
+def test_mot_vertical_ignore():
+    # Lesieur 2025 p. 70 : une lettre du titre de marge « FINANCEMENT PERMANENT », écrit
+    # verticalement, est sur la ligne des capitaux propres assimilés. Repéré par
+    # l'orientation de ses caractères (positions._words), il ne colle plus au libellé.
+    row = _row("TNEMECNANIF@657.0-665.0 Capitaux@669.0-702.8 propres@705.0-734.8 assimilés@737.0-773.0 "
+               "(B)@775.2-786.3 33@1009.0-1017.9 069@1020.1-1033.5 490,34@1035.7-1060.2 53@1079.9-1088.8 "
+               "381@1091.0-1104.3 872,58@1106.6-1131.0", top=361.4)
+    row[0]["vertical"] = True
+    (lab, num), = segments(row)
+    assert compact(" ".join(w["text"] for w in lab)) == "capitauxpropresassimiles(b)"
+    assert L["B"].search(compact(" ".join(w["text"] for w in lab)))
+    ln, = _lignes([row], 70, 600, 1200)
+    assert ln.cle == "capitauxpropresassimiles(b)"
+    assert [m.value for m in ln.montants] == [33069490.34, 53381872.58]
+
+
+def test_orientation_par_la_matrice_des_caracteres():
+    from mizan.positions import _words
+
+    class Page:
+        def extract_words(self, return_chars=False):
+            droit = {"matrix": (1, 0, 0, 1, 0, 0)}
+            tourne = {"matrix": (0, 8, -8, 0, 0, 0)}  # Lesieur p. 70
+            return [{"text": "Capitaux", "chars": [droit] * 8, "upright": False},  # Stokvis p. 13
+                    {"text": "TNEMECNANIF", "chars": [tourne] * 11, "upright": False}]
+    assert [w["vertical"] for w in _words(Page())] == [False, True]
+
+
+def _passif_sans_libelle(n1_sur_libelle):
+    """Bloc F : montant des fournisseurs (100 / 50) imprimé au-dessus de son libellé, sur une
+    ligne sans libellé (SBM, comptes d'associés) ; « Autres créanciers » 200 / 100."""
+    def lab(texte, top):
+        return _row(" ".join(f"{m}@{50 + 40 * k}-{85 + 40 * k}" for k, m in enumerate(texte.split())), top)
+
+    def ligne(texte, top, n=None, n1=None):
+        r = lab(texte, top)
+        if n:
+            r += _row(f"{n}@300-340", top)
+        if n1:
+            r += _row(f"{n1}@360-400", top)
+        return [r]
+
+    rows = ligne("Capital social", 100, "1000,00", "900,00") + ligne("TOTAL I", 112, "1000,00", "900,00")
+    rows += ligne("Dettes du passif circulant (F)", 124, "300,00", "150,00")
+    if n1_sur_libelle:  # seul le montant N est au-dessus du libellé
+        rows += [_row("100,00@300-340", 133)] + ligne("Fournisseurs et comptes rattachés", 140, None, "50,00")
+    else:
+        rows += [_row("100,00@300-340 50,00@360-400", 133)] + ligne("Fournisseurs et comptes rattachés", 140)
+    rows += ligne("Autres créanciers", 152, "200,00", "100,00")
+    rows += ligne("TOTAL II", 164, "300,00", "150,00") + ligne("Crédits de trésorerie", 176, "50,00", "25,00")
+    rows += ligne("TOTAL III", 188, "50,00", "25,00") + ligne("TOTAL GENERAL", 200, "1350,00", "1075,00")
+    return rows
+
+
+def test_cellule_vide_d_un_bloc_avec_montant_sans_libelle():
+    from mizan.chiffres_cles import RETENU, SANS_LIBELLE, Ancres, extraire
+    rows = _passif_sans_libelle(False)
+    frn = {c.code: c for c in extraire(lambda p: rows, Ancres(passif=(1, 1350.0, 1075.0)))}["FRN"]
+    for c in (frn.n, frn.n1):  # la somme tient (300 = 100 + 200), la cellule des fournisseurs est vide
+        assert c.vide and c.statut != RETENU and c.raison.startswith(SANS_LIBELLE)
+    # Séparément par colonne : en N-1, le montant est sur la ligne des fournisseurs.
+    rows = _passif_sans_libelle(True)
+    frn = {c.code: c for c in extraire(lambda p: rows, Ancres(passif=(1, 1350.0, 1075.0)))}["FRN"]
+    assert frn.n.statut != RETENU and frn.n.raison.startswith(SANS_LIBELLE)
+    assert frn.n1.statut == RETENU and frn.n1.valeur == 50.0

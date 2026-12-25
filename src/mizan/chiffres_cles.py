@@ -147,6 +147,8 @@ class Ligne:
     x0: float = 0.0  # étendue horizontale des mots de la ligne
     x1: float = 0.0
     xs: dict[str, tuple[float, float]] = field(default_factory=dict)  # colonne -> position du montant
+    y_libelle: float | None = None  # milieu vertical des mots du libellé
+    y_montants: float | None = None  # milieu vertical des mots des montants
 
     @property
     def texte(self) -> str:
@@ -258,6 +260,11 @@ def montants(zone: list[dict], regles: set[str]) -> list[Montant] | None:
     return [Montant(a.value, a.x0, a.x1, a.centimes) for a in amounts]
 
 
+def horizontaux(row: list[dict]) -> list[dict]:
+    """Mots de la ligne sans les mots écrits verticalement (titres de marge, voir positions._words)."""
+    return [w for w in row if not w.get("vertical")]
+
+
 def segments(row: list[dict]) -> list[tuple[list[dict], list[dict]]]:
     """Découpe une ligne de la page en (mots du libellé, mots des montants), de gauche à droite.
 
@@ -270,7 +277,7 @@ def segments(row: list[dict]) -> list[tuple[list[dict], list[dict]]]:
     out: list[tuple[list[dict], list[dict]]] = []
     lab: list[dict] = []
     num: list[dict] = []
-    for w in row:
+    for w in horizontaux(row):
         if _LETTRE.search(w["text"]):
             if any(re.search(r"\d", x["text"]) for x in num):
                 out.append((lab, num))
@@ -286,11 +293,17 @@ def segments(row: list[dict]) -> list[tuple[list[dict], list[dict]]]:
     return out
 
 
+def _milieu(words: list[dict]) -> float | None:
+    """Milieu vertical médian d'un groupe de mots."""
+    ys = sorted((w["top"] + w.get("bottom", w["top"] + 8)) / 2 for w in words)
+    return ys[len(ys) // 2] if ys else None
+
+
 def _lignes(rows: list[list[dict]], page: int, left: float, right: float) -> list[Ligne]:
     """Lignes de la zone [left, right] de la page, libellé et montants."""
     out: list[Ligne] = []
     for row in rows:
-        ws = [w for w in row if left <= (w["x0"] + w["x1"]) / 2 <= right]
+        ws = [w for w in horizontaux(row) if left <= (w["x0"] + w["x1"]) / 2 <= right]
         if not ws:
             continue
         regles: set[str] = set()
@@ -300,13 +313,14 @@ def _lignes(rows: list[list[dict]], page: int, left: float, right: float) -> lis
         label = " ".join(w["text"] for w in lab)
         ligne = Ligne(page, label, compact(label), montants(zone, regles),
                       min(w["top"] for w in ws), max(w.get("bottom", w["top"] + 8) for w in ws), regles,
-                      x0=min(w["x0"] for w in ws), x1=max(w["x1"] for w in ws))
+                      x0=min(w["x0"] for w in ws), x1=max(w["x1"] for w in ws),
+                      y_libelle=_milieu(lab), y_montants=_milieu(zone))
         prev = out[-1] if out else None
         # Libellé imprimé seul, montants sur la ligne suivante sans libellé
         # (LafargeHolcim, Stokvis, Maroc Telecom).
         if (prev is not None and not ligne.cle and ligne.montants and prev.montants == []
                 and prev.cle and ligne.top - prev.bottom < (prev.bottom - prev.top)):
-            prev.montants, prev.bottom = ligne.montants, ligne.bottom
+            prev.montants, prev.bottom, prev.y_montants = ligne.montants, ligne.bottom, ligne.y_montants
             prev.x0, prev.x1 = min(prev.x0, ligne.x0), max(prev.x1, ligne.x1)
             prev.regles |= ligne.regles | {REGLE_LIBELLE_DESSUS}
             continue
@@ -592,6 +606,7 @@ class Calcul:
     termes: list[str]  # codes concernés (confirmés ensemble si le calcul tient)
     ecart: float
     tolerance: float
+    sans_libelle: bool = False  # somme de bloc avec un montant sur une ligne sans libellé
 
     @property
     def tient(self) -> bool:
@@ -607,19 +622,27 @@ def _val(lignes, pos, code, col):
     return True, 0.0 if v is None else v
 
 
-def _somme_bloc(lignes, i, j, col, exclure=None) -> tuple[float, int] | None:
-    """Somme des lignes de détail strictement entre i et j (libellé et montants), ou None."""
+def _somme_bloc(lignes, i, j, col, exclure=None) -> tuple[float, int, bool] | None:
+    """(somme, nombre de lignes, montant sans libellé) des lignes strictement entre i et j, ou None.
+
+    Tous les montants entre les deux rubriques comptent, même sur une ligne sans libellé :
+    chez SBM p. 67, une lettre du titre vertical ouvre la ligne des mots, les montants des
+    « Comptes d'associés » la rejoignent et leur libellé, 3,1 pt plus bas que la lettre,
+    en ouvre une autre. Le troisième terme dit si une telle ligne porte un montant dans
+    cette colonne (voir SANS_LIBELLE dans extraire).
+    """
     if i is None or j is None or j <= i + 1:
         return None
-    s, n = 0.0, 0
+    s, n, sans = 0.0, 0, False
     for ln in lignes[i + 1:j]:
         if ln.montants is None:
             return None
-        if not ln.cle or not ln.montants or (exclure and exclure.search(ln.cle)):
+        if not ln.montants or (exclure and ln.cle and exclure.search(ln.cle)):
             continue
         s += ln.cols.get(col) or 0.0
         n += 1
-    return (s, n) if n else None
+        sans = sans or (not ln.cle and ln.cols.get(col) is not None)
+    return (s, n, sans) if n else None
 
 
 def calculs(z: dict[str, Zone], pos: dict[str, dict], col: str) -> list[Calcul]:
@@ -675,7 +698,7 @@ def calculs(z: dict[str, Zone], pos: dict[str, dict], col: str) -> list[Calcul]:
         termes = [code] + [a for a in aussi if pos[etat].get(a) is not None
                            and (i < pos[etat][a] < j)]
         out.append(Calcul(f"{texte} = somme de ses {s[1]} lignes", LIGNES, termes,
-                          round(v - s[0], 2), unite * s[1]))
+                          round(v - s[0], 2), unite * s[1], sans_libelle=s[2]))
 
     if "actif" in z:
         p = pos["actif"]
@@ -788,6 +811,42 @@ class Ancres:
 
 
 HORS_ZONE = "ligne hors de la zone du résultat net du CPC"
+DECALEES = "lignes décalées"
+SANS_LIBELLE = "montant sans libellé dans le bloc"
+
+
+def pages_decalees(lignes: list[Ligne]) -> dict[int, str]:
+    """Pages où un bloc de montants a glissé d'une ligne, avec la mesure.
+
+    Sur chaque page, la hauteur de ligne est le pas médian entre deux lignes de montants
+    consécutives ; l'écart d'une ligne est la distance verticale entre le milieu de ses
+    montants et celui de son libellé. La page est décalée si au moins deux lignes
+    consécutives s'écartent de plus d'une demi-hauteur de ligne. Une ligne isolée ne
+    suffit pas : un libellé imprimé sur deux lignes porte ses montants entre les deux
+    (Microdata p. 46, LabelVie p. 68, Stokvis p. 13). Une somme de bloc ne voit pas ce
+    glissement si la première ligne du bloc est vide (Jet Contractors 2024 et 2025).
+    """
+    out: dict[int, str] = {}
+    for page in sorted({ln.page for ln in lignes}):
+        ls = [ln for ln in lignes if ln.page == page and ln.montants and ln.y_montants is not None]
+        ys = sorted(ln.y_montants for ln in ls)
+        pas = sorted(b - a for a, b in zip(ys, ys[1:]) if b - a > 1)
+        if not pas:
+            continue
+        demi = pas[len(pas) // 2] / 2
+        ecarts = [abs(ln.y_montants - ln.y_libelle) for ln in ls if ln.cle and ln.y_libelle is not None]
+        suite, bloc, grands = 0, 0, []
+        for e in ecarts:
+            suite = suite + 1 if e > demi else 0
+            bloc = max(bloc, suite)
+            if e > demi:
+                grands.append(e)
+        if bloc >= 2:
+            grands.sort()
+            out[page] = (f"page {page} : {len(grands)} lignes à {_fmt(grands[len(grands) // 2]).rstrip('0').rstrip(',')}"
+                         f" pt de leur libellé (médiane), demi-hauteur de ligne "
+                         f"{_fmt(demi).rstrip('0').rstrip(',')} pt")
+    return out
 
 
 def _zone_de(ligne: Ligne, zone: Zone) -> str:
@@ -825,6 +884,7 @@ def extraire(rows_of, ancres: Ancres) -> list[ChiffreCle]:
            "actif": reperer_actif(zones["actif"].lignes) if "actif" in zones else {},
            "passif": reperer_passif(zones["passif"].lignes) if "passif" in zones else {}}
     par_col = {col: calculs(zones, pos, col) for col in ("N", "N-1")}
+    decalees = {etat: pages_decalees(z.lignes) for etat, z in zones.items()}
 
     out = []
     for code in CIBLES:
@@ -860,6 +920,18 @@ def extraire(rows_of, ancres: Ancres) -> list[ChiffreCle]:
                 # Contrôle automatique : une valeur du CPC ne vient que de la zone du résultat net.
                 cc.statut = NON_CONFIRME
                 cc.raison = HORS_ZONE
+            elif tenus and cc.vide and any(k.sans_libelle for k in tenus):
+                # Sécurité : la cellule vide peut être celle dont le montant est imprimé sur
+                # une ligne sans libellé du même bloc ; la somme tient quand même.
+                cc.statut = NON_CONFIRME
+                cc.raison = (f"{SANS_LIBELLE} ; calcul qui tenait : "
+                             + "; ".join(f"{k.texte} : écart {_fmt(k.ecart)}" for k in tenus))
+            elif tenus and _force(tenus) != FORTE and ligne.page in decalees[etat]:
+                # Sécurité : sur une page aux lignes décalées, un seul calcul peut tenir avec
+                # des montants rattachés à la ligne voisine. Seule la force « forte » reste.
+                cc.statut = NON_CONFIRME
+                cc.raison = (f"{DECALEES} ({decalees[etat][ligne.page]}) ; calcul qui tenait : "
+                             + "; ".join(f"{k.texte} : écart {_fmt(k.ecart)}" for k in tenus))
             elif tenus:
                 cc.statut = RETENU
                 cc.calcul = "; ".join(f"{k.texte} : écart {_fmt(k.ecart)}" for k in tenus)

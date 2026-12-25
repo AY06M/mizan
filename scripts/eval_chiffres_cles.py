@@ -14,6 +14,9 @@ Une cellule vide est juste si elle est rendue vide. Comparaison dans l'unité de
 au centime.
 Sur les autres rapports avec texte du dev : part des chiffres confirmés, par chiffre, et
 ordres de grandeur douteux.
+Continuité : quand deux rapports consécutifs d'une société sont présents, N-1 du plus
+récent face à N du précédent, en dirhams. Affichage seulement : l'écart ne sert jamais à
+retenir une valeur (une société peut reclasser ses comptes).
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from mizan.chiffres_cles import CIBLES, NON_CONFIRME, RETENU, extraire_pdf  # noqa: E402
+from mizan.chiffres_cles import CIBLES, DECALEES, NON_CONFIRME, RETENU, extraire_pdf  # noqa: E402
 from mizan.pipeline import identify  # noqa: E402
 
 VERITE = ROOT / "eval" / "verite_terrain_chiffres.csv"
@@ -62,6 +65,38 @@ def douteux(code: str, v: float | None, total: float | None) -> str:
     return ""
 
 
+def _montre(statut: str, v: float | None, vide: bool) -> str:
+    if statut not in (RETENU, NON_CONFIRME):
+        return statut
+    lu = "vide" if vide else f"{v:,.2f}".replace(",", " ").replace(".", ",")
+    return f"{lu} ({'retenu' if statut == RETENU else 'non confirmé'})"
+
+
+def continuite(lus: dict) -> list[tuple]:
+    """(société, année, chiffre, N-1 du rapport de l'année, N du rapport précédent, écart, verdict).
+
+    lus[(société, année, chiffre, exercice)] = (statut, valeur en dirhams, vide).
+    """
+    out = []
+    rapports = {(s, a) for s, a, _, _ in lus}
+    for s, a in sorted(rapports):
+        if (s, a - 1) not in rapports:
+            continue
+        for code in CIBLES:
+            st1, v1, vide1 = lus.get((s, a, code, "N-1"), ("absent", None, False))
+            st0, v0, vide0 = lus.get((s, a - 1, code, "N"), ("absent", None, False))
+            lu1, lu0 = st1 in (RETENU, NON_CONFIRME), st0 in (RETENU, NON_CONFIRME)
+            if not (lu1 and lu0):
+                verdict, ecart = "non comparable", None
+            else:
+                x1 = 0.0 if vide1 else v1
+                x0 = 0.0 if vide0 else v0
+                ecart = round(x1 - x0, 2)
+                verdict = "égal" if abs(ecart) < 0.005 and vide1 == vide0 else "écart"
+            out.append((s, a, code, _montre(st1, v1, vide1), _montre(st0, v0, vide0), ecart, verdict))
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("resultats")
@@ -78,6 +113,7 @@ def main() -> int:
     echecs = []
     autres = defaultdict(Counter)
     douteuses = []
+    lus = {}
     for res in resultats:
         pdf = ROOT / "data" / "raw" / res["file"]
         if not pdf.is_file():
@@ -91,6 +127,7 @@ def main() -> int:
                 g = gt.get((societe, annee, c.code, col))
                 k = classe(cc, g["valeur"]) if g else ""
                 v_dh = None if cc.valeur is None else cc.valeur * c.facteur
+                lus[(societe, annee, c.code, col)] = (cc.statut, v_dh, cc.vide)
                 lignes_csv.append(dict(
                     societe=societe, annee=annee, chiffre=c.code, exercice=col, page=c.page or "",
                     valeur="" if cc.valeur is None else f"{cc.valeur:.2f}",
@@ -134,6 +171,15 @@ def main() -> int:
               f"absents {cnt['absent']:2d}")
     hors = [r for r in lignes_csv if r["statut"] == RETENU and r["chiffre"] in CPC and not r["zone"]]
     print(f"\nContrôle : valeurs du CPC retenues hors de la zone du résultat net : {len(hors)}")
+    dec = [r for r in lignes_csv if r["raison"].startswith(DECALEES)]
+    print(f"Sécurité : valeurs devenues « lu, non confirmé : {DECALEES} » : {len(dec)}, "
+          f"dans {len({r['fichier'] for r in dec})} rapports")
+    for r in dec:
+        print(f"  {r['societe']} {r['annee']} {r['chiffre']} {r['exercice']} : {r['valeur']}")
+    print("\nContinuité (N-1 du rapport de l'année = N du rapport précédent ; affichage seulement) :")
+    for s_, a, code, lu1, lu0, ecart, verdict in continuite(lus):
+        e = "" if ecart is None else f" ; écart {ecart:,.2f}".replace(",", " ").replace(".", ",")
+        print(f"  {s_} {a} {code:4s} {verdict:14s} N-1 {lu1} ; N {a - 1} {lu0}{e}")
     print("\nOrdres de grandeur douteux :")
     for d in douteuses:
         print("  " + " ; ".join(map(str, d)))

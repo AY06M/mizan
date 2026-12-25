@@ -84,6 +84,22 @@ def _rows(words: list[dict], tolerance: float = 3.0) -> list[list[dict]]:
     return [sorted(r, key=lambda w: w["x0"]) for r in rows]
 
 
+def _words(page) -> list[dict]:
+    """Mots pdfplumber, chacun marqué « vertical » si ses caractères sont tournés.
+
+    L'orientation vient de la matrice de chaque caractère (|b| > |a| : rotation d'un
+    quart de tour), pas du drapeau « upright » de pdfplumber, faux sur certaines pages
+    horizontales (Stokvis p. 13). Les titres de marge écrits verticalement
+    (« FINANCEMENT PERMANENT », Lesieur p. 70, Marsa p. 136) sont ainsi reconnus.
+    """
+    words = page.extract_words(return_chars=True)
+    for w in words:
+        chars = w.pop("chars", [])
+        tournes = sum(1 for c in chars if abs(c["matrix"][1]) > abs(c["matrix"][0]))
+        w["vertical"] = bool(chars) and tournes * 2 > len(chars)
+    return words
+
+
 def dash_kinds(zone: list[dict], rules: set[str] | None = None) -> list[bool] | str:
     """Pour chaque tiret isolé suivi d'un nombre : True s'il est le signe de ce nombre.
 
@@ -258,7 +274,7 @@ class PositionReader:
 
     def rows(self, page: int) -> list[list[dict]]:
         if page not in self._rows:
-            self._rows[page] = self._read(page, lambda pg: _rows(pg.extract_words()))
+            self._rows[page] = self._read(page, lambda pg: _rows(_words(pg)))
         return self._rows[page]
 
     def layout(self, page: int) -> str:

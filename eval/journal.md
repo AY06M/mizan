@@ -1697,3 +1697,17 @@ Vérité terrain, écart trouvé après la vérification de l'auteur (2026-12-24
 Corrections choisies par l'auteur après la première mesure, appliquées une par une : sécurité de l'ancre du CPC (152 → 152, plus aucune valeur de l'ESG chez Jet Contractors 2024 et SBM 2025), formule qui ne coupe plus un libellé (212), lettre de rubrique sans parenthèses (216), parenthèse fermante hors du libellé (222). Deuxième mesure : 222 retenues exactes, 0 fausse, 2 absentes (LafargeHolcim CA, tiret proche, limite). Non-régression : dev complet, CSV principal, sortie et JSON identiques hors chiffres clés.
 
 Décision, critère appliqué tel qu'écrit : a) rempli, b) rempli (222 ≥ 180), c) rempli. F2 validée. Score de développement, vérité terrain non indépendante de la couche texte ; la généralisation se mesurera sur le jeu scellé. Limites et causes relevées sur les autres rapports : `docs/chiffres_cles.md`, section 4.
+
+## F2-b : texte vertical, lignes décalées, continuité (2026-12-25, avant le test v0.8)
+
+Dev uniquement, rien sur data/test/. Attendu fixé par l'auteur : 0 fausse retenue et au moins 222 exactes sur 224.
+
+1. Texte vertical : mots aux caractères tournés d'un quart de tour (matrice des caractères) ignorés en formant les lignes. Gain : Lesieur capitaux propres N et N-1, Marsa fournisseurs N et N-1 ; 224 valeurs inchangées (222 / 0 / 2). Une somme de bloc compte désormais une ligne de montants sans libellé (SBM, comptes d'associés).
+2. Lignes décalées : page signalée si au moins deux lignes consécutives ont leurs montants à plus d'une demi-hauteur de ligne de leur libellé ; ses valeurs de force faible ou moyenne deviennent « lu, non confirmé : lignes décalées ». Pages touchées : Jet Contractors 2024 p. 39 et 2025 p. 51 ; 10 valeurs, toutes justes sur l'image. Les 24 valeurs retenues auparavant chez Jet Contractors ont été vérifiées sur l'image : aucune sur la mauvaise ligne. Lecture décalée non corrigée : limite.
+3. Continuité (affichage seulement) : CTM 2025/2024, 13 chiffres égaux, TRP non comparable ; Jet Contractors 2025/2024, 6 chiffres du CPC égaux, CA en écart (lecture décalée de 2024, non confirmée).
+
+4. Sécurité ajoutée à la demande de l'auteur : dans un bloc qui contient une ligne de montants sans libellé, une cellule vide confirmée par la somme du bloc devient « lu, non confirmé : montant sans libellé dans le bloc » (N et N-1 séparément). Seul bloc concerné du dev : SBM 2025 passif p. 67, bloc F ; la ligne sans libellé vient du regroupement des mots (une lettre verticale ouvre la ligne, le libellé « Comptes d'associés » est 0,3 pt sous ses montants), pas de l'impression. Fournisseurs retenus vérifiés sur l'image, justes ; aucune valeur touchée.
+
+Mesure (`eval/f2_mesure3.csv`) : 222 retenues exactes, 0 fausse, 0 non confirmée, 2 absentes (LafargeHolcim CA, limite inchangée). Autres rapports ancrés : 210/294 confirmés (216 après F2, + 4 texte vertical, − 10 lignes décalées).
+
+Non-régression : dev complet relancé, CSV principal et JSON identiques à la référence d'avant F2 hors chiffres clés, sortie identique hors noms de fichiers. 197 tests réussis. Conditions de l'auteur remplies (0 fausse, 222 ≥ 222, 0 écart, tests réussis) : commit autorisé.
