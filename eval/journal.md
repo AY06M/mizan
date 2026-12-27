@@ -1747,3 +1747,18 @@ f) La vérification des extraits n'a fait passer aucun rapport en dev : rempli.
 Critère v0.8 rempli. Limite notée, sans correction ni analyse : ancre du CPC refusée chez AFG, MOX, Sonasid, TGCC et Total (70 valeurs) ; ces rapports restent en test. Réserve : la plupart des rapports du test avaient été gardés parce qu'ils réussissaient les contrôles. Version 0.8.0.
 
 Note (2026-12-27), correction de documentation : « la lecture par l'image n'a réussi que sur 1 vrai scan sur 5 dans les tests » comptait Addoha, dont les états ont du texte. Le compte juste est 1 vrai scan sur 4 (Stroc ; Promopharm, AFI et Involys non vérifiables). Cartier Saada (test v0.8) a été lu par le texte (colonne methode de `eval/test_v0.8.csv` : pypdfium2), il ne compte pas. README et `docs/evaluation.md` corrigés ; les entrées précédentes du journal restent inchangées.
+
+## Critère de l'étape F3 : ratios et variations (dev seulement)
+
+Écrit et commité avant le code, avec la référence `scripts/reference_ratios.py` (calculée depuis `eval/verite_terrain_chiffres.csv`, sans importer mizan ; sortie `eval/f3_reference.csv`). Indicateurs, pour N et N-1 : marge d'exploitation = III / CA ; marge nette = résultat net / CA (dans la référence : XI − XII) ; endettement = DF / CP ; trésorerie nette = TRA − TRP, en dirhams ; créances clients en jours de CA = CLI / CA × 360. Variation de N-1 à N des 14 chiffres clés. Règles : composant absent ou « lu, non confirmé » : non calculable, avec la raison ; dénominateur vide, nul ou négatif : non calculable ; cellule vide ailleurs : zéro, avec la mention ; variation relative seulement si N et N-1 sont strictement positifs, sinon en montant ; chiffres de deux états seulement si le contrôle qui les relie est OK ; force = la plus faible des composants ; aucun seuil, aucun jugement. Sortie : option --ratios, désactivée par défaut. Unités comparées : fraction (marges, endettement, variations relatives), jours, dirhams. Fractions de la référence écrites avec 8 décimales ; chaque variation porte aussi son montant en dirhams. L'arrondi au millier de Maroc Telecom pèse environ 0,00000005 de son CA, bien en dessous de la tolérance.
+
+« F3 est validée si, sur les 8 rapports de la vérité terrain :
+a) 0 indicateur et 0 variation faux face à la référence commitée avant le code : écart maximal de 0,00001 pour les fractions (0,001 point), 0,001 jour pour les créances et 0,01 DH pour les montants, sur les valeurs non arrondies ;
+b) 74 indicateurs sur 80 et 111 variations sur 112 sont rendus : seul le CA de LafargeHolcim, non lu, manque ;
+c) l'auteur recalcule à la main 10 indicateurs tirés au hasard (graine 20261227) à partir des PDF : une seule erreur, et F3 n'est pas validée ;
+d) sans --ratios, toutes les sorties du dev sont identiques.
+La couverture des autres rapports du dev est publiée sans seuil : elle découle de l'extraction, déjà testée. »
+
+Référence : 80/80 indicateurs et 112/112 variations calculables depuis la vérité terrain (le CA de LafargeHolcim y figure ; c'est l'extraction qui ne le lit pas). Mentions « cellule vide, compte pour zéro » : Cimar DF N-1 (endettement N-1, variation DF), Microdata DF N et N-1 (endettement N et N-1, variation DF à 0 DH).
+
+Totaux de contrôle, calculés à part par l'auteur depuis la même vérité terrain et comparés à la somme des 8 rapports de la référence, valeurs non arrondies (sans sens comptable) : marge d'exploitation N −1,008012, N-1 −0,932696 ; marge nette 2,289165, −0,915695 ; endettement 4,807651, 3,559001 ; créances 3 080,7638 j, 5 179,0208 j ; trésorerie nette −10 743 425 084,07 DH, −9 898 194 216,70 DH ; variations : 112 en montant, total 17 297 656 920,04 DH, dont 91 aussi en fraction, total 23,374593. Tous concordent.

@@ -2,7 +2,7 @@
 
 > *Mizan* (ميزان) signifie « balance » en arabe : celle du bilan, et celle de l'auditeur qui pèse les chiffres.
 
-Mizan est un outil en Python qui lit les rapports financiers annuels (PDF) des sociétés cotées à la Bourse de Casablanca et en extrait le total du bilan et le résultat net des comptes sociaux, au format CGNC, puis 14 chiffres clés (chiffre d'affaires, résultats intermédiaires du CPC, capitaux propres, dettes de financement, stocks, clients, fournisseurs, trésorerie), chacun retenu seulement si un calcul du modèle le confirme. Il vérifie ces chiffres par les égalités comptables (actif = passif, résultat net du bilan = résultat net du CPC, pour l'exercice et l'exercice précédent) et relit la page autrement quand elles ne tiennent pas. Chaque chiffre garde sa page et sa méthode de lecture, et quand Mizan ne peut pas vérifier, il l'écrit au lieu de deviner.
+Mizan est un outil en Python qui lit les rapports financiers annuels (PDF) des sociétés cotées à la Bourse de Casablanca et en extrait le total du bilan et le résultat net des comptes sociaux, au format CGNC, puis 14 chiffres clés (chiffre d'affaires, résultats intermédiaires du CPC, capitaux propres, dettes de financement, stocks, clients, fournisseurs, trésorerie), chacun retenu seulement si un calcul le confirme. Il vérifie ces chiffres par les égalités comptables (actif = passif, résultat net du bilan = résultat net du CPC, pour l'exercice et l'exercice précédent) et relit la page autrement quand elles ne tiennent pas. Chaque chiffre garde sa page et sa méthode de lecture, et quand Mizan ne peut pas vérifier, il l'écrit au lieu de deviner.
 
 **Version 0.8.0** (décembre 2026), projet personnel.
 

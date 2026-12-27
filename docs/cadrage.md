@@ -75,7 +75,8 @@ Prévus : immobilisations nettes ; chiffres clés des pages lues par l'image.
 
 ## Prévu : analyse
 
-- **Ratios :** marge nette, marge d'exploitation, endettement (dettes de financement / capitaux propres), délai de paiement des clients, délai de paiement des fournisseurs.
+- **Ratios (étape F3, en cours) :** marge d'exploitation, marge nette, endettement (dettes de financement / capitaux propres), trésorerie nette, créances clients en jours de CA (pas un « délai de paiement » : les créances sont en général TTC et nettes de provisions, le CA est hors taxes), et variation de N-1 à N des 14 chiffres clés.
+- **Étape suivante : délai fournisseurs.** Il faut d'abord extraire les achats (achats revendus de marchandises, achats consommés de matières et fournitures) : les dettes fournisseurs se rapportent aux achats, pas au chiffre d'affaires.
 - **Variations atypiques :** règles simples (par exemple, des créances clients qui augmentent bien plus vite que le chiffre d'affaires), puis Isolation Forest sur l'ensemble des sociétés.
 - **ESG :** vérifier dans le rapport ESG la part de femmes au conseil d'administration, par rapport au [quota de 30 % fixé par la loi sur les SA](https://fnh.ma/article/actualite-financiere-maroc/pratiques-esg).
 - **Note pour l'auditeur**, avec renvoi aux pages, et validation humaine.
@@ -99,6 +100,7 @@ Existante :
 - **Lecture des PDF :** pypdfium2 (texte et rendu des pages), pdfplumber (positions des mots).
 - **Repérage des pages :** classifieur TF-IDF et régression logistique (scikit-learn), modèle versionné dans `models/` et vérifié par son empreinte SHA-256 ; règles en option.
 - **Lecture par l'image (option `[ocr]`) :** docTR 1.2.0 sur CPU (torch).
+- **Second lecteur d'images (option `--second-lecteur qwen`, expérimental, v0.7) :** Qwen3-VL 8B en local, via Ollama (les données ne sortent pas de la machine).
 - **Sorties :** terminal, CSV, JSON.
 
 ```
@@ -121,14 +123,16 @@ mizan/
 │   ├── units.py           # unité des états (dirhams, milliers, millions)
 │   ├── positions.py       # relecture des montants d'après la position des mots
 │   ├── ocr.py             # lecture par l'image (docTR), cache disque
+│   ├── second_lecteur.py  # second lecteur d'images (Qwen3-VL via Ollama, option)
 │   ├── checks.py          # contrôles comptables, confirmation des chiffres OCR
+│   ├── chiffres_cles.py   # 14 chiffres clés, confirmés par un calcul (option --chiffres-cles)
 │   ├── pipeline.py        # analyse d'un rapport, relectures
 │   └── cli.py             # ligne de commande « mizan »
 ├── tests/                 # tests automatiques (pytest)
 └── pyproject.toml
 ```
 
-Prévue, non utilisée à ce jour : LLM local avec Ollama (les données ne sortent pas de la machine), Pydantic, DuckDB, API FastAPI, Docker, démo Streamlit.
+Prévue, non utilisée à ce jour : LLM local pour l'extraction (approche B de la comparaison), Pydantic, DuckDB, API FastAPI, Docker, démo Streamlit.
 
 ## Feuille de route détaillée
 
