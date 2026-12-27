@@ -2,9 +2,9 @@
 
 > *Mizan* (ميزان) signifie « balance » en arabe : celle du bilan, et celle de l'auditeur qui pèse les chiffres.
 
-Mizan est un outil en Python qui lit les rapports financiers annuels (PDF) des sociétés cotées à la Bourse de Casablanca et en extrait le total du bilan et le résultat net des comptes sociaux, au format CGNC. Il vérifie ces chiffres par les égalités comptables (actif = passif, résultat net du bilan = résultat net du CPC, pour l'exercice et l'exercice précédent) et relit la page autrement quand elles ne tiennent pas. Chaque chiffre garde sa page et sa méthode de lecture, et quand Mizan ne peut pas vérifier, il l'écrit au lieu de deviner.
+Mizan est un outil en Python qui lit les rapports financiers annuels (PDF) des sociétés cotées à la Bourse de Casablanca et en extrait le total du bilan et le résultat net des comptes sociaux, au format CGNC, puis 14 chiffres clés (chiffre d'affaires, résultats intermédiaires du CPC, capitaux propres, dettes de financement, stocks, clients, fournisseurs, trésorerie), chacun retenu seulement si un calcul du modèle le confirme. Il vérifie ces chiffres par les égalités comptables (actif = passif, résultat net du bilan = résultat net du CPC, pour l'exercice et l'exercice précédent) et relit la page autrement quand elles ne tiennent pas. Chaque chiffre garde sa page et sa méthode de lecture, et quand Mizan ne peut pas vérifier, il l'écrit au lieu de deviner.
 
-**Version 0.6.0** (décembre 2026), projet personnel.
+**Version 0.8.0** (décembre 2026), projet personnel.
 
 ## Exemple de sortie
 
@@ -30,26 +30,30 @@ ALM_RFA_2025.pdf  (56 p., bilan p. 25, méthode : pypdfium2 et ocr-doctr, unité
 
 Chez ALM, le résultat net du CPC, lu par l'image, est égal à celui du bilan, mais aucun calcul ne le confirme sur la page (résultat avant impôts − impôts). Mizan le montre « lu, non confirmé » et ne compte pas de OK. Le CSV et le JSON donnent les mêmes informations, avec la page, la ligne lue et la règle de chaque chiffre.
 
-## Résultats du test v0.7
+## Résultats du test v0.8
 
-Jeu de test scellé de 25 rapports, lancé une seule fois en mode par défaut (lecture par l'image avec docTR seul), avec un critère de décision commité avant le lancement.
+Jeu de test scellé de 28 rapports, lancé une seule fois en mode par défaut, avec un critère de décision commité avant le lancement. Le lancement s'est fait sur batterie, sans interruption.
 
 | Contrôle | OK | Non vérifiable | Échec |
 |---|---|---|---|
-| Actif = passif | 21/25 | 4 | 0 |
-| Résultat net bilan = CPC | 20/25 | 5 | 0 |
-| Actif N-1 = passif N-1 | 21/25 | 4 | 0 |
-| Résultat net N-1 | 20/25 | 5 | 0 |
-| Colonnes du CPC, (1) + (2) = (3) | 8/25 | 16 | 1 (Oulmès) |
+| Actif = passif | 25/28 | 3 | 0 |
+| Résultat net bilan = CPC | 24/28 | 4 | 0 |
+| Actif N-1 = passif N-1 | 25/28 | 3 | 0 |
+| Résultat net N-1 | 24/28 | 4 | 0 |
+| Colonnes du CPC, (1) + (2) = (3) | 9/28 | 18 | 1 (Oulmès) |
 
-**Rapports mesurés à leur premier passage dans le test**, toutes versions confondues : actif = passif **27/41**, résultat net bilan = CPC **24/41**. Ce total mélange plusieurs versions (v0.2 à v0.7), chaque lot étant mesuré avec la version de son arrivée ; le détail par lot est dans [docs/evaluation.md](docs/evaluation.md).
+**Chiffres clés** (option `--chiffres-cles`) : sur les rapports dont les deux contrôles principaux sont OK, **535/672 retenus (79,6 %)** ; sur les rapports neufs, **80/112 (71 %)**. 60 valeurs retenues tirées au hasard et vérifiées à l'œil sur l'image : **60/60 justes**. 0 erreur sur 60 n'exclut pas un taux d'erreur allant jusqu'à environ 5 % (borne à 95 %, règle des trois).
+
+**Rapports mesurés à leur premier passage dans le test**, toutes versions confondues : actif = passif **31/46**, résultat net bilan = CPC **28/46**. Ce total mélange plusieurs versions (v0.2 à v0.8), chaque lot étant mesuré avec la version de son arrivée ; le détail par lot est dans [docs/evaluation.md](docs/evaluation.md).
 
 Réserves :
-- **Le score v0.7 est flatté.** 22 des 25 rapports avaient déjà servi à un test précédent, et une partie a été gardée parce qu'elle réussissait déjà. Le total au premier passage ci-dessus est plus bas.
-- **La lecture par l'image n'a réussi que sur 1 vrai scan sur 5 dans les tests** (Stroc en v0.6, actif = passif seulement ; Promopharm, Addoha, AFI et Involys non vérifiables). Cinq scans ne suffisent pas à estimer un taux de réussite.
-- **Second lecteur Qwen :** il n'a donné aucun contrôle OK de plus sur les scans neufs. L'option reste expérimentale et désactivée par défaut.
+- **Le score est flatté.** 23 des 28 rapports avaient déjà servi à un test précédent, et la plupart des rapports du test avaient été gardés parce qu'ils réussissaient les contrôles. Le total au premier passage ci-dessus est plus bas.
+- **Rapports neufs :** 5, mais AL Darna 2025 est un rapport neuf d'une société déjà testée ; seules 4 sociétés sont vraiment nouvelles (Aradei Capital, Cartier Saada, RDS, Zellidja).
+- **Ancre du CPC refusée** chez AFG, MOX, Sonasid, TGCC et Total : leurs chiffres clés du CPC (70 valeurs) ne sont pas lus. Limite notée sans correction ; ces rapports restent en test.
+- **La lecture par l'image n'a réussi que sur 1 vrai scan sur 4 dans les tests** (Stroc en v0.6, actif = passif seulement ; Promopharm, AFI et Involys non vérifiables). Quatre scans ne suffisent pas à estimer un taux de réussite.
+- **Second lecteur Qwen :** il n'a donné aucun contrôle OK de plus sur les scans neufs (test v0.7). L'option reste expérimentale et désactivée par défaut.
 - **Aucun faux « OK » constaté**, mais c'est une vérification par l'unité, l'ordre de grandeur et le titre des pages, pas une preuve.
-- Non vérifiables : AFI, Involys, Lydec et OCP sur les deux contrôles principaux ; S2M sur le résultat net.
+- Non vérifiables : Cartier Saada, Lydec et OCP sur les deux contrôles principaux ; S2M sur le résultat net.
 
 L'historique complet, avec tous les résultats défavorables, est dans [docs/evaluation.md](docs/evaluation.md).
 
@@ -82,7 +86,10 @@ python -m venv .venv
 pip install -e ".[dev]"
 pytest
 mizan analyse data/raw --csv eval/resultats.csv --json eval/resultats.json
+mizan analyse data/raw --chiffres-cles eval/chiffres_cles.csv   # en plus : les 14 chiffres clés
 ```
+
+`--chiffres-cles fichier.csv` écrit une ligne par chiffre clé et par exercice : statut (retenu, lu non confirmé, absent), valeur en dirhams (ou « cellule vide »), force et calcul qui le confirme, ou raison, page et ligne lue.
 
 Les PDF ne sont pas redistribués. Ils se téléchargent depuis la [liste des états financiers des émetteurs](https://www.ammc.ma/fr/liste-etats-financiers-emetteurs) de l'AMMC et se placent dans `data/raw/`. `data/sources.csv` donne la société, l'année, le nom de fichier et le jeu de chaque rapport ; sa colonne `url_ammc` est vide, il n'y a pas de lien par rapport.
 
@@ -97,17 +104,17 @@ Sans cet extra, un rapport scanné reste « états scannés : lecture par l'imag
 
 ## Limites
 
-- Seuls le total du bilan et le résultat net sont extraits, et seuls les comptes sociaux au format CGNC sont traités. Les banques, assurances et sociétés de financement sont exclues.
-- Les jeux sont petits : 28 rapports de développement, 23 de test (à compléter avant le prochain test).
+- Seuls le total du bilan, le résultat net et 14 chiffres clés sont extraits, et seuls les comptes sociaux au format CGNC sont traités. Les chiffres clés ne sont lus que dans la couche texte, sur des états dont le total est confirmé. Les banques, assurances et sociétés de financement sont exclues.
+- Les jeux sont petits : 28 rapports de développement, 28 de test.
 - La lecture par l'image est lente (2 à 7 minutes par rapport scanné) et échoue sur les scans flous ou inclinés (HPS, Maghreb Steel).
-- La vérité terrain se limite à 84 valeurs : 72 de 7 rapports aux états scannés et 12 d'un rapport avec texte (Addoha). Elles ont été transcrites avec assistance IA, validées par des égalités comptables, puis toutes vérifiées à l'œil par l'auteur. Les autres rapports avec texte sont jugés par les seuls contrôles.
+- La vérité terrain se limite à 84 valeurs (72 de 7 rapports aux états scannés et 12 d'un rapport avec texte, Addoha) et 224 chiffres clés de 8 rapports avec texte. Les 84 valeurs ont été transcrites avec assistance IA et validées par des égalités comptables ; toutes les valeurs ont été vérifiées à l'œil par l'auteur. Les autres rapports avec texte sont jugés par les seuls contrôles.
 - Mizan est un outil d'aide à l'analyse. Ce n'est ni un avis d'audit ni un conseil en investissement.
 
 ## Prévu
 
 - Lecteurs d'images : E3 a comparé docTR, Granite-Docling et Qwen3-VL (docTR conservé) ; Qwen en second lecteur reste expérimental après le test v0.7. La lecture par l'image est gelée.
 - Comparer, sur les mêmes rapports, les règles seules, un LLM seul et le pipeline de Mizan.
-- Autres chiffres clés (chiffre d'affaires, capitaux propres, créances…) et contrôle des sous-totaux.
+- Contrôle des sous-totaux.
 - Ratios, variations atypiques, contrôle ESG du quota de femmes administratrices.
 - Publication d'un jeu de données ouvert.
 

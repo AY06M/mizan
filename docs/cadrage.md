@@ -1,6 +1,6 @@
 # Cadrage du projet
 
-Ce document reprend le cadrage de Mizan : le problème, ce qui existe déjà, l'angle choisi, les données, et ce qui est prévu. Ce qui est au présent existe dans le code (v0.6.0). Ce qui n'existe pas encore est dans les parties « Prévu ».
+Ce document reprend le cadrage de Mizan : le problème, ce qui existe déjà, l'angle choisi, les données, et ce qui est prévu. Ce qui est au présent existe dans le code (v0.8.0). Ce qui n'existe pas encore est dans les parties « Prévu ».
 
 ## Le problème
 
@@ -39,7 +39,7 @@ Les égalités comptables du CGNC servent de juge. Quand une extraction ne les r
 - **Source :** la [liste des états financiers des émetteurs](https://www.ammc.ma/fr/liste-etats-financiers-emetteurs) sur le site de l'AMMC. Ce sont des documents publics.
 - **Périmètre :** les **comptes sociaux** (format CGNC) de **sociétés non financières**. Les banques, assurances et sociétés de financement sont exclues, car leur plan comptable est différent.
 - **Les PDF ne sont pas redistribués** dans ce dépôt. Le fichier `data/sources.csv` donne, pour chaque rapport, la société, l'année, le nom du fichier, le type de comptes et le jeu (dev ou test). Sa colonne `url_ammc` est vide : les rapports se retrouvent à partir de la page de liste de l'AMMC.
-- **Jeux :** 26 rapports de développement (`data/raw/`) et 25 rapports de test (`data/test/`, scellé).
+- **Jeux :** 28 rapports de développement (`data/raw/`) et 28 rapports de test (`data/test/`, scellé).
 - **Échantillon initial (10 rapports) :** CTM 2024 et 2025, Jet Contractors 2024 et 2025, Cosumar 2025, Label'Vie 2025, LafargeHolcim Maroc 2025, Lesieur Cristal 2025, Marsa Maroc 2025, Sothema 2025.
 
 ## Les contrôles comptables
@@ -55,6 +55,7 @@ Existants :
 | Colonnes du CPC | Opérations de l'exercice + exercices précédents = total de l'exercice, sur la ligne du résultat net |
 | Continuité entre années | La colonne « exercice précédent » du rapport N égale les chiffres du rapport N-1 (total du bilan, résultat net) |
 | Confirmation des chiffres lus par OCR | Brut − amortissements = net sur la ligne du total de l'actif ; résultat avant impôts − impôts = résultat net au CPC |
+| Confirmation des chiffres clés | Égalités du modèle (III = I − II, TOTAL GÉNÉRAL = I + II + III…) et sommes de blocs ; un chiffre clé n'est retenu que si un calcul tient (voir [chiffres_cles.md](chiffres_cles.md)) |
 
 Prévus :
 - brut − amortissements = net pour chaque ligne de l'actif ;
@@ -66,9 +67,11 @@ Quand deux lectures d'un même chiffre sont possibles (texte rapide ou relecture
 
 Existants : total de l'actif, total du passif, résultat net du bilan, résultat net du CPC, pour l'exercice et l'exercice précédent ; colonnes (1), (2), (3) du résultat net au CPC.
 
-Prévus :
-- **Bilan :** immobilisations nettes, stocks, clients et comptes rattachés, trésorerie actif, capitaux propres, dettes de financement, fournisseurs et comptes rattachés.
-- **CPC :** chiffre d'affaires, résultat d'exploitation, résultat financier, résultat non courant, impôt sur les résultats.
+Chiffres clés (v0.8, option `--chiffres-cles`, rapports avec texte), pour l'exercice et l'exercice précédent :
+- **Bilan :** capitaux propres, dettes de financement, stocks, clients et comptes rattachés, fournisseurs et comptes rattachés, trésorerie actif, trésorerie passif.
+- **CPC :** chiffre d'affaires, résultat d'exploitation, résultat financier, résultat courant, résultat non courant, résultat avant impôts, impôts sur les résultats.
+
+Prévus : immobilisations nettes ; chiffres clés des pages lues par l'image.
 
 ## Prévu : analyse
 
@@ -134,9 +137,11 @@ Prévue, non utilisée à ce jour : LLM local avec Ollama (les données ne sorte
 - [x] v0.2 à v0.4 : jeu de test scellé, unités, contrôles N-1, relecture par positions, recherche d'ambiguïté
 - [x] v0.5 : classifieur de pages, mode par défaut
 - [x] v0.6 : lecture par l'image (docTR), confirmation des chiffres OCR par un calcul
-- [ ] E3 : comparaison de trois lecteurs d'images (docTR, Granite-Docling, Qwen3-VL)
+- [x] E3 : comparaison de trois lecteurs d'images (docTR, Granite-Docling, Qwen3-VL)
+- [x] v0.7 : second lecteur Qwen en option (expérimental)
 - [ ] Comparaison des approches (règles, LLM seul, Mizan) sur les mêmes rapports
-- [ ] Autres chiffres clés et sous-totaux
+- [x] v0.8 : 14 chiffres clés confirmés par un calcul
+- [ ] Contrôle des sous-totaux
 - [ ] Ratios, variations atypiques, contrôle ESG
 - [ ] Publication du jeu de données
 - [ ] API, Docker, démo

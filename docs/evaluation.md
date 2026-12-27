@@ -32,12 +32,14 @@ Ce document garde tous les résultats publiés depuis le premier test, favorable
 | v0.6-C | développement | 26 | 21/26 | 20/26 |
 | v0.7 (docTR seul) | test, 22 rapports conservés | 22 | 20/22 | 19/22 |
 | v0.7 (docTR seul) | test, 3 rapports neufs (AFI, Involys, MOX) | 3 | 1/3 | 1/3 |
+| v0.8 | test, 23 rapports conservés | 23 | 21/23 | 20/23 |
+| v0.8 | test, 5 rapports neufs (AL Darna 2025, Aradei Capital, Cartier Saada, RDS, Zellidja) | 5 | 4/5 | 4/5 |
 
-Les lignes v0.6-B et v0.6-C portent sur le développement : elles mesurent les corrections, pas la généralisation. Le dernier test scellé est celui de la v0.7.
+Les lignes v0.6-B et v0.6-C portent sur le développement : elles mesurent les corrections, pas la généralisation. Le dernier test scellé est celui de la v0.8 (28 rapports : actif = passif 25/28, résultat net bilan = CPC 24/28).
 
 **Test v0.7 complet (lancement A, docTR seul) : actif = passif 21/25, résultat net bilan = CPC 20/25.** À lire avec deux réserves :
 - une partie de ces rapports a été conservée d'une version à l'autre parce qu'elle réussissait déjà, ce qui flatte le score ;
-- dans les tests, la lecture par l'image n'a réussi que sur 1 vrai scan sur 5 (Stroc en v0.6 ; Promopharm, Addoha, AFI et Involys sont restés non vérifiables).
+- dans les tests, la lecture par l'image n'a réussi que sur 1 vrai scan sur 4 (Stroc en v0.6 ; Promopharm, AFI et Involys sont restés non vérifiables).
 
 Test v0.6 complet, pour mémoire : actif = passif 21/25, résultat net bilan = CPC 19/25.
 
@@ -53,7 +55,8 @@ Chaque lot est mesuré avec la version en place à son arrivée dans le test (`e
 | 10 rapports neufs | v0.5 (classifieur) | 10 | 5/10 | 4/10 | — |
 | AL Darna 2024 | v0.6 | 1 | 1/1 | 1/1 | — |
 | AFI 2025, Involys 2025, MOX 2023 | v0.7 (docTR seul) | 3 | 1/3 | 1/3 | — |
-| **Total** | | **41** | **27/41** | **24/41** | 3 |
+| AL Darna 2025, Aradei Capital 2025, Cartier Saada 2025-26, RDS 2025, Zellidja 2025 | v0.8 | 5 | 4/5 | 4/5 | — |
+| **Total** | | **46** | **31/46** | **28/46** | 3 |
 
 Les autres résultats sont « non vérifiable ».
 
@@ -225,7 +228,9 @@ Les égalités vérifiées sur les valeurs transcrites sont : brut − amortisse
 
 Pour Addoha, la mesure fait lire par docTR l'image des pages, bien qu'elles aient du texte, pour mesurer docTR seul : il n'y lit aucune valeur (8 libellés non reconnus, 4 lignes au format invalide ou ambigu). Dans le pipeline, l'OCR n'est pas déclenché pour Addoha : ses 8 chiffres de sortie sont lus par le texte (pypdfium2 pour 6, pdfplumber par positions pour 2) et sont exacts.
 
-Les autres rapports avec texte n'ont pas de vérité terrain séparée : leurs chiffres sont jugés par les contrôles comptables. **Prévu :** une vérité terrain sur des rapports avec texte, pour la comparaison des approches (voir [cadrage.md](cadrage.md)).
+**Chiffres clés.** `eval/verite_terrain_chiffres.csv` contient en plus **224 chiffres clés de 8 rapports avec texte** (Addoha, Cimar, Label'Vie, LafargeHolcim Maroc, Maroc Telecom, Microdata, Sothema, Stokvis ; 14 chiffres, N et N-1), comparés par l'auteur aux images le 23 décembre 2026, sans écart (voir [chiffres_cles.md](chiffres_cles.md)).
+
+Les autres rapports avec texte n'ont pas de vérité terrain séparée : leurs chiffres sont jugés par les contrôles comptables. **Prévu :** une vérité terrain plus large sur des rapports avec texte, pour la comparaison des approches (voir [cadrage.md](cadrage.md)).
 
 ## Trois lecteurs d'images (étape E3, dev, décembre 2026)
 
@@ -339,6 +344,24 @@ Deux lancements uniques sur les 25 rapports, sans changement de code depuis be89
 **Décision** (critère, `eval/journal.md`) :
 - **Utilité non remplie :** B ne donne aucun contrôle principal OK de plus que A sur les 3 scans neufs. **L'option Qwen reste expérimentale et désactivée par défaut.**
 - **Sécurité :** aucune valeur lue par l'image n'a été retenue, ni dans A ni dans B ; il n'y avait donc rien à vérifier à l'œil. **Cela ne prouve pas la fiabilité** de la lecture par l'image : sans valeur retenue, la sécurité n'a pas été mise à l'épreuve.
-- Trois scans ne permettent pas d'estimer un taux de réussite. Dans les tests, la lecture par l'image a réussi sur 1 vrai scan sur 5.
+- Trois scans ne permettent pas d'estimer un taux de réussite. Dans les tests, la lecture par l'image a réussi sur 1 vrai scan sur 4.
 
 AFI et Involys, examinés en détail, passent en développement. Le test garde 23 rapports, à compléter avant le prochain test. La lecture par l'image est gelée.
+
+## Test v0.8 : chiffres clés (jeu scellé, décembre 2026)
+
+Un seul lancement sur les 28 rapports, mode par défaut, avec `--chiffres-cles`, sans changement de code depuis F2-b (ed9f390), critère commité avant (c3a5c88) : `eval/test_v0.8.csv`, `eval/test_v0.8_chiffres.csv`. Le lancement s'est fait sur batterie, sans interruption.
+
+**Rapports neufs :** AL Darna 2025, Aradei Capital 2025, Cartier Saada 2025-26, RDS 2025, Zellidja 2025. AL Darna 2025 est un rapport neuf d'une société déjà testée : seules 4 sociétés sont vraiment nouvelles. Contrôles principaux : 4/5 OK sur chacun ; Cartier Saada non vérifiable (totaux non lus).
+
+**Rapports déjà testés (23), face à `eval/test_v0.7_A.csv` :** aucune régression, toutes les colonnes identiques. Deux contrôles nouveaux (continuité du total du bilan et du résultat net) ne s'appliquent qu'à AL Darna 2025 : OK, OK.
+
+**Chiffres clés :**
+- Sur les 24 rapports aux deux contrôles principaux OK : **535/672 retenus (79,6 %)** ; sur les rapports neufs (4 aux deux contrôles OK) : **80/112 (71 %)**.
+- Sur l'ensemble : 539 retenus (344 de force forte, 83 moyenne, 112 faible), 23 lus non confirmés, 222 absents sur 784.
+- 60 valeurs retenues tirées au hasard (graine 20261225, 25 rapports, dont les 4 neufs qui en ont), vérifiées par l'auteur sur l'image : **60/60 justes**. 0 erreur sur 60 n'exclut pas un taux d'erreur allant jusqu'à environ 5 % (borne à 95 %, règle des trois).
+- Sécurités : lignes décalées 0, montant sans libellé 0, ancre du CPC refusée 70 valeurs (AFG, MOX, Sonasid, TGCC, Total), hors zone du résultat net 8 (AL Darna 2025).
+
+**Réserve :** la plupart des rapports du test avaient été gardés parce qu'ils réussissaient les contrôles.
+
+**Décision** (critère, `eval/journal.md`) : critère rempli, a) à f). **Les chiffres clés ne sont plus expérimentaux.** Limite notée, sans correction ni analyse : ancre du CPC refusée chez AFG, MOX, Sonasid, TGCC et Total ; ces rapports restent en test.

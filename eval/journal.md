@@ -1722,3 +1722,28 @@ c) Les rapports neufs sont présentés à part.
 d) Contrôles existants : aucune régression face à test_v0.7_A.csv.
 e) Une "cellule vide" retenue compte comme une valeur et peut être tirée dans l'échantillon.
 f) Vérifier un extrait ne fait pas passer un rapport en dev ; analyser la cause d'un échec, si. »
+
+Échantillon F2 (`eval/f2_echantillon.csv`, 30 valeurs retenues, graine 20261224, 11 rapports) : vérifié par l'auteur sur l'image, montant, libellé et page ; aucun écart. Colonne verification_humaine remplie « ok ». Regroupement des lignes de SBM p. 67 (lettre verticale) : non corrigé, gardé comme limite à la demande de l'auteur.
+
+## Évaluation v0.8 : chiffres clés, décision (2026-12-27)
+
+Un seul lancement sur les 28 rapports du test, code c3a5c88 (ed9f390 + critère), critère commité avant (c3a5c88), mode par défaut, avec --chiffres-cles (`eval/test_v0.8.csv`, `eval/test_v0.8.json`, `eval/test_v0.8_chiffres.csv`). Lancé sur batterie, mise en veille empêchée par le processus, sans interruption. Un premier essai du lanceur n'avait pas démarré l'analyse (exécutable introuvable : aucun PDF lu, aucun fichier écrit).
+
+Résultats :
+- Rapports déjà testés (23) : aucune régression, toutes les colonnes de `eval/test_v0.7_A.csv` identiques. Deux colonnes nouvelles (continuité du total du bilan et du résultat net), remplies seulement pour AL Darna 2025 : OK, OK.
+- Chiffres clés : 539 retenus (344 forte, 83 moyenne, 112 faible), 23 lus non confirmés, 222 absents sur 784. Rapports aux deux contrôles principaux OK (24) : 535/672 retenus (79,6 %). Rapports neufs aux deux contrôles OK (4) : 80/112 (71 %).
+- Sécurités : lignes décalées 0 ; montant sans libellé 0 ; ancre du CPC refusée 70 valeurs (AFG, MOX, Sonasid, TGCC, Total, 14 chacun) ; hors zone du résultat net 8 (AL Darna 2025).
+- Rapports neufs : AL Darna 2025 (rapport neuf d'une société déjà testée), Aradei Capital, Cartier Saada, RDS, Zellidja. Premier passage : actif = passif 4/5, résultat net bilan = CPC 4/5 (Cartier Saada non vérifiable). Total premier passage : 31/46 et 28/46.
+- Échantillon : 60 valeurs retenues (graine 20261225, 25 rapports, dont les 4 neufs qui en ont, 8 valeurs ; 6 cellules vides), vérifiées par l'auteur sur l'image (montant, libellé, colonne, page) : 60/60 justes (`eval/test_v0.8_echantillon.csv`).
+
+Décision, critère appliqué tel qu'écrit, sans correction :
+a) Sécurité : 0 erreur sur 60, sur 25 rapports (≥ 12), tous les neufs qui ont des valeurs retenues compris : rempli. Les chiffres clés ne restent pas expérimentaux. 0 erreur sur 60 n'exclut pas un taux d'erreur allant jusqu'à environ 5 % (borne à 95 %, règle des trois).
+b) Utilité : 535/672 = 79,6 % ≥ 60 % : rempli.
+c) Rapports neufs présentés à part : rempli.
+d) Aucune régression face à test_v0.7_A.csv sur les 23 rapports déjà testés : rempli.
+e) Cellules vides retenues comptées comme valeurs, 6 tirées dans l'échantillon : rempli.
+f) La vérification des extraits n'a fait passer aucun rapport en dev : rempli.
+
+Critère v0.8 rempli. Limite notée, sans correction ni analyse : ancre du CPC refusée chez AFG, MOX, Sonasid, TGCC et Total (70 valeurs) ; ces rapports restent en test. Réserve : la plupart des rapports du test avaient été gardés parce qu'ils réussissaient les contrôles. Version 0.8.0.
+
+Note (2026-12-27), correction de documentation : « la lecture par l'image n'a réussi que sur 1 vrai scan sur 5 dans les tests » comptait Addoha, dont les états ont du texte. Le compte juste est 1 vrai scan sur 4 (Stroc ; Promopharm, AFI et Involys non vérifiables). Cartier Saada (test v0.8) a été lu par le texte (colonne methode de `eval/test_v0.8.csv` : pypdfium2), il ne compte pas. README et `docs/evaluation.md` corrigés ; les entrées précédentes du journal restent inchangées.
