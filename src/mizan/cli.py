@@ -154,6 +154,27 @@ def _write_chiffres_cles(results: list[ReportResult], path: str) -> None:
         writer.writerows(rows)
 
 
+def _write_ratios(results: list[ReportResult], path: str) -> None:
+    """Étape F3 : une ligne par indicateur et par exercice, puis une par variation."""
+    from .ratios import calculer
+    rows = []
+    for r in results:
+        indicateurs = calculer([asdict(c) for c in r.chiffres_cles], [asdict(c) for c in r.checks],
+                                asdict(r.figures))
+        for i in indicateurs:
+            rows.append({
+                "fichier": r.file, "societe": r.societe, "annee": r.annee, "type": i.type,
+                "indicateur": i.nom, "exercice": i.exercice, "statut": i.statut, "valeur": i.valeur,
+                "unite": i.unite or None, "montant_dirhams": i.montant_dh, "force": i.force or None,
+                "formule": i.formule, "composants": i.composants or None, "mention": i.mention or None,
+            })
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8-sig") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["fichier"], delimiter=";")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def cmd_analyse(args: argparse.Namespace) -> int:
     folder = Path(args.dossier)
     pdfs = sorted(folder.glob("*.pdf"))
@@ -199,6 +220,9 @@ def cmd_analyse(args: argparse.Namespace) -> int:
     if args.chiffres_cles:
         _write_chiffres_cles(results, args.chiffres_cles)
         print(f"Chiffres clés enregistrés dans {args.chiffres_cles}")
+    if args.ratios:
+        _write_ratios(results, args.ratios)
+        print(f"Indicateurs et variations enregistrés dans {args.ratios}")
     if args.json:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
         with open(args.json, "w", encoding="utf-8") as fh:
@@ -220,6 +244,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--csv", help="fichier CSV de sortie (séparateur ;)")
     p.add_argument("--json", help="fichier JSON détaillé de sortie")
     p.add_argument("--chiffres-cles", help="fichier CSV des 14 chiffres clés (séparateur ;)")
+    p.add_argument("--ratios", help="fichier CSV des indicateurs (marges, dettes de financement / capitaux "
+                                    "propres, trésorerie nette, "
+                                    "créances en jours de CA) et des variations des chiffres clés "
+                                    "(séparateur ; ; désactivé par défaut)")
     p.add_argument("--reperage", choices=[REPERAGE_REGLES, REPERAGE_CLASSIFIEUR],
                    default=REPERAGE_CLASSIFIEUR,
                    help="repérage des pages : classifieur (par défaut) ou règles")

@@ -75,7 +75,7 @@ Prévus : immobilisations nettes ; chiffres clés des pages lues par l'image.
 
 ## Prévu : analyse
 
-- **Ratios (étape F3, en cours) :** marge d'exploitation, marge nette, endettement (dettes de financement / capitaux propres), trésorerie nette, créances clients en jours de CA (pas un « délai de paiement » : les créances sont en général TTC et nettes de provisions, le CA est hors taxes), et variation de N-1 à N des 14 chiffres clés.
+- **Ratios (étape F3, validée sur le développement, option `--ratios`, voir [ratios.md](ratios.md)) :** marge d'exploitation, marge nette, dettes de financement / capitaux propres, trésorerie nette, créances clients en jours de CA (pas un « délai de paiement » : les créances sont en général TTC et nettes de provisions, le CA est hors taxes), et variation de N-1 à N des 14 chiffres clés.
 - **Étape suivante : délai fournisseurs.** Il faut d'abord extraire les achats (achats revendus de marchandises, achats consommés de matières et fournitures) : les dettes fournisseurs se rapportent aux achats, pas au chiffre d'affaires.
 - **Variations atypiques :** règles simples (par exemple, des créances clients qui augmentent bien plus vite que le chiffre d'affaires), puis Isolation Forest sur l'ensemble des sociétés.
 - **ESG :** vérifier dans le rapport ESG la part de femmes au conseil d'administration, par rapport au [quota de 30 % fixé par la loi sur les SA](https://fnh.ma/article/actualite-financiere-maroc/pratiques-esg).
@@ -146,7 +146,8 @@ Prévue, non utilisée à ce jour : LLM local pour l'extraction (approche B de l
 - [ ] Comparaison des approches (règles, LLM seul, Mizan) sur les mêmes rapports
 - [x] v0.8 : 14 chiffres clés confirmés par un calcul
 - [ ] Contrôle des sous-totaux
-- [ ] Ratios, variations atypiques, contrôle ESG
+- [x] Ratios et variations (F3, validés sur le dev)
+- [ ] Délai fournisseurs, variations atypiques, contrôle ESG
 - [ ] Publication du jeu de données
 - [ ] API, Docker, démo
 

@@ -1,0 +1,11 @@
+numero,fichier,societe,annee,indicateur,exercice,formule,composants_pages,calcul_auteur
+1,Cimar_RFA_2025.pdf,Cimar,2025,marge d'exploitation,N-1,III / CA,III p. 47 ; CA p. 47,"0,35390616"
+2,Addoha_RFA_2025.pdf,Addoha,2025,trésorerie nette,N,TRA − TRP (en dirhams),TRA p. 25 ; TRP p. 26,"-961 990 008,06 DH"
+3,Microdata_RFA_2024.pdf,Microdata,2024,endettement,N-1,DF / CP,DF p. 21 ; CP p. 21,"0,00000000"
+4,Stokvis_RFA_2025.pdf,Stokvis,2025,trésorerie nette,N-1,TRA − TRP (en dirhams),TRA p. 10 ; TRP p. 11,"-26 017 516,64 DH"
+5,LabelVie_RFA_2025.pdf,Label'Vie,2025,trésorerie nette,N,TRA − TRP (en dirhams),TRA p. 67 ; TRP p. 68,"1 005 941 086,33 DH"
+6,Maroc_Telecom_doc_enregistrement_universel_2020.pdf,Maroc Telecom,2020,créances clients en jours de CA,N-1,CLI / CA × 360,CLI p. 200 ; CA p. 202,"106,4610 jours"
+7,Microdata_RFA_2024.pdf,Microdata,2024,trésorerie nette,N,TRA − TRP (en dirhams),TRA p. 20 ; TRP p. 21,"-22 352 045,39 DH"
+8,LafargeHolcim_RFA_2025.pdf,LafargeHolcim Maroc,2025,trésorerie nette,N,TRA − TRP (en dirhams),TRA p. 61 ; TRP p. 62,"-38 802 727,74 DH"
+9,Cimar_RFA_2025.pdf,Cimar,2025,endettement,N,DF / CP,DF p. 46 ; CP p. 46,"0,66268667"
+10,LafargeHolcim_RFA_2025.pdf,LafargeHolcim Maroc,2025,endettement,N,DF / CP,DF p. 62 ; CP p. 62,"0,33535562"

@@ -1762,3 +1762,22 @@ La couverture des autres rapports du dev est publiée sans seuil : elle découle
 Référence : 80/80 indicateurs et 112/112 variations calculables depuis la vérité terrain (le CA de LafargeHolcim y figure ; c'est l'extraction qui ne le lit pas). Mentions « cellule vide, compte pour zéro » : Cimar DF N-1 (endettement N-1, variation DF), Microdata DF N et N-1 (endettement N et N-1, variation DF à 0 DH).
 
 Totaux de contrôle, calculés à part par l'auteur depuis la même vérité terrain et comparés à la somme des 8 rapports de la référence, valeurs non arrondies (sans sens comptable) : marge d'exploitation N −1,008012, N-1 −0,932696 ; marge nette 2,289165, −0,915695 ; endettement 4,807651, 3,559001 ; créances 3 080,7638 j, 5 179,0208 j ; trésorerie nette −10 743 425 084,07 DH, −9 898 194 216,70 DH ; variations : 112 en montant, total 17 297 656 920,04 DH, dont 91 aussi en fraction, total 23,374593. Tous concordent.
+
+Précision du 28 décembre 2026 : les totaux de contrôle ci-dessus n'ont pas été calculés « par l'auteur » ; ils ont été calculés à part par un autre programme, avec l'aide d'un assistant IA, depuis la même vérité terrain.
+
+## Décision F3 (28 décembre 2026)
+
+Code : `src/mizan/ratios.py`, option `--ratios`. Marge nette : résultat net du CPC déjà confirmé par le contrôle « résultat net bilan = CPC » de l'exercice (XI − XII reste réservé à la référence) ; ce changement n'a déplacé que 5 marges nettes, de moins de 5·10⁻⁸, statut et force inchangés, et la graine 20261227 redonne la même fiche. L'indicateur « endettement » est affiché « dettes de financement / capitaux propres », même formule : Maroc Telecom 2020 donne 0,05 % alors que sa trésorerie passif atteint 11,05 milliards de DH. Le fichier de référence garde le nom « endettement ».
+
+- a) 0 faux : indicateurs 74 justes, 0 faux ; variations 111 justes, 0 faux. Écart maximal 5·10⁻⁸ (fraction), 4·10⁻⁷ jour, 10⁻⁷ DH.
+- b) 74/80 indicateurs et 111/112 variations rendus ; ne manquent que les 6 indicateurs et la variation qui dépendent du CA de LafargeHolcim (absent, « séparation des montants ambiguë »).
+- c) 10 indicateurs tirés (graine 20261227, `eval/f3_fiche.csv`, noms tels que tirés, avec « endettement »), recalculés par l'auteur : 10/10 concordent avec Mizan et avec la référence, dans les tolérances du critère ; aucun écart, aucune image à revoir.
+- d) Sans `--ratios`, sorties du dev identiques : JSON et CSV principal octet pour octet, identiques à ceux d'avant F3 ; sortie du terminal identique aux chemins près et hors la ligne « Chiffres clés enregistrés dans … » du passage de comparaison. Relancé après la dernière modification de `cli.py`.
+- Tests : 206 réussis.
+- Couverture des 20 autres rapports du dev, sans seuil : marge d'exploitation 10/40, marge nette 10/40, DF/CP 16/40, trésorerie nette 12/40, créances en jours 10/40, variations 105/280 ; les non-calculs viennent tous de composants absents.
+
+F3 est validée sur le développement, pas encore testée sur le jeu scellé. Version inchangée : 0.8.0.
+
+Précisions sur le recalcul c) (28 décembre 2026) :
+- Pour les 10 calculs, un assistant IA a repéré les cases à lire ; l'auteur a lu et tapé les montants.
+- L'auteur n'avait pas les résultats sous les yeux, mais la référence avait été affichée plus tôt et les réponses 3 et 9 avaient été citées.

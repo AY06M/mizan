@@ -2,7 +2,7 @@
 
 > *Mizan* (ميزان) signifie « balance » en arabe : celle du bilan, et celle de l'auditeur qui pèse les chiffres.
 
-Mizan est un outil en Python qui lit les rapports financiers annuels (PDF) des sociétés cotées à la Bourse de Casablanca et en extrait le total du bilan et le résultat net des comptes sociaux, au format CGNC, puis 14 chiffres clés (chiffre d'affaires, résultats intermédiaires du CPC, capitaux propres, dettes de financement, stocks, clients, fournisseurs, trésorerie), chacun retenu seulement si un calcul le confirme. Il vérifie ces chiffres par les égalités comptables (actif = passif, résultat net du bilan = résultat net du CPC, pour l'exercice et l'exercice précédent) et relit la page autrement quand elles ne tiennent pas. Chaque chiffre garde sa page et sa méthode de lecture, et quand Mizan ne peut pas vérifier, il l'écrit au lieu de deviner.
+Mizan est un outil en Python qui lit les rapports financiers annuels (PDF) des sociétés cotées à la Bourse de Casablanca et en extrait le total du bilan et le résultat net des comptes sociaux, au format CGNC, puis 14 chiffres clés (chiffre d'affaires, résultats intermédiaires du CPC, capitaux propres, dettes de financement, stocks, clients, fournisseurs, trésorerie), chacun retenu seulement si un calcul le confirme, et des indicateurs qui en découlent (marges, dettes de financement / capitaux propres, trésorerie nette, créances clients en jours de CA, variations). Il vérifie ces chiffres par les égalités comptables (actif = passif, résultat net du bilan = résultat net du CPC, pour l'exercice et l'exercice précédent) et relit la page autrement quand elles ne tiennent pas. Chaque chiffre garde sa page et sa méthode de lecture, et quand Mizan ne peut pas vérifier, il l'écrit au lieu de deviner.
 
 **Version 0.8.0** (décembre 2026), projet personnel.
 
@@ -87,9 +87,23 @@ pip install -e ".[dev]"
 pytest
 mizan analyse data/raw --csv eval/resultats.csv --json eval/resultats.json
 mizan analyse data/raw --chiffres-cles eval/chiffres_cles.csv   # en plus : les 14 chiffres clés
+mizan analyse data/raw --ratios eval/ratios.csv                 # en plus : indicateurs et variations
 ```
 
 `--chiffres-cles fichier.csv` écrit une ligne par chiffre clé et par exercice : statut (retenu, lu non confirmé, absent), valeur en dirhams (ou « cellule vide »), force et calcul qui le confirme, ou raison, page et ligne lue.
+
+`--ratios fichier.csv` (désactivé par défaut) écrit les indicateurs de N et N-1 et la variation de N-1 à N des 14 chiffres clés, chacun avec sa formule, ses composants (valeur dans l'unité de la page, page, force) et sa force, la plus faible des composants. Extrait réel, Maroc Telecom 2020 (dev, publié en milliers de dirhams) :
+
+```
+indicateur;exercice;statut;valeur;unite;force;composants
+marge d'exploitation;N;calculé;0.4066;fraction;faible;III N 8 249 364,00 (p. 202, forte) ; CA N 20 289 226,00 (p. 202, faible)
+marge nette;N;calculé;0.3080;fraction;faible;résultat net N 6 248 419,00 (p. 202, confirmé par « résultat net bilan = CPC ») ; CA N 20 289 226,00 (p. 202, faible)
+dettes de financement / capitaux propres;N;calculé;0.0005;fraction;forte;DF N 6 874,00 (p. 201, forte) ; CP N 14 603 256,00 (p. 201, forte)
+trésorerie nette;N;calculé;-10496568000.0;dirhams;forte;TRA N 554 212,00 (p. 200, forte) ; TRP N 11 050 780,00 (p. 201, forte)
+créances clients en jours de CA;N;calculé;111.27;jours;faible;CLI N 6 271 041,00 (p. 200, moyenne) ; CA N 20 289 226,00 (p. 202, faible)
+```
+
+(valeurs arrondies ici ; le CSV les donne en entier). Aucun seuil, aucun jugement : Mizan donne le chiffre et d'où il vient. Formules, règles et mesure : [docs/ratios.md](docs/ratios.md).
 
 Les PDF ne sont pas redistribués. Ils se téléchargent depuis la [liste des états financiers des émetteurs](https://www.ammc.ma/fr/liste-etats-financiers-emetteurs) de l'AMMC et se placent dans `data/raw/`. `data/sources.csv` donne la société, l'année, le nom de fichier et le jeu de chaque rapport ; sa colonne `url_ammc` est vide, il n'y a pas de lien par rapport.
 
@@ -106,6 +120,7 @@ Sans cet extra, un rapport scanné reste « états scannés : lecture par l'imag
 
 - Seuls le total du bilan, le résultat net et 14 chiffres clés sont extraits, et seuls les comptes sociaux au format CGNC sont traités. Les chiffres clés ne sont lus que dans la couche texte, sur des états dont le total est confirmé. Les banques, assurances et sociétés de financement sont exclues.
 - Les jeux sont petits : 28 rapports de développement, 28 de test.
+- Indicateurs (`--ratios`) : validés sur le développement (0 faux sur 185 valeurs face à une référence ; 10 indicateurs recalculés par l'auteur à partir des pages des rapports, 10/10 ; les cases à lire avaient été repérées par un assistant IA), pas encore testés sur le jeu scellé. Ils supposent un exercice de 12 mois ; les créances clients sont en général TTC et nettes de provisions, face à un CA hors taxes, d'où « créances en jours de CA » et non « délai de paiement ». « Dettes de financement / capitaux propres » ne couvre pas la trésorerie passif.
 - La lecture par l'image est lente (2 à 7 minutes par rapport scanné) et échoue sur les scans flous ou inclinés (HPS, Maghreb Steel).
 - La vérité terrain se limite à 84 valeurs (72 de 7 rapports aux états scannés et 12 d'un rapport avec texte, Addoha) et 224 chiffres clés de 8 rapports avec texte. Les 84 valeurs ont été transcrites avec assistance IA et validées par des égalités comptables ; toutes les valeurs ont été vérifiées à l'œil par l'auteur. Les autres rapports avec texte sont jugés par les seuls contrôles.
 - Mizan est un outil d'aide à l'analyse. Ce n'est ni un avis d'audit ni un conseil en investissement.
@@ -115,7 +130,7 @@ Sans cet extra, un rapport scanné reste « états scannés : lecture par l'imag
 - Lecteurs d'images : E3 a comparé docTR, Granite-Docling et Qwen3-VL (docTR conservé) ; Qwen en second lecteur reste expérimental après le test v0.7. La lecture par l'image est gelée.
 - Comparer, sur les mêmes rapports, les règles seules, un LLM seul et le pipeline de Mizan.
 - Contrôle des sous-totaux.
-- Ratios, variations atypiques, contrôle ESG du quota de femmes administratrices.
+- Délai fournisseurs, variations atypiques, contrôle ESG du quota de femmes administratrices.
 - Publication d'un jeu de données ouvert.
 
 Cadrage, outils existants et architecture prévue : [docs/cadrage.md](docs/cadrage.md).
