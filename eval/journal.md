@@ -1781,3 +1781,13 @@ F3 est validée sur le développement, pas encore testée sur le jeu scellé. Ve
 Précisions sur le recalcul c) (28 décembre 2026) :
 - Pour les 10 calculs, un assistant IA a repéré les cases à lire ; l'auteur a lu et tapé les montants.
 - L'auteur n'avait pas les résultats sous les yeux, mais la référence avait été affichée plus tôt et les réponses 3 et 9 avaient été citées.
+
+## Critère de l'étape D1 : page de démonstration fixe (29 décembre 2026)
+
+Trois rapports du dev, déjà vérifiés à l'œil : Cimar 2025, Maroc Telecom 2020, LafargeHolcim 2025. Rien sur data/test/ ; les sorties de Mizan ne changent pas.
+
+« D1 est validée si :
+a) aucun chiffre n'est écrit à la main : la page lit un fichier produit par Mizan, et un test vérifie que chaque chiffre clé affiché est égal à eval/verite_terrain_chiffres.csv ;
+b) un chiffre absent ou « lu, non confirmé » s'affiche « non vérifiable » avec sa raison, jamais avec une valeur ;
+c) la page s'ouvre par double-clic, sans serveur ni ressource externe, pèse moins de 2 Mo avec ses images et se lit sur 360 px de large ;
+d) l'auteur contrôle les 3 rapports à l'écran avant la mise en ligne. »
