@@ -1791,3 +1791,15 @@ a) aucun chiffre n'est écrit à la main : la page lit un fichier produit par Mi
 b) un chiffre absent ou « lu, non confirmé » s'affiche « non vérifiable » avec sa raison, jamais avec une valeur ;
 c) la page s'ouvre par double-clic, sans serveur ni ressource externe, pèse moins de 2 Mo avec ses images et se lit sur 360 px de large ;
 d) l'auteur contrôle les 3 rapports à l'écran avant la mise en ligne. »
+
+## Décision D1 (30 décembre 2026)
+
+Fichiers : `scripts/construit_demo.py` écrit `site/donnees.js` et les extraits `site/extraits/` à partir des sorties de Mizan ; `site/index.html` les affiche ; `tests/test_demo.py` vérifie la page. Aucun fichier de `src/` modifié : les sorties de Mizan ne changent pas. Rien sur data/test/.
+
+- a) Aucun chiffre écrit à la main : la page lit `site/donnees.js`, produit par le script. Le test compare les 82 chiffres clés retenus à `eval/verite_terrain_chiffres.csv` : 82/82 égaux. Il vérifie aussi l'unité affichée (milliers de DH sans centimes pour Maroc Telecom, DH avec centimes pour Cimar et LafargeHolcim), les 41 évolutions face à `eval/f3_reference.csv`, les 24 indicateurs face à la référence, les composants face aux chiffres affichés, l'absence de nombre dans le code de la page, et que chaque nombre des parties « Ce qui a été mesuré » et « Ce que Mizan ne sait pas faire » figure dans le document cité en source.
+- b) Les 2 chiffres non retenus (chiffre d'affaires N et N-1 de LafargeHolcim, « séparation des montants ambiguë ») s'affichent « non vérifiable » avec leur raison, sans valeur ni montant entouré ; les indicateurs et évolutions qui en dépendent s'affichent « non calculable » avec leur raison.
+- c) Ouverture par double-clic, sans serveur ni ressource externe. Poids du dossier `site/` : 331 792 octets (0,33 Mo), 44 fichiers dont 42 extraits. À 360 px de large, mesuré dans un cadre de 360 px (Edge sans interface ne descend pas sous 504 px) : aucun débordement sur les 3 rapports.
+- d) L'auteur a contrôlé à l'écran 9 montants, 3 par rapport (montant entouré, année et page) : aucun écart. C'est 9 montants sur les 82 affichés ; les 73 autres ne sont vérifiés que par le test a).
+- Tests : 216 réussis.
+
+D1 est validée. GitHub Pages n'est pas activé et le README ne renvoie pas encore vers la page.

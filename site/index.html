@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mizan : démonstration</title>
+<style>
+:root {
+  --fond: #ffffff;
+  --texte: #1b1b1b;
+  --gris: #5f6368;
+  --gris-clair: #eef0f3;
+  --bord: #d9dce1;
+  --accent: #1d4f91;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fond); color: var(--texte);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 40px; }
+h1 { font-size: 26px; margin: 0 0 2px; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 36px 0 10px; padding-top: 18px; border-top: 1px solid var(--bord); }
+p { margin: 0 0 10px; }
+.auteur { font-size: 14px; color: var(--gris); margin-bottom: 14px; }
+.chapeau { font-size: 16px; max-width: 46em; }
+.petit { font-size: 13px; color: var(--gris); }
+a { color: var(--accent); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Choix du rapport */
+.choix { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+.choix button {
+  font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--bord); background: var(--fond); color: var(--texte);
+}
+.choix button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cas { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--gris-clair); border-radius: 0 6px 6px 0; max-width: 50em; }
+
+/* Preuve et détails : extrait du rapport */
+.panneau { padding: 12px; background: var(--gris-clair); border-radius: 8px; }
+.preuve { margin: 12px 0 6px; }
+.preuve h3 { font-size: 15px; margin: 0 0 8px; }
+.defile { overflow-x: auto; background: #fff; border: 1px solid var(--bord); border-radius: 4px; }
+.extrait { position: relative; width: 100%; min-width: 620px; }
+.extrait img { display: block; width: 100%; height: auto; }
+.cercle { position: absolute; border: 2px solid var(--accent); border-radius: 999px; pointer-events: none; }
+.cercle.ligne-refusee { border-radius: 4px; border-style: dashed; }
+figure { margin: 0; }
+figcaption { font-size: 13px; color: var(--gris); margin-top: 6px; }
+.panneau dl { margin: 10px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; font-size: 14px; }
+.panneau dt { color: var(--gris); }
+.panneau dd { margin: 0; }
+.explication { margin: 10px 0 0; font-size: 14px; }
+
+/* Contrôles principaux */
+.controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+.controle { border: 1px solid var(--bord); border-radius: 8px; padding: 12px 14px; }
+.controle h3 { font-size: 15px; margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; }
+.ok { color: var(--accent); font-weight: 700; }
+.pas-ok { color: var(--gris); font-weight: 700; }
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: 14px; }
+.compare .lib { color: var(--gris); }
+.compare .num { text-align: right; }
+
+/* Tableaux : chiffres clés et indicateurs (mêmes colonnes pour l'en-tête et les lignes) */
+.rang { display: grid; grid-template-columns: minmax(0, 1fr) 160px 160px 120px; column-gap: 14px; row-gap: 2px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--gris-clair); }
+.ind .rang { grid-template-columns: minmax(0, 1fr) 160px 160px; }
+.rang.tete { font-size: 13px; color: var(--gris); border-bottom: 1px solid var(--bord); padding: 4px 0; }
+.rang > .c { text-align: right; min-width: 0; }
+.lib b { font-weight: 600; }
+.sous { display: block; font-size: 12px; color: var(--gris); }
+.montant {
+  font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; background: none; border: 0; padding: 0;
+  color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: right;
+}
+.montant:hover { text-decoration-thickness: 2px; }
+.montant[aria-expanded="true"] { font-weight: 600; }
+.nv { color: var(--gris); font-style: italic; }
+.raison { display: block; font-size: 12px; color: var(--gris); font-style: normal; white-space: normal; }
+.evo-lib { display: none; }
+.detail { grid-column: 1 / -1; display: none; margin-top: 8px; }
+.detail.ouvert { display: block; }
+.composants { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.composants li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--bord); }
+.composants li:last-child { border-bottom: 0; }
+.composants .num { text-align: right; }
+.calcul { margin: 10px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.blocs ul { padding-left: 20px; max-width: 52em; margin: 0; }
+.blocs li { margin-bottom: 8px; }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--bord); font-size: 13px; color: var(--gris); }
+
+@media (max-width: 640px) {
+  h1 { font-size: 22px; }
+  .rang, .ind .rang { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rang > .lib { grid-column: 1 / -1; margin-bottom: 4px; }
+  .rang > .evo { grid-column: 1 / -1; display: flex; justify-content: space-between; margin-top: 2px; }
+  .evo-lib { display: inline; color: var(--gris); font-size: 13px; }
+  .rang.tete > .lib, .rang.tete > .evo { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mizan</h1>
+  <p class="auteur" id="auteur"></p>
+  <p class="chapeau">Mizan lit les rapports financiers annuels (PDF) de sociétés cotées à la Bourse de Casablanca,
+  en extrait les principaux chiffres des comptes sociaux, et ne retient un chiffre que si une égalité comptable le
+  confirme. Sinon, il écrit «&nbsp;non vérifiable&nbsp;» et dit pourquoi.</p>
+  <p class="petit">Trois rapports analysés par Mizan. Choisissez un rapport :</p>
+  <div class="choix" role="tablist" id="choix"></div>
+  <p class="cas" id="cas"></p>
+  <div class="preuve panneau" id="preuve"></div>
+  <p class="petit" id="infos"></p>
+
+  <h2>Les deux contrôles principaux</h2>
+  <p class="petit">Exercice N. Un contrôle est OK si les deux montants, lus à deux endroits différents des états, sont égaux.</p>
+  <div class="controles" id="controles"></div>
+
+  <h2>Chiffres clés</h2>
+  <p class="petit" id="unite-chiffres"></p>
+  <p class="petit">Cliquez sur un montant pour voir l'extrait du rapport et le calcul qui le confirme.
+  Force : forte (deux calculs dont un du modèle comptable), moyenne (un calcul du modèle, ou deux de détail), faible (un seul calcul de détail).
+  Évolution de N-1 à N : en pourcentage si les deux montants sont positifs, sinon en montant.</p>
+  <div id="chiffres"></div>
+
+  <h2>Indicateurs</h2>
+  <p class="petit">Calculés à partir des chiffres clés retenus. Aucun seuil, aucun jugement : le chiffre, sa formule et d'où il vient.
+  Cliquez sur une valeur pour voir ses composants. La force d'un indicateur est la plus faible de ses composants.</p>
+  <div class="ind" id="indicateurs"></div>
+
+  <div class="blocs">
+    <h2>Ce qui a été mesuré</h2>
+    <ul id="mesures"></ul>
+    <h2>Ce que Mizan ne sait pas faire</h2>
+    <ul id="limites"></ul>
+  </div>
+
+  <footer>
+    <p>Projet étudiant indépendant, sans lien avec les sociétés citées. Ce n'est ni un avis d'audit ni un conseil en investissement.
+    Les extraits viennent des rapports publiés par les sociétés.</p>
+    <p>Code, mesures et documentation : <a id="depot" href="#"></a></p>
+  </footer>
+</main>
+
+<script src="donnees.js"></script>
+<script>
+"use strict";
+(function () {
+  const D = window.MIZAN_DEMO;
+  const $ = (id) => document.getElementById(id);
+  const ETAT = { cpc: "compte de produits et charges", actif: "bilan, actif", passif: "bilan, passif" };
+  // Raisons techniques de Mizan, dites en mots simples.
+  const EXPLICATIONS = {
+    "séparation des montants ambiguë": "Sur cette ligne, des signes sont si proches que Mizan ne peut pas savoir avec certitude où finit un montant et où commence le suivant. Plutôt que de risquer un chiffre faux, il n'en retient aucun.",
+  };
+  const expliquer = (raison) => EXPLICATIONS[raison] || raison;
+  const echap = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // Espace insécable ordinaire entre les milliers (plus large que l'espace fine) et vrai signe moins
+  // devant un nombre (le trait d'union d'un mot reste).
+  const typo = (s) => s.replace(/\u202f/g, "\u00a0").replace(/-(?=\d)/g, "−");
+  const nf = (d) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  let R = null;  // rapport affiché
+
+  const montant = (dh) => typo(nf(R.affichage.decimales).format(dh / R.affichage.diviseur));
+  const signe = (v, texte) => (v > 0 ? "+" : "") + texte;
+  const uniteCourte = () => R.affichage.diviseur === 1 ? "DH" : "milliers de DH";
+  function valeurIndicateur(i) {
+    if (i.unite === "fraction") return typo(nf(2).format(i.valeur * 100)) + "\u00a0%";
+    if (i.unite === "jours") return typo(nf(1).format(i.valeur)) + "\u00a0jours";
+    return montant(i.valeur);
+  }
+  function evolution(e) {
+    if (!e) return "";
+    if (e.statut !== "calculé") return `<span class="nv">non calculable</span>`;
+    if (e.unite === "fraction") return signe(e.valeur, typo(nf(1).format(e.valeur * 100)) + "\u00a0%");
+    return signe(e.montant_dh, montant(e.montant_dh));
+  }
+
+  function texteCas(r) {
+    const tous = r.chiffres.flatMap((c) => [c.N, c["N-1"]]);
+    const retenus = tous.filter((x) => x.statut === "retenu").length;
+    if (r.cas === "tout confirmé") {
+      return `Tout est lu et confirmé : ${retenus} chiffres clés retenus sur ${tous.length}, et les deux contrôles principaux sont ${r.controles.every((c) => c.statut === "ok") ? "OK" : "à voir ci-dessous"}.`;
+    }
+    if (r.cas === "ratio juste qui peut tromper") {
+      const dfcp = r.indicateurs.find((i) => i.nom === "dettes de financement / capitaux propres" && i.exercice === "N");
+      const trp = r.chiffres.find((c) => c.code === "TRP").N;
+      if (dfcp && dfcp.valeur != null && trp.valeur_dh != null) {
+        return `Un ratio juste peut tromper : dettes de financement / capitaux propres vaut ${valeurIndicateur(dfcp)}, mais ce ratio ne compte pas la trésorerie passif (crédits de trésorerie), qui atteint ${montant(trp.valeur_dh)} ${uniteCourte()}. Il faut lire les composants, pas seulement le ratio.`;
+      }
+    }
+    if (r.cas === "abstention") {
+      const ca = r.chiffres.find((c) => c.code === "CA");
+      if (ca.N.statut !== "retenu") {
+        return `Mizan refuse de lire le chiffre d'affaires : il n'en donne pas de valeur, et les indicateurs qui en dépendent ne sont pas calculés. Les autres chiffres restent lus et confirmés.`;
+      }
+    }
+    return `${retenus} chiffres clés retenus sur ${tous.length}.`;
+  }
+
+  // Extrait du rapport (en-tête du tableau et ligne lue), montant entouré, ou ligne entière si refusée.
+  function figure(c, ex) {
+    if (!c.extrait) return `<p class="petit">Pas d'extrait : la ligne n'a pas été repérée.</p>`;
+    const x = c[ex];
+    const b = c.extrait[ex] || (x.statut !== "retenu" ? c.extrait.ligne : null);
+    const classe = c.extrait[ex] ? "cercle" : "cercle ligne-refusee";
+    const cercle = b ? `<div class="${classe}" style="left:${(b.x - 0.008) * 100}%;top:${(b.y - 0.1 * b.h) * 100}%;width:${(b.l + 0.016) * 100}%;height:${b.h * 1.2 * 100}%"></div>` : "";
+    return `<figure><div class="defile"><div class="extrait"><img src="${c.extrait.fichier}" width="${c.extrait.largeur}" height="${c.extrait.hauteur}" alt="Extrait du rapport : en-tête du tableau et ligne ${echap(c.libelle)}">${cercle}</div></div>
+      <figcaption>${echap(R.societe)} · ${echap(R.rapport)} · ${R.annee} · page ${c.page}${c.extrait.entete ? "" : " · en-tête non repéré"}</figcaption></figure>`;
+  }
+
+  function detailChiffre(c, ex) {
+    const x = c[ex];
+    const l = [["Chiffre", `${echap(c.libelle)}, ${ex === "N" ? "exercice" : "exercice précédent"} (${ex})`],
+               ["Où", `${ETAT[c.etat] || c.etat}, page ${c.page}`]];
+    if (x.statut === "retenu") {
+      l.push(["Valeur", x.vide ? "cellule vide, comptée pour zéro" : `${montant(x.valeur_dh)} ${uniteCourte()}`]);
+      l.push(["Confirmé par", typo(echap(x.calcul)).replace(/; /g, "<br>")]);
+      l.push(["Force", echap(x.force)]);
+      return figure(c, ex) + `<dl>${l.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`;
+    }
+    l.push(["Statut", "non vérifiable"]);
+    l.push(["Raison technique", echap(x.raison)]);
+    return figure(c, ex) + `<p class="explication">${echap(expliquer(x.raison))}</p><dl>${l.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`;
+  }
+
+  function celluleChiffre(c, ex) {
+    const x = c[ex];
+    const attrs = `type="button" class="montant" data-code="${c.code}" data-ex="${ex}" aria-expanded="false"`;
+    if (x.statut !== "retenu") {
+      // Jamais de valeur pour un chiffre absent ou lu, non confirmé.
+      return `<div class="c"><button ${attrs}>non vérifiable</button><span class="raison">${echap(x.statut === "absent" ? "refusé par Mizan" : "lu, non confirmé")}</span></div>`;
+    }
+    return `<div class="c"><button ${attrs}>${x.vide ? "cellule vide" : montant(x.valeur_dh)}</button><span class="sous">force ${echap(x.force)}</span></div>`;
+  }
+
+  function composantTexte(k) {
+    if (k.valeur_dh == null && !k.vide) return `<span class="nv">non vérifiable</span>`;
+    return k.vide ? "cellule vide, comptée pour zéro" : `${montant(k.valeur_dh)}`;
+  }
+  function detailIndicateur(i) {
+    const items = i.composants.map((k) => {
+      const ou = k.confirme ? `page ${k.page}, confirmé par le ${echap(k.confirme)}` : `page ${k.page}${k.force ? `, force ${echap(k.force)}` : ""}`;
+      const raison = k.valeur_dh == null && !k.vide && k.raison ? `<span class="raison">${echap(expliquer(k.raison))}</span>` : "";
+      return `<li><span>${echap(k.libelle)}, ${i.exercice}<span class="sous">${ou}</span>${raison}</span><span class="num">${composantTexte(k)}</span></li>`;
+    }).join("");
+    let calcul = "";
+    if (i.statut === "calculé") {
+      const v = i.composants.map((k) => k.vide ? montant(0) : montant(k.valeur_dh));
+      const ops = { "trésorerie nette": `${v[0]} − ${v[1]}`, "créances clients en jours de CA": `${v[0]} ÷ ${v[1]} × ${(i.formule.match(/×\s*(\S+)/) || [])[1]}` };
+      calcul = `<p class="calcul">Calcul : ${ops[i.nom] || `${v[0]} ÷ ${v[1]}`} = ${valeurIndicateur(i)}${i.unite === "dirhams" ? "\u00a0" + uniteCourte() : ""}</p>`;
+    } else {
+      calcul = `<p class="calcul nv">Non calculable : un composant n'est pas vérifiable.</p>`;
+    }
+    return `<div class="panneau"><p class="petit">Composants, en ${R.affichage.unite} :</p><ul class="composants">${items}</ul>${calcul}</div>`;
+  }
+  function celluleIndicateur(i) {
+    if (!i) return `<div class="c nv">non calculable</div>`;
+    const attrs = `type="button" class="montant" data-nom="${echap(i.nom)}" data-ex="${i.exercice}" aria-expanded="false"`;
+    if (i.statut !== "calculé") {
+      const manque = i.composants.filter((k) => k.valeur_dh == null && !k.vide).map((k) => k.libelle.toLowerCase());
+      return `<div class="c"><button ${attrs}>non calculable</button><span class="raison">${echap(manque.join(", "))} non vérifiable</span></div>`;
+    }
+    const vide = i.composants.some((k) => k.vide);
+    return `<div class="c"><button ${attrs}>${valeurIndicateur(i)}</button><span class="sous">${i.unite === "dirhams" ? uniteCourte() + " · " : ""}${vide ? "cellule vide, comptée pour zéro" : "force " + echap(i.force)}</span></div>`;
+  }
+
+  // Ouvre ou ferme le détail d'une ligne ; un seul détail ouvert à la fois.
+  function brancher(conteneur, rendu) {
+    conteneur.querySelectorAll("button.montant").forEach((b) => b.addEventListener("click", () => {
+      const d = b.closest(".rang").querySelector(".detail");
+      const deja = b.getAttribute("aria-expanded") === "true";
+      conteneur.querySelectorAll("button.montant").forEach((o) => o.setAttribute("aria-expanded", "false"));
+      conteneur.querySelectorAll(".detail").forEach((o) => { o.classList.remove("ouvert"); o.innerHTML = ""; });
+      if (deja) return;
+      d.innerHTML = rendu(b);
+      d.classList.add("ouvert");
+      b.setAttribute("aria-expanded", "true");
+      cadrer(d);
+    }));
+  }
+  // Écran étroit : le montant entouré près du bord droit, pour garder une partie du libellé.
+  function cadrer(el) {
+    el.querySelectorAll(".defile").forEach((defile) => {
+      if (defile.scrollWidth <= defile.clientWidth) return;
+      const cercle = defile.querySelector(".cercle:not(.ligne-refusee)");
+      const w = defile.firstElementChild.offsetWidth;
+      defile.scrollLeft = cercle ? Math.max(0, cercle.offsetLeft + cercle.offsetWidth + 12 - defile.clientWidth) : w;
+    });
+  }
+
+  function afficher(k) {
+    R = D.rapports[k];
+    const r = R;
+    document.querySelectorAll("#choix button").forEach((b, j) => b.setAttribute("aria-selected", String(j === k)));
+    $("cas").textContent = texteCas(r);
+    const p = r.chiffres.find((c) => c.code === r.preuve.code);
+    $("preuve").innerHTML = `<h3>La preuve : ${echap(p.libelle.toLowerCase())}, ${r.preuve.exercice === "N" ? "exercice" : "exercice précédent"} ${r.preuve.exercice === "N" ? r.annee : r.annee - 1}</h3>` + detailChiffre(p, r.preuve.exercice);
+    cadrer($("preuve"));
+    $("infos").textContent = `${r.societe}, ${r.rapport} ${r.annee}, ${r.nb_pages} pages. Montants en ${r.affichage.unite}, comme dans le rapport.`;
+    $("unite-chiffres").textContent = `Montants en ${r.affichage.unite}, comme dans le rapport.`;
+
+    $("controles").innerHTML = r.controles.map((c) => {
+      const ok = c.statut === "ok";
+      const m = (s) => s.valeur_dh != null ? montant(s.valeur_dh) : "non lu";
+      return `<div class="controle"><h3><span>${echap(maj(c.nom))}</span><span class="${ok ? "ok" : "pas-ok"}">${ok ? "OK" : echap(c.statut)}</span></h3>
+        <div class="compare">
+          <span class="lib">${echap(c.gauche.libelle)}${c.gauche.page ? `, p. ${c.gauche.page}` : ""}</span><span class="num">${m(c.gauche)}</span>
+          <span class="lib">${echap(c.droite.libelle)}${c.droite.page ? `, p. ${c.droite.page}` : ""}</span><span class="num">${m(c.droite)}</span>
+        </div></div>`;
+    }).join("");
+
+    const tete = `<div class="rang tete"><div class="lib">Chiffre</div><div class="c">N (${r.annee})</div><div class="c">N-1 (${r.annee - 1})</div><div class="c evo">Évolution</div></div>`;
+    $("chiffres").innerHTML = tete + r.chiffres.map((c) =>
+      `<div class="rang"><div class="lib"><b>${echap(c.libelle)}</b><span class="sous">${ETAT[c.etat] || c.etat}${c.page ? `, page ${c.page}` : ""}</span></div>
+        ${celluleChiffre(c, "N")}${celluleChiffre(c, "N-1")}<div class="c evo num"><span class="evo-lib">Évolution</span><span>${evolution(c.evolution)}</span></div>
+        <div class="detail panneau" role="region"></div></div>`).join("");
+    brancher($("chiffres"), (b) => detailChiffre(r.chiffres.find((x) => x.code === b.dataset.code), b.dataset.ex));
+
+    const parNom = {};
+    r.indicateurs.forEach((i) => { (parNom[i.nom] = parNom[i.nom] || {})[i.exercice] = i; });
+    $("indicateurs").innerHTML = `<div class="rang tete"><div class="lib">Indicateur</div><div class="c">N (${r.annee})</div><div class="c">N-1 (${r.annee - 1})</div></div>` +
+      D.ordre_indicateurs.map((nom) => {
+        const q = parNom[nom] || {};
+        const f = (q.N || q["N-1"] || {}).formule || "";
+        return `<div class="rang"><div class="lib"><b>${echap(maj(nom))}</b><span class="sous">${echap(f)}</span></div>
+          ${celluleIndicateur(q.N)}${celluleIndicateur(q["N-1"])}<div class="detail" role="region"></div></div>`;
+      }).join("");
+    brancher($("indicateurs"), (b) => detailIndicateur(parNom[b.dataset.nom][b.dataset.ex]));
+  }
+
+  const a = D.auteur;
+  $("auteur").innerHTML = `${echap(a.texte)} · <a href="${a.github}">GitHub</a>`;
+  $("choix").innerHTML = D.rapports.map((r, k) =>
+    `<button type="button" role="tab" data-k="${k}">${echap(r.societe)} ${r.annee}</button>`).join("");
+  $("choix").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => afficher(Number(b.dataset.k))));
+  const guillemets = (t) => t.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»");
+  const liste = (l) => l.map((x) => `<li>${guillemets(echap(x.texte))} <span class="petit">(<a href="${D.depot}/blob/main/${x.source}">source</a>)</span></li>`).join("");
+  $("mesures").innerHTML = liste(D.mesures);
+  $("limites").innerHTML = liste(D.limites);
+  $("depot").href = D.depot;
+  $("depot").textContent = D.depot.replace(/^https:\/\//, "");
+  afficher(0);
+})();
+</script>
+</body>
+</html>
