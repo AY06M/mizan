@@ -83,25 +83,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_ca.png",
       "largeur": 1010,
-      "hauteur": 79,
+      "hauteur": 135,
       "entete": true,
       "N": {
        "x": 0.684,
        "l": 0.0915,
-       "y": 0.7089,
-       "h": 0.2785
+       "y": 0.762,
+       "h": 0.1264,
+       "vide": false
       },
       "N-1": {
        "x": 0.8334,
        "l": 0.0915,
-       "y": 0.7089,
-       "h": 0.2785
+       "y": 0.762,
+       "h": 0.1264,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7089,
-       "h": 0.2785
+       "y": 0.762,
+       "h": 0.1264
       }
      },
      "evolution": {
@@ -135,25 +137,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_iii.png",
       "largeur": 1010,
-      "hauteur": 80,
+      "hauteur": 144,
       "entete": true,
       "N": {
        "x": 0.684,
        "l": 0.0915,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.7513,
+       "h": 0.1228,
+       "vide": false
       },
       "N-1": {
        "x": 0.8334,
        "l": 0.0915,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.7513,
+       "h": 0.1228,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.7513,
+       "h": 0.1228
       }
      },
      "evolution": {
@@ -187,25 +191,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_vi.png",
       "largeur": 1029,
-      "hauteur": 80,
+      "hauteur": 174,
       "entete": true,
       "N": {
        "x": 0.6929,
        "l": 0.0874,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.7024,
+       "h": 0.1033,
+       "vide": false
       },
       "N-1": {
        "x": 0.8395,
        "l": 0.0874,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.7024,
+       "h": 0.1033,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.7024,
+       "h": 0.1033
       }
      },
      "evolution": {
@@ -239,25 +245,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_vii.png",
       "largeur": 1031,
-      "hauteur": 80,
+      "hauteur": 142,
       "entete": true,
       "N": {
        "x": 0.6842,
        "l": 0.0958,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.8524,
+       "h": 0.1266,
+       "vide": false
       },
       "N-1": {
        "x": 0.8304,
        "l": 0.0958,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.8524,
+       "h": 0.1266,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7,
-       "h": 0.2875
+       "y": 0.8524,
+       "h": 0.1266
       }
      },
      "evolution": {
@@ -291,25 +299,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_x.png",
       "largeur": 997,
-      "hauteur": 110,
+      "hauteur": 202,
       "entete": true,
       "N": {
        "x": 0.7365,
        "l": 0.089,
-       "y": 0.7727,
-       "h": 0.2182
+       "y": 0.7439,
+       "h": 0.0944,
+       "vide": false
       },
       "N-1": {
        "x": 0.8583,
        "l": 0.0956,
-       "y": 0.7727,
-       "h": 0.2182
+       "y": 0.7439,
+       "h": 0.0944,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7727,
-       "h": 0.2182
+       "y": 0.7439,
+       "h": 0.0944
       }
      },
      "evolution": {
@@ -343,25 +353,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_xi.png",
       "largeur": 998,
-      "hauteur": 110,
+      "hauteur": 198,
       "entete": true,
       "N": {
        "x": 0.7208,
        "l": 0.105,
-       "y": 0.7727,
-       "h": 0.2182
+       "y": 0.7401,
+       "h": 0.0963,
+       "vide": false
       },
       "N-1": {
        "x": 0.849,
        "l": 0.105,
-       "y": 0.7727,
-       "h": 0.2182
+       "y": 0.7401,
+       "h": 0.0963,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7727,
-       "h": 0.2182
+       "y": 0.7401,
+       "h": 0.0963
       }
      },
      "evolution": {
@@ -395,25 +407,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_xii.png",
       "largeur": 999,
-      "hauteur": 111,
+      "hauteur": 199,
       "entete": true,
       "N": {
        "x": 0.7308,
        "l": 0.0954,
-       "y": 0.7658,
-       "h": 0.2252
+       "y": 0.7363,
+       "h": 0.0958,
+       "vide": false
       },
       "N-1": {
        "x": 0.8589,
        "l": 0.0954,
-       "y": 0.7658,
-       "h": 0.2252
+       "y": 0.7363,
+       "h": 0.0958,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7658,
-       "h": 0.2252
+       "y": 0.7363,
+       "h": 0.0958
       }
      },
      "evolution": {
@@ -447,25 +461,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_cp.png",
       "largeur": 983,
-      "hauteur": 107,
+      "hauteur": 116,
       "entete": true,
       "N": {
        "x": 0.5906,
        "l": 0.1088,
-       "y": 0.7664,
-       "h": 0.2243
+       "y": 0.6747,
+       "h": 0.162,
+       "vide": false
       },
       "N-1": {
        "x": 0.8437,
        "l": 0.1088,
-       "y": 0.7664,
-       "h": 0.2243
+       "y": 0.6747,
+       "h": 0.162,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7664,
-       "h": 0.2243
+       "y": 0.6747,
+       "h": 0.162
       }
      },
      "evolution": {
@@ -499,20 +515,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_df.png",
       "largeur": 983,
-      "hauteur": 63,
+      "hauteur": 94,
       "entete": true,
       "N": {
        "x": 0.5906,
        "l": 0.1088,
-       "y": 0.6032,
-       "h": 0.381
+       "y": 0.6012,
+       "h": 0.1999,
+       "vide": false
       },
-      "N-1": null,
+      "N-1": {
+       "x": 0.8538,
+       "l": 0.0987,
+       "y": 0.6012,
+       "h": 0.1999,
+       "vide": true
+      },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.6032,
-       "h": 0.381
+       "y": 0.6012,
+       "h": 0.1999
       }
      },
      "evolution": {
@@ -546,25 +569,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_stk.png",
       "largeur": 1003,
-      "hauteur": 139,
+      "hauteur": 169,
       "entete": true,
       "N": {
        "x": 0.6772,
        "l": 0.0828,
-       "y": 0.8273,
-       "h": 0.1655
+       "y": 0.7638,
+       "h": 0.1029,
+       "vide": false
       },
       "N-1": {
        "x": 0.8409,
        "l": 0.0828,
-       "y": 0.8273,
-       "h": 0.1655
+       "y": 0.7638,
+       "h": 0.1029,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8273,
-       "h": 0.1655
+       "y": 0.7638,
+       "h": 0.1029
       }
      },
      "evolution": {
@@ -598,25 +623,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_cli.png",
       "largeur": 1003,
-      "hauteur": 138,
+      "hauteur": 162,
       "entete": true,
       "N": {
        "x": 0.6776,
        "l": 0.0824,
-       "y": 0.8333,
-       "h": 0.1594
+       "y": 0.7475,
+       "h": 0.1055,
+       "vide": false
       },
       "N-1": {
        "x": 0.8413,
        "l": 0.0824,
-       "y": 0.8333,
-       "h": 0.1594
+       "y": 0.7475,
+       "h": 0.1055,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8333,
-       "h": 0.1594
+       "y": 0.7475,
+       "h": 0.1055
       }
      },
      "evolution": {
@@ -650,25 +677,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_frn.png",
       "largeur": 983,
-      "hauteur": 107,
+      "hauteur": 132,
       "entete": true,
       "N": {
        "x": 0.6007,
        "l": 0.0987,
-       "y": 0.7664,
-       "h": 0.2243
+       "y": 0.7168,
+       "h": 0.1424,
+       "vide": false
       },
       "N-1": {
        "x": 0.8538,
        "l": 0.0987,
-       "y": 0.7664,
-       "h": 0.2243
+       "y": 0.7168,
+       "h": 0.1424,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7664,
-       "h": 0.2243
+       "y": 0.7168,
+       "h": 0.1424
       }
      },
      "evolution": {
@@ -702,25 +731,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_tra.png",
       "largeur": 1002,
-      "hauteur": 139,
+      "hauteur": 173,
       "entete": true,
       "N": {
        "x": 0.6697,
        "l": 0.0903,
-       "y": 0.8273,
-       "h": 0.1655
+       "y": 0.7289,
+       "h": 0.1034,
+       "vide": false
       },
       "N-1": {
        "x": 0.8397,
        "l": 0.0842,
-       "y": 0.8273,
-       "h": 0.1655
+       "y": 0.7289,
+       "h": 0.1034,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8273,
-       "h": 0.1655
+       "y": 0.7289,
+       "h": 0.1034
       }
      },
      "evolution": {
@@ -754,25 +785,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/cimar_rfa_2025_trp.png",
       "largeur": 983,
-      "hauteur": 108,
+      "hauteur": 164,
       "entete": true,
       "N": {
        "x": 0.5951,
        "l": 0.1046,
-       "y": 0.7593,
-       "h": 0.2315
+       "y": 0.6252,
+       "h": 0.1208,
+       "vide": false
       },
       "N-1": {
        "x": 0.8483,
        "l": 0.1046,
-       "y": 0.7593,
-       "h": 0.2315
+       "y": 0.6252,
+       "h": 0.1208,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7593,
-       "h": 0.2315
+       "y": 0.6252,
+       "h": 0.1208
       }
      },
      "evolution": {
@@ -1158,25 +1191,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_ca.png",
       "largeur": 793,
-      "hauteur": 64,
+      "hauteur": 93,
       "entete": true,
       "N": {
        "x": 0.6884,
        "l": 0.1037,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "N-1": {
        "x": 0.8498,
        "l": 0.1037,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136
       }
      },
      "evolution": {
@@ -1210,25 +1245,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_iii.png",
       "largeur": 793,
-      "hauteur": 64,
+      "hauteur": 93,
       "entete": true,
       "N": {
        "x": 0.6981,
        "l": 0.0941,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "N-1": {
        "x": 0.8594,
        "l": 0.0941,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136
       }
      },
      "evolution": {
@@ -1262,25 +1299,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_vi.png",
       "largeur": 793,
-      "hauteur": 64,
+      "hauteur": 93,
       "entete": true,
       "N": {
        "x": 0.7118,
        "l": 0.0803,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "N-1": {
        "x": 0.8732,
        "l": 0.0803,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136
       }
      },
      "evolution": {
@@ -1314,25 +1353,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_vii.png",
       "largeur": 793,
-      "hauteur": 64,
+      "hauteur": 93,
       "entete": true,
       "N": {
        "x": 0.6981,
        "l": 0.0941,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "N-1": {
        "x": 0.8594,
        "l": 0.0941,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136
       }
      },
      "evolution": {
@@ -1366,25 +1407,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_x.png",
       "largeur": 793,
-      "hauteur": 64,
+      "hauteur": 93,
       "entete": true,
       "N": {
        "x": 0.7014,
        "l": 0.0907,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "N-1": {
        "x": 0.849,
        "l": 0.1045,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136
       }
      },
      "evolution": {
@@ -1418,25 +1461,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_xi.png",
       "largeur": 793,
-      "hauteur": 64,
+      "hauteur": 93,
       "entete": true,
       "N": {
        "x": 0.6981,
        "l": 0.0941,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "N-1": {
        "x": 0.8594,
        "l": 0.0941,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136
       }
      },
      "evolution": {
@@ -1470,25 +1515,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_xii.png",
       "largeur": 793,
-      "hauteur": 64,
+      "hauteur": 93,
       "entete": true,
       "N": {
        "x": 0.6981,
        "l": 0.0941,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "N-1": {
        "x": 0.8594,
        "l": 0.0941,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5706,
+       "h": 0.2136
       }
      },
      "evolution": {
@@ -1522,25 +1569,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_cp.png",
       "largeur": 790,
-      "hauteur": 64,
+      "hauteur": 69,
       "entete": true,
       "N": {
        "x": 0.691,
        "l": 0.1041,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.4019,
+       "h": 0.2878,
+       "vide": false
       },
       "N-1": {
        "x": 0.853,
        "l": 0.1041,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.4019,
+       "h": 0.2878,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.4019,
+       "h": 0.2878
       }
      },
      "evolution": {
@@ -1574,25 +1623,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_df.png",
       "largeur": 790,
-      "hauteur": 64,
+      "hauteur": 96,
       "entete": true,
       "N": {
        "x": 0.7339,
        "l": 0.0612,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5712,
+       "h": 0.2069,
+       "vide": false
       },
       "N-1": {
        "x": 0.8959,
        "l": 0.0612,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5712,
+       "h": 0.2069,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5712,
+       "h": 0.2069
       }
      },
      "evolution": {
@@ -1626,25 +1677,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_stk.png",
       "largeur": 802,
-      "hauteur": 64,
+      "hauteur": 107,
       "entete": true,
       "N": {
        "x": 0.7677,
        "l": 0.0794,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.6246,
+       "h": 0.1856,
+       "vide": false
       },
       "N-1": {
        "x": 0.8953,
        "l": 0.0794,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.6246,
+       "h": 0.1856,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.6246,
+       "h": 0.1856
       }
      },
      "evolution": {
@@ -1678,25 +1731,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_cli.png",
       "largeur": 802,
-      "hauteur": 76,
+      "hauteur": 107,
       "entete": true,
       "N": {
        "x": 0.754,
        "l": 0.093,
-       "y": 0.6579,
-       "h": 0.3289
+       "y": 0.6246,
+       "h": 0.1856,
+       "vide": false
       },
       "N-1": {
        "x": 0.8817,
        "l": 0.093,
-       "y": 0.6579,
-       "h": 0.3289
+       "y": 0.6246,
+       "h": 0.1856,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.6579,
-       "h": 0.3289
+       "y": 0.6246,
+       "h": 0.1856
       }
      },
      "evolution": {
@@ -1730,25 +1785,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_frn.png",
       "largeur": 790,
-      "hauteur": 64,
+      "hauteur": 96,
       "entete": true,
       "N": {
        "x": 0.7007,
        "l": 0.0944,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5712,
+       "h": 0.2069,
+       "vide": false
       },
       "N-1": {
        "x": 0.8627,
        "l": 0.0944,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5712,
+       "h": 0.2069,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5712,
+       "h": 0.2069
       }
      },
      "evolution": {
@@ -1782,25 +1839,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_tra.png",
       "largeur": 802,
-      "hauteur": 64,
+      "hauteur": 109,
       "entete": true,
       "N": {
        "x": 0.7677,
        "l": 0.0794,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.6132,
+       "h": 0.1822,
+       "vide": false
       },
       "N-1": {
        "x": 0.8953,
        "l": 0.0794,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.6132,
+       "h": 0.1822,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.6132,
+       "h": 0.1822
       }
      },
      "evolution": {
@@ -1834,25 +1893,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/maroc_telecom_doc_enregistrement_universel_2020_trp.png",
       "largeur": 790,
-      "hauteur": 64,
+      "hauteur": 97,
       "entete": true,
       "N": {
        "x": 0.691,
        "l": 0.1041,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5653,
+       "h": 0.2048,
+       "vide": false
       },
       "N-1": {
        "x": 0.853,
        "l": 0.1041,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5653,
+       "h": 0.2048,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.5938,
-       "h": 0.3906
+       "y": 0.5653,
+       "h": 0.2048
       }
      },
      "evolution": {
@@ -2238,15 +2299,15 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_ca.png",
       "largeur": 955,
-      "hauteur": 162,
+      "hauteur": 219,
       "entete": true,
       "N": null,
       "N-1": null,
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8143,
+       "h": 0.0989
       }
      },
      "evolution": {
@@ -2280,25 +2341,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_iii.png",
       "largeur": 991,
-      "hauteur": 162,
+      "hauteur": 220,
       "entete": true,
       "N": {
        "x": 0.6692,
        "l": 0.1291,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8145,
+       "h": 0.0985,
+       "vide": false
       },
       "N-1": {
        "x": 0.7939,
        "l": 0.1291,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8145,
+       "h": 0.0985,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8145,
+       "h": 0.0985
       }
      },
      "evolution": {
@@ -2332,25 +2395,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_vi.png",
       "largeur": 991,
-      "hauteur": 162,
+      "hauteur": 223,
       "entete": true,
       "N": {
        "x": 0.6766,
        "l": 0.1218,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8071,
+       "h": 0.0972,
+       "vide": false
       },
       "N-1": {
        "x": 0.8013,
        "l": 0.1218,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8071,
+       "h": 0.0972,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8071,
+       "h": 0.0972
       }
      },
      "evolution": {
@@ -2384,25 +2449,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_vii.png",
       "largeur": 991,
-      "hauteur": 162,
+      "hauteur": 223,
       "entete": true,
       "N": {
        "x": 0.6692,
        "l": 0.1291,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.812,
+       "h": 0.0972,
+       "vide": false
       },
       "N-1": {
        "x": 0.7939,
        "l": 0.1291,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.812,
+       "h": 0.0972,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.812,
+       "h": 0.0972
       }
      },
      "evolution": {
@@ -2436,25 +2503,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_x.png",
       "largeur": 991,
-      "hauteur": 161,
+      "hauteur": 221,
       "entete": true,
       "N": {
        "x": 0.6766,
        "l": 0.1218,
-       "y": 0.8323,
-       "h": 0.1615
+       "y": 0.8144,
+       "h": 0.098,
+       "vide": false
       },
       "N-1": {
        "x": 0.8013,
        "l": 0.1218,
-       "y": 0.8323,
-       "h": 0.1615
+       "y": 0.8144,
+       "h": 0.098,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8323,
-       "h": 0.1615
+       "y": 0.8144,
+       "h": 0.098
       }
      },
      "evolution": {
@@ -2488,25 +2557,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_xi.png",
       "largeur": 991,
-      "hauteur": 161,
+      "hauteur": 220,
       "entete": true,
       "N": {
        "x": 0.6692,
        "l": 0.1291,
-       "y": 0.8323,
-       "h": 0.1615
+       "y": 0.8158,
+       "h": 0.0985,
+       "vide": false
       },
       "N-1": {
        "x": 0.7939,
        "l": 0.1291,
-       "y": 0.8323,
-       "h": 0.1615
+       "y": 0.8158,
+       "h": 0.0985,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8323,
-       "h": 0.1615
+       "y": 0.8158,
+       "h": 0.0985
       }
      },
      "evolution": {
@@ -2540,25 +2611,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_xii.png",
       "largeur": 991,
-      "hauteur": 162,
+      "hauteur": 220,
       "entete": true,
       "N": {
        "x": 0.6692,
        "l": 0.1291,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8141,
+       "h": 0.0985,
+       "vide": false
       },
       "N-1": {
        "x": 0.7939,
        "l": 0.1291,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8141,
+       "h": 0.0985,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.8272,
-       "h": 0.1667
+       "y": 0.8141,
+       "h": 0.0985
       }
      },
      "evolution": {
@@ -2592,25 +2665,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_cp.png",
       "largeur": 991,
-      "hauteur": 88,
+      "hauteur": 138,
       "entete": true,
       "N": {
        "x": 0.6512,
        "l": 0.1373,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6353,
+       "h": 0.157,
+       "vide": false
       },
       "N-1": {
        "x": 0.7855,
        "l": 0.1373,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6353,
+       "h": 0.157,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6353,
+       "h": 0.157
       }
      },
      "evolution": {
@@ -2644,25 +2719,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_df.png",
       "largeur": 991,
-      "hauteur": 88,
+      "hauteur": 138,
       "entete": true,
       "N": {
        "x": 0.6594,
        "l": 0.1291,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6362,
+       "h": 0.157,
+       "vide": false
       },
       "N-1": {
        "x": 0.7937,
        "l": 0.1291,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6362,
+       "h": 0.157,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6362,
+       "h": 0.157
       }
      },
      "evolution": {
@@ -2696,25 +2773,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_stk.png",
       "largeur": 991,
-      "hauteur": 127,
+      "hauteur": 150,
       "entete": true,
       "N": {
        "x": 0.672,
        "l": 0.1168,
-       "y": 0.7795,
-       "h": 0.2126
+       "y": 0.7258,
+       "h": 0.1444,
+       "vide": false
       },
       "N-1": {
        "x": 0.8063,
        "l": 0.1168,
-       "y": 0.7795,
-       "h": 0.2126
+       "y": 0.7258,
+       "h": 0.1444,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7795,
-       "h": 0.2126
+       "y": 0.7258,
+       "h": 0.1444
       }
      },
      "evolution": {
@@ -2748,25 +2827,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_cli.png",
       "largeur": 991,
-      "hauteur": 126,
+      "hauteur": 150,
       "entete": true,
       "N": {
        "x": 0.6597,
        "l": 0.1291,
-       "y": 0.7857,
-       "h": 0.2063
+       "y": 0.7229,
+       "h": 0.1444,
+       "vide": false
       },
       "N-1": {
        "x": 0.794,
        "l": 0.1291,
-       "y": 0.7857,
-       "h": 0.2063
+       "y": 0.7229,
+       "h": 0.1444,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7857,
-       "h": 0.2063
+       "y": 0.7229,
+       "h": 0.1444
       }
      },
      "evolution": {
@@ -2800,25 +2881,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_frn.png",
       "largeur": 991,
-      "hauteur": 88,
+      "hauteur": 137,
       "entete": true,
       "N": {
        "x": 0.6717,
        "l": 0.1168,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6292,
+       "h": 0.1582,
+       "vide": false
       },
       "N-1": {
        "x": 0.806,
        "l": 0.1168,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6292,
+       "h": 0.1582,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.6818,
-       "h": 0.3068
+       "y": 0.6292,
+       "h": 0.1582
       }
      },
      "evolution": {
@@ -2852,25 +2935,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_tra.png",
       "largeur": 991,
-      "hauteur": 127,
+      "hauteur": 154,
       "entete": true,
       "N": {
        "x": 0.6728,
        "l": 0.116,
-       "y": 0.7795,
-       "h": 0.2126
+       "y": 0.7126,
+       "h": 0.1407,
+       "vide": false
       },
       "N-1": {
        "x": 0.8062,
        "l": 0.1168,
-       "y": 0.7795,
-       "h": 0.2126
+       "y": 0.7126,
+       "h": 0.1407,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.7795,
-       "h": 0.2126
+       "y": 0.7126,
+       "h": 0.1407
       }
      },
      "evolution": {
@@ -2904,25 +2989,27 @@ window.MIZAN_DEMO = {
      "extrait": {
       "fichier": "extraits/lafargeholcim_rfa_2025_trp.png",
       "largeur": 991,
-      "hauteur": 89,
+      "hauteur": 139,
       "entete": true,
       "N": {
        "x": 0.6717,
        "l": 0.1168,
-       "y": 0.6742,
-       "h": 0.3146
+       "y": 0.6307,
+       "h": 0.1568,
+       "vide": false
       },
       "N-1": {
        "x": 0.806,
        "l": 0.1168,
-       "y": 0.6742,
-       "h": 0.3146
+       "y": 0.6307,
+       "h": 0.1568,
+       "vide": false
       },
       "ligne": {
        "x": 0.003,
        "l": 0.994,
-       "y": 0.6742,
-       "h": 0.3146
+       "y": 0.6307,
+       "h": 0.1568
       }
      },
      "evolution": {
@@ -3237,8 +3324,7 @@ window.MIZAN_DEMO = {
   }
  ],
  "auteur": {
-  "texte": "Projet personnel d'Aymen Ibnelhabib, élève ingénieur en IA et science des données (EMSI Casablanca)",
-  "github": "https://github.com/AY06M"
+  "texte": "Projet personnel d'Aymen Ibnelhabib, élève ingénieur en IA et science des données (EMSI Casablanca)"
  },
  "mesures": [
   {

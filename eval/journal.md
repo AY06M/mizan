@@ -1803,3 +1803,20 @@ Fichiers : `scripts/construit_demo.py` écrit `site/donnees.js` et les extraits 
 - Tests : 216 réussis.
 
 D1 est validée. GitHub Pages n'est pas activé et le README ne renvoie pas encore vers la page.
+
+### Corrections après relecture (1er janvier 2027)
+
+L'auteur a relu la page commitée (45a969e). Corrections, sans toucher à `src/` : les sorties de Mizan ne changent pas.
+
+1. LafargeHolcim : l'explication du chiffre d'affaires refusé était fausse. Elle reprend maintenant la vraie raison, décrite dans docs/chiffres_cles.md : le tiret placé devant le montant peut vouloir dire « case vide » ou « moins », et Mizan ne tranche pas.
+2. Cimar, dettes de financement N-1 : la case vide est entourée. Une case vide n'a pas de montant à situer : elle est placée dans sa colonne d'après le bord droit et la largeur médians des montants lus sur la même page (montants alignés à droite dans les états CGNC). Nouveau test : chaque chiffre retenu a son extrait et son cercle, case vide comprise.
+3. Extraits : en-tête entier (titres de colonnes sur plusieurs lignes, numéros de colonnes 1, 2, 3=1+2, 4), une rangée entière au-dessus et en dessous de la ligne lue, cercles non rognés. L'en-tête s'arrête aux rangées qui portent un montant et ignore la colonne des libellés ; un chiffre seul non nul, nu ou entre parenthèses, n'est pas un montant (numéro de colonne ou renvoi de note). Les 42 extraits relus à l'œil.
+4. Écarts des calculs : « écart 0 », ou l'écart dans l'unité du rapport. Rapport en milliers (Maroc Telecom) : « écart de 1 millier de DH, dû aux arrondis du rapport », chaque ligne y étant arrondie au millier. Rapport au centime (LafargeHolcim, trésorerie passif N, 0,01 DH) : « dans la tolérance d'arrondi », la cause n'ayant pas été vérifiée.
+5. Colonne « Évolution » élargie : plus aucun montant ne dépasse ; aucun débordement à 360 px sur les 3 rapports.
+6. En haut : lien « Code du projet » vers le dépôt.
+
+Après le changement des extraits, l'auteur a recontrôlé à l'écran trois points : la case vide de Cimar est entourée, l'écart de Maroc Telecom est bien écrit, le texte de LafargeHolcim est le bon. Les 9 montants de d) n'ont pas été recontrôlés sur les nouveaux extraits ; les chiffres affichés, eux, n'ont pas changé (test a), 82/82).
+
+Poids du dossier `site/` : 457 687 octets (0,46 Mo), 44 fichiers, sous les 2 Mo du critère c). Tests : 217 réussis.
+
+La page reste locale, par choix : GitHub Pages n'est pas activé, aucun workflow de publication, aucun lien vers une page en ligne. Le lien LinkedIn est retiré de la ligne « Auteur » du README.

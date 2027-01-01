@@ -137,6 +137,6 @@ Cadrage, outils existants et architecture prévue : [docs/cadrage.md](docs/cadra
 
 ---
 
-**Auteur :** Aymen Ibnelhabib, élève ingénieur en IA et science des données (EMSI Casablanca), [LinkedIn](https://linkedin.com/in/aymenibnelhabib)
+**Auteur :** Aymen Ibnelhabib, élève ingénieur en IA et science des données (EMSI Casablanca)
 
 **Licence :** [MIT](LICENSE) pour le code. Les rapports restent la propriété de leurs émetteurs.

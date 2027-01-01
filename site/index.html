@@ -66,7 +66,7 @@ figcaption { font-size: 13px; color: var(--gris); margin-top: 6px; }
 .compare .num { text-align: right; }
 
 /* Tableaux : chiffres clés et indicateurs (mêmes colonnes pour l'en-tête et les lignes) */
-.rang { display: grid; grid-template-columns: minmax(0, 1fr) 160px 160px 120px; column-gap: 14px; row-gap: 2px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--gris-clair); }
+.rang { display: grid; grid-template-columns: minmax(0, 1fr) 160px 160px 170px; column-gap: 14px; row-gap: 2px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--gris-clair); }
 .ind .rang { grid-template-columns: minmax(0, 1fr) 160px 160px; }
 .rang.tete { font-size: 13px; color: var(--gris); border-bottom: 1px solid var(--bord); padding: 4px 0; }
 .rang > .c { text-align: right; min-width: 0; }
@@ -155,7 +155,7 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--bord);
   const ETAT = { cpc: "compte de produits et charges", actif: "bilan, actif", passif: "bilan, passif" };
   // Raisons techniques de Mizan, dites en mots simples.
   const EXPLICATIONS = {
-    "séparation des montants ambiguë": "Sur cette ligne, des signes sont si proches que Mizan ne peut pas savoir avec certitude où finit un montant et où commence le suivant. Plutôt que de risquer un chiffre faux, il n'en retient aucun.",
+    "séparation des montants ambiguë": "À l'œil, cette ligne se lit. Mais le tiret placé devant le montant peut vouloir dire «\u00a0case vide\u00a0» ou «\u00a0moins\u00a0», et un mauvais choix changerait le signe du chiffre d'affaires. Mizan ne tranche pas : il ne retient rien.",
   };
   const expliquer = (raison) => EXPLICATIONS[raison] || raison;
   const echap = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -167,6 +167,19 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--bord);
   let R = null;  // rapport affiché
 
   const montant = (dh) => typo(nf(R.affichage.decimales).format(dh / R.affichage.diviseur));
+  // Écart d'un calcul, lu dans l'unité de la page : « écart 0 », ou l'écart en unité du rapport.
+  // Rapport en milliers : chaque ligne y est arrondie au millier, l'écart vient de ces arrondis.
+  // Rapport au centime : rien n'y est arrondi, la cause de l'écart n'est pas vérifiée ; on dit
+  // seulement qu'il reste dans la tolérance d'arrondi de Mizan.
+  function ecarts(calcul) {
+    return calcul.replace(/écart ([−-]?[\d\u00a0\u202f ]+(?:,\d+)?)/g, (_, e) => {
+      const v = Math.abs(Number(e.replace(/[−-]/, "").replace(/[\u00a0\u202f ]/g, "").replace(",", ".")));
+      if (v === 0) return "écart 0";
+      const txt = typo(nf(R.affichage.decimales).format(v));
+      const u = R.affichage.diviseur === 1 ? "DH" : (v === 1 ? "millier de DH" : "milliers de DH");
+      return `écart de ${txt} ${u}, ${R.affichage.diviseur === 1 ? "dans la tolérance d'arrondi" : "dû aux arrondis du rapport"}`;
+    });
+  }
   const signe = (v, texte) => (v > 0 ? "+" : "") + texte;
   const uniteCourte = () => R.affichage.diviseur === 1 ? "DH" : "milliers de DH";
   function valeurIndicateur(i) {
@@ -220,7 +233,7 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--bord);
                ["Où", `${ETAT[c.etat] || c.etat}, page ${c.page}`]];
     if (x.statut === "retenu") {
       l.push(["Valeur", x.vide ? "cellule vide, comptée pour zéro" : `${montant(x.valeur_dh)} ${uniteCourte()}`]);
-      l.push(["Confirmé par", typo(echap(x.calcul)).replace(/; /g, "<br>")]);
+      l.push(["Confirmé par", typo(echap(ecarts(x.calcul))).replace(/; /g, "<br>")]);
       l.push(["Force", echap(x.force)]);
       return figure(c, ex) + `<dl>${l.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`;
     }
@@ -335,7 +348,7 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--bord);
   }
 
   const a = D.auteur;
-  $("auteur").innerHTML = `${echap(a.texte)} · <a href="${a.github}">GitHub</a>`;
+  $("auteur").innerHTML = `${echap(a.texte)} · <a href="${D.depot}">Code du projet</a>`;
   $("choix").innerHTML = D.rapports.map((r, k) =>
     `<button type="button" role="tab" data-k="${k}">${echap(r.societe)} ${r.annee}</button>`).join("");
   $("choix").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => afficher(Number(b.dataset.k))));

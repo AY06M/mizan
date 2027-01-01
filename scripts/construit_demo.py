@@ -37,8 +37,7 @@ RAPPORTS = {"Cimar_RFA_2025.pdf": ("tout confirmé", "CA", "N"),
             "Maroc_Telecom_doc_enregistrement_universel_2020.pdf": ("ratio juste qui peut tromper", "TRP", "N"),
             "LafargeHolcim_RFA_2025.pdf": ("abstention", "CA", "N")}
 AUTEUR = {"texte": "Projet personnel d'Aymen Ibnelhabib, élève ingénieur en IA et science des données "
-                   "(EMSI Casablanca)",
-          "github": "https://github.com/AY06M"}
+                   "(EMSI Casablanca)"}
 SITE = ROOT / "site"
 EXTRAITS = SITE / "extraits"
 DPI = 130
@@ -50,6 +49,13 @@ CONTROLES = {"actif = passif": ("total_actif", "total_passif", "Total de l'actif
 # « Totaux de l'exercice », une date de clôture ou une année.
 ENTETE = re.compile(r"(?i)^(exercice|pr[ée]c[ée]dent|brut|net|totaux|amortissements|"
                     r"\d{2}/\d{2}/\d{4}|20\d\d|n|n-1)$")
+MONTANT = re.compile(r"^[−(-]?[\d.,\u00a0\u202f]*\d[\d.,\u00a0\u202f)]*$")
+
+
+def vrai_montant(texte: str) -> bool:
+    # Un chiffre seul non nul, nu ou entre parenthèses (« 1 », « (1) »), numérote une colonne ou
+    # renvoie à une note : ce n'est pas un montant. « 0 » en est un.
+    return bool(MONTANT.match(texte)) and not re.fullmatch(r"\(?[1-9]\)?", texte)
 
 # Formules en mots et composants de chaque indicateur (codes des chiffres clés ; RN : résultat net
 # du CPC, chiffre principal confirmé par le contrôle bilan = CPC).
@@ -110,7 +116,7 @@ def bornes_zone(c: dict) -> tuple[float, float]:
 
 
 def bande_entete(mots: list[dict], haut_ligne: float, xs: list[tuple[float, float]],
-                 gauche: float, droite: float) -> tuple[float, float] | None:
+                 gauche: float, droite: float, label_droite: float) -> tuple[float, float] | None:
     """Bande verticale de l'en-tête des colonnes : mots d'en-tête au-dessus de la ligne, placés
     au-dessus d'une colonne de montants lue. None si rien n'est trouvé."""
     def sur_colonne(w):
@@ -122,17 +128,74 @@ def bande_entete(mots: list[dict], haut_ligne: float, xs: list[tuple[float, floa
     bas = max(w["bottom"] for w in cands)
     bloc = [w for w in cands if w["bottom"] >= bas - 50]
     haut = min(w["top"] for w in bloc)
-    # Étend la bande aux mots qui la chevauchent (titres sur deux lignes, cases d'en-tête hautes),
-    # sans descendre jusqu'à la ligne lue.
-    autour = [w for w in mots if gauche - 5 <= w["x0"] <= droite + 5 and w["top"] < bas
-              and w["bottom"] > haut and w["bottom"] < haut_ligne - 1]
-    haut = min([haut] + [w["top"] for w in autour])
-    bas = max([bas] + [w["bottom"] for w in autour])
-    return haut - 6, bas + 4
+    # Fin de la colonne des libellés : premier montant du tableau, entre l'en-tête et la ligne lue
+    # (la ligne lue peut n'avoir de montant que dans les dernières colonnes).
+    label_droite = min([label_droite] + [w["x0"] for w in mots if bas < w["top"] and w["bottom"] < haut_ligne + 1
+                                         and gauche <= w["x0"] <= droite and vrai_montant(w["text"])])
+    # Étend la bande, vers le haut et vers le bas, aux mots sans montant qui la touchent (titres de
+    # colonnes sur plusieurs lignes : « Opérations » au-dessus, « précédents » en dessous), sans
+    # atteindre la ligne lue ni dépasser 90 pt de hauteur.
+    # Seuls comptent les mots placés au-dessus des colonnes de montants (pas ceux de la colonne
+    # des libellés : titre de page, rubriques du tableau), hors des rangées qui portent un montant.
+    # Un chiffre seul, non nul (« 1 », « 2 », « 4 »), numérote les colonnes dans les modèles CGNC :
+    # ce n'est pas un montant, la rangée reste dans l'en-tête.
+    montants = [w for w in mots if w["x0"] > label_droite - 2 and w["bottom"] < haut_ligne - 1
+                and vrai_montant(w["text"])]
+
+    def sur_rangee_chiffree(w):
+        return any(min(w["bottom"], m["bottom"]) - max(w["top"], m["top"]) > 0.5 * (w["bottom"] - w["top"])
+                   for m in montants)
+    dans = [w for w in mots if label_droite - 2 < w["x0"] <= droite + 5 and w["bottom"] < haut_ligne - 1
+            and not vrai_montant(w["text"]) and not sur_rangee_chiffree(w)]
+    while True:
+        proches = [w for w in dans if w["top"] < bas + 7 and w["bottom"] > haut - 7]
+        h2 = min([haut] + [w["top"] for w in proches])
+        b2 = max([bas] + [w["bottom"] for w in proches])
+        if (h2, b2) == (haut, bas) or b2 - h2 > 90:
+            break
+        haut, bas = h2, b2
+    # Marges : 6 pt au-dessus, 4 pt en dessous, réduites de moitié de l'écart au texte voisin
+    # (pas de bout de titre ni de rangée rogné au bord de l'extrait).
+    zone = [w for w in mots if gauche - 5 <= w["x0"] <= droite + 5]
+    au_dessus = [haut - w["bottom"] for w in zone if w["bottom"] <= haut]
+    en_dessous = [w["top"] - bas for w in zone if w["top"] >= bas and w["top"] < haut_ligne - 1]
+    m_haut = min([6.0] + [e / 2 for e in au_dessus])
+    m_bas = min([4.0] + [e / 2 for e in en_dessous])
+    return haut - m_haut, min(bas + m_bas, haut_ligne - 2)
 
 
-def extrait(doc, plumber, c: dict, nom: str) -> dict | None:
-    """Écrit l'extrait (en-tête + ligne) et renvoie la position de chaque montant, en fractions."""
+def rangees(mots: list[dict]) -> list[tuple[float, float]]:
+    """Rangées de texte (haut, bas), de haut en bas : mots qui se chevauchent verticalement."""
+    out: list[list[float]] = []
+    for w in sorted(mots, key=lambda w: w["top"]):
+        if out and w["top"] < out[-1][1] - 1:
+            out[-1][1] = max(out[-1][1], w["bottom"])
+        else:
+            out.append([w["top"], w["bottom"]])
+    return [tuple(r) for r in out]
+
+
+def colonnes_de_page(chiffres: list[dict]) -> dict[tuple[int, str], tuple[float, float]]:
+    """Position habituelle de chaque colonne (page, « n » ou « n1 ») : bord droit médian et largeur
+    médiane des montants lus sur la même page. Sert à entourer une case vide, qui n'a pas de
+    montant à situer : les montants d'un état CGNC sont alignés à droite dans leur colonne."""
+    par: dict[tuple[int, str], list[tuple[float, float]]] = {}
+    for c in chiffres:
+        for k in ("n", "n1"):
+            if c.get("page") and c[k].get("x") and not c[k].get("vide"):
+                par.setdefault((c["page"], k), []).append(tuple(c[k]["x"]))
+    out = {}
+    for cle, xs in par.items():
+        droites = sorted(b for _, b in xs)
+        largeurs = sorted(b - a for a, b in xs)
+        d, l = droites[len(droites) // 2], largeurs[len(largeurs) // 2]
+        out[cle] = (d - l, d)
+    return out
+
+
+def extrait(doc, plumber, c: dict, nom: str, cols_page: dict | None = None) -> dict | None:
+    """Écrit l'extrait (en-tête entier, puis la ligne lue avec une ligne au-dessus et une en
+    dessous) et renvoie la position de chaque montant, en fractions de l'image."""
     if not c.get("boite") or not c.get("page"):
         return None
     p = c["page"]
@@ -148,17 +211,38 @@ def extrait(doc, plumber, c: dict, nom: str) -> dict | None:
     if not xs:
         xs = [((gauche + droite) / 2, droite)]
     mots = plumber.pages[p - 1].extract_words(keep_blank_chars=False)
-    entete = bande_entete(mots, top, xs, gauche, droite)
+    # Fin de la colonne des libellés : premier montant de la ligne lue.
+    sur_ligne = [w for w in mots if w["top"] < bottom - 1 and w["bottom"] > top + 1
+                 and gauche <= w["x0"] <= droite and MONTANT.match(w["text"])]
+    label_droite = min((w["x0"] for w in sur_ligne), default=(gauche + droite) / 2)
+    entete = bande_entete(mots, top, xs, gauche, droite, label_droite)
     s = DPI / 72
     image = doc[p - 1].render(scale=s).to_pil().convert("L")
 
+    # Une rangée de texte entière au-dessus et en dessous de la ligne lue (au plus 40 pt plus loin).
+    rs = rangees([w for w in mots if gauche - 5 <= w["x0"] <= droite + 5])
+    dessus = [r for r in rs if r[1] <= top + 1 and r[0] < top - 1 and top - r[0] <= 40]
+    dessous = [r for r in rs if r[0] >= bottom - 1 and r[1] > bottom + 1 and r[1] - bottom <= 40]
+    # Marge : 3 pt, ou moins si la rangée suivante est plus proche (pas de texte rogné au bord).
+    def marge(r, voisines):
+        ecarts = [max(0.0, (v[0] - r[1]) if v[0] >= r[1] else (r[0] - v[1])) / 2 for v in voisines]
+        return min([3.0] + ecarts)
+    avant = [r for r in rs if dessus and r[1] <= dessus[-1][0] + 1 and r != dessus[-1]]
+    apres = [r for r in rs if dessous and r[0] >= dessous[0][1] - 1 and r != dessous[0]]
+    h_ctx = min(top - 4, dessus[-1][0] - marge(dessus[-1], avant[-1:])) if dessus else top - 4
+    b_ctx = max(bottom + 4, dessous[0][1] + marge(dessous[0], apres[:1])) if dessous else bottom + 4
+    # En-tête collé au contexte (ligne lue juste sous l'en-tête) : une seule bande.
+    if entete and entete[1] >= h_ctx - 3:
+        bandes = [(entete[0], b_ctx)]
+    else:
+        bandes = [entete, (h_ctx, b_ctx)] if entete else [(h_ctx, b_ctx)]
+
     def bande(a, b):
         return image.crop((int(gauche * s), int(a * s), int(droite * s), int(b * s)))
-    ligne = bande(top - 4, bottom + 4)
-    morceaux = [bande(*entete), ligne] if entete else [ligne]
+    morceaux = [bande(*b) for b in bandes]
     sep = 6
     h = sum(m.height for m in morceaux) + sep * (len(morceaux) - 1)
-    out = Image.new("L", (ligne.width, h), 255)
+    out = Image.new("L", (morceaux[0].width, h), 255)
     y = 0
     for k, m in enumerate(morceaux):
         out.paste(m, (0, y))
@@ -167,23 +251,27 @@ def extrait(doc, plumber, c: dict, nom: str) -> dict | None:
             for xx in range(0, out.width, 6):  # pointillé entre l'en-tête et la ligne
                 out.putpixel((xx, y + sep // 2), 170)
             y += sep
-    y_ligne = h - ligne.height
+    # Ligne lue dans l'image : décalage de la dernière bande, plus sa position dans la bande.
+    y_ligne = h - morceaux[-1].height + (top - 2 - bandes[-1][0]) * s
+    h_ligne = (bottom - top + 4) * s
     buf = io.BytesIO()
     out.quantize(colors=32).save(buf, format="PNG", optimize=True)
     (EXTRAITS / nom).write_bytes(buf.getvalue())
+    vert = {"y": round(y_ligne / h, 4), "h": round(h_ligne / h, 4)}
 
-    def cadre(col):
-        if col["statut"] != RETENU or not col.get("x"):
+    def cadre(col, k):
+        if col["statut"] != RETENU:
             return None
-        a, b = col["x"]
+        x = col.get("x") or (col.get("vide") and (cols_page or {}).get((p, k)))
+        if not x:
+            return None
+        a, b = x
         return {"x": round((a - gauche - 4) * s / out.width, 4),
-                "l": round((b - a + 8) * s / out.width, 4),
-                "y": round((y_ligne + 1) / h, 4), "h": round((ligne.height - 2) / h, 4)}
+                "l": round((b - a + 8) * s / out.width, 4), **vert, "vide": bool(col.get("vide"))}
     return {"fichier": f"extraits/{nom}", "largeur": out.width, "hauteur": h,
-            "entete": entete is not None, "N": cadre(c["n"]), "N-1": cadre(c["n1"]),
+            "entete": entete is not None, "N": cadre(c["n"], "n"), "N-1": cadre(c["n1"], "n1"),
             # Ligne entière, entourée quand aucun montant n'est retenu (chiffre refusé).
-            "ligne": {"x": 0.003, "l": 0.994, "y": round((y_ligne + 1) / h, 4),
-                      "h": round((ligne.height - 2) / h, 4)}}
+            "ligne": {"x": 0.003, "l": 0.994, **vert}}
 
 
 def colonne(col: dict, facteur: float) -> dict:
@@ -222,9 +310,10 @@ def rapport(fichier: str, cas: str, preuve: tuple[str, str]) -> dict:
                           "gauche": {"libelle": la, **(valeur_principale(figures.get(a), "N") or {})},
                           "droite": {"libelle": lb, **(valeur_principale(figures.get(b), "N") or {})}})
     lignes = []
+    cols_page = colonnes_de_page(chiffres)
     for c in chiffres:
         f = c.get("facteur") or 1.0
-        img = extrait(doc, plumber, c, f"{racine}_{c['code'].lower()}.png")
+        img = extrait(doc, plumber, c, f"{racine}_{c['code'].lower()}.png", cols_page)
         lignes.append({"code": c["code"], "libelle": LIBELLES[c["code"]], "etat": c["etat"],
                        "page": c["page"], "ligne_lue": c.get("ligne") or "",
                        "N": colonne(c["n"], f), "N-1": colonne(c["n1"], f), "extrait": img})

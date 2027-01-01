@@ -145,6 +145,23 @@ def test_b_non_verifiable_sans_valeur_avec_raison():
     assert "non vérifiable" in page and "non calculable" in page
 
 
+def test_chaque_chiffre_retenu_a_son_cercle_case_vide_comprise():
+    vides = 0
+    for r in donnees()["rapports"]:
+        for c in r["chiffres"]:
+            for ex in ("N", "N-1"):
+                if c[ex]["statut"] != "retenu":
+                    continue
+                e = c["extrait"]
+                assert e and (SITE / e["fichier"]).is_file(), (r["societe"], c["code"])
+                b = e.get(ex)
+                assert b, f"pas de cercle : {r['societe']} {c['code']} {ex}"
+                assert 0 <= b["x"] and b["x"] + b["l"] <= 1 and 0 <= b["y"] and b["y"] + b["h"] <= 1
+                assert b["vide"] == c[ex]["vide"]
+                vides += c[ex]["vide"]
+    assert vides >= 1  # Cimar, dettes de financement N-1
+
+
 def test_c_page_autonome_legere_et_etroite():
     page = (SITE / "index.html").read_text(encoding="utf-8")
     # Aucune ressource externe : ni script, ni feuille de style, ni image, ni police, ni requête.
